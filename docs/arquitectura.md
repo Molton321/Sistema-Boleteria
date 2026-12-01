@@ -1,0 +1,159 @@
+# Documento de arquitectura: Sistema de Boletería para Eventos Culturales de la Universidad
+
+> Versión 0.1 | Estado: en construcción (Etapa 1 — Bases / Semana 0)  
+> Adaptado de la plantilla **arc42**. Este documento organiza, resume y enlaza los artefactos de `docs/` sin duplicar su contenido.
+
+---
+
+## 1. Introducción y objetivos
+
+Sistema web MVP que digitaliza la gestión y venta de boletería de los eventos culturales universitarios (conciertos, obras de teatro y conferencias) para eliminar filas, evitar sobreventas, aplicar tarifas preferenciales mediante el SIA y garantizar independencia frente a proveedores de pago y mensajería.
+
+- Detalle de objetivos medibles (`OB-01` a `OB-05`), alcance MVP y stakeholders (`ST-01` a `ST-07`): [Documento de visión](vision.md).
+- Alineación inicial de decisiones del equipo (`/grill-me`): [Alineación inicial](equipo/alineacion-inicial.md).
+
+---
+
+## 2. Restricciones
+
+Las exigencias arquitectónicas de la guía (estilo justificado, núcleo desacoplado, intercambio de pasarela y mensajería por `.env` sin tocar núcleo, BD relacional, reloj como puerto, interfaz web dual y script demo) junto con las restricciones del equipo de 3 personas en 2 semanas (`RN-01` a `RN-04`) están formalizadas con su origen e impacto en:
+
+- [Restricciones en drivers.md](drivers.md#3-restricciones) y [Restricciones en vision.md](vision.md#5-restricciones).
+
+---
+
+## 3. Contexto del sistema
+
+> **Estado:** *Pendiente completar `docs/contexto.md` y `docs/diagramas/contexto.puml` al inicio de la Iteración 1 (tras aceptar `ADR-001`), según el cronograma de la guía.*
+
+Actores y sistemas externos identificados en [vision.md](vision.md):
+- **Actores humanos:** `Comprador` (estudiante, egresado o público general, sin contraseña) y `Organizador` (autenticado con JWT).
+- **Sistemas externos:** `Pasarela de pago` (ePayco Sandbox en Iteración 1; segunda pasarela Sandbox en Iteración 2), `SIA` (simulado) y `Servicio de mensajería` (Resend en Iteración 1; segundo adaptador en Iteración 2).
+
+---
+
+## 4. Estrategia de solución
+
+| Driver | Enfoque arquitectónico | ADR |
+| :--- | :--- | :--- |
+| `RT-01`, `RT-02`, `EAC-01` | Aislar dominio y casos de uso en un hexágono con puertos explícitos de entrada/salida y adaptadores intercambiables por `.env`. | [ADR-001](adr/ADR-001-estilo-arquitectonico.md) *(Propuesto)* |
+| `RN-01`, `RN-04`, `EAC-02` | Estructurar el backend como monolito modular con 4 módulos acíclicos y transacciones locales ACID. | [ADR-002](adr/ADR-002-estructura-monolito-modular.md) |
+| `RN-01`, `RT-01`, `EAC-04` | Unificar backend y frontend en TypeScript (Node.js + Express en adaptador HTTP; React + Vite en SPA cliente) con `dependency-cruiser`. | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) *(Propuesto)*, [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) *(Propuesto)* |
+| `RT-03`, `EAC-02`, `RT-05` | Persistir en PostgreSQL (Docker Compose) usando bloqueo pesimista `SELECT ... FOR UPDATE` en reservas. | [ADR-005](adr/ADR-005-persistencia-postgresql.md) *(Propuesto)* |
+| `RT-02`, `RT-06`, `EAC-03` | Puerto `PasarelaPago` + `RegistroPasarelasPago` guardando el proveedor original en cada `Pago` para reembolsos por el mismo medio. | [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) |
+| `RT-02`, `RT-06`, `EAC-01` | Puerto `ServicioMensajeria` desacoplado de `GeneradorQR`, iniciando con Resend y extendiendo con segundo adaptador en Iteración 2. | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) |
+| `RT-04`, `EAC-03`, `PA-04` | Puerto `Reloj` con `RelojSistema` y `RelojControlable` elegidos por `CLOCK_MODE`, más barra de control en la UI. | [ADR-008](adr/ADR-008-reloj-como-puerto.md) |
+| `RN-02`, `EAC-05`, `PA-02` | Comprador sin contraseña, Organizador con login simple JWT y puerto `ConsultaSIA` con adaptador simulado. | [ADR-009](adr/ADR-009-acceso-actores-y-sia-simulado.md) |
+
+---
+
+## 5. Vistas (4+1)
+
+- **Contexto del sistema (C4 nivel 1):** *Pendiente Iteración 1* (`docs/contexto.md` y `docs/diagramas/contexto.puml`).
+- **Vista lógica (UML modelo de dominio):** [vistas/01-logica.md](vistas/01-logica.md) · [diagramas/01-logica.puml](diagramas/01-logica.puml) *(Listo)*.
+- **Vista de procesos (C4 nivel 2 contenedores):** *Pendiente Iteración 1* (`docs/vistas/02-procesos.md` y `docs/diagramas/02-procesos.puml`).
+- **Vista de desarrollo (C4 nivel 3 componentes y capas):** [vistas/03-desarrollo.md](vistas/03-desarrollo.md) · [diagramas/03-desarrollo.puml](diagramas/03-desarrollo.puml) *(Listo)*.
+- **Vista física (C4 despliegue):** *Pendiente Iteración 1* (`docs/vistas/04-fisica.md` y `docs/diagramas/04-fisica.puml`).
+- **Escenarios (+1):** Tabla en [drivers.md sección 6](drivers.md#6-escenarios-1); diagramas en `docs/diagramas/secuencias/` *(Pendiente Iteración 1)*.
+
+### Matriz de cobertura preliminar (drivers y ADRs por vista)
+
+> Las celdas marcadas con `(Iter. 1)` se completarán al diagramar Contexto, Procesos y Física en la Iteración 1; ninguna fila quedará vacía en la versión `1.0`.
+
+| Driver o ADR | Contexto (marco) | Lógica | Procesos | Desarrollo | Física |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `CU-04` a `CU-07` (casos de uso primarios) | *(Iter. 1)* | ✓ | *(Iter. 1)* | ✓ | |
+| `EAC-01` (intercambio sin tocar núcleo) | | | *(Iter. 1)* | ✓ | |
+| `EAC-02` (0 sobreventas concurrentes) | | ✓ | *(Iter. 1)* | ✓ | *(Iter. 1)* |
+| `EAC-03` (confirmación tardía y reembolso) | | ✓ | *(Iter. 1)* | ✓ | |
+| `EAC-04` (desempeño < 2 s) | | | *(Iter. 1)* | ✓ | *(Iter. 1)* |
+| `EAC-05` (JWT organizador y QR aleatorio) | | ✓ | *(Iter. 1)* | ✓ | |
+| `RT-01` y `RT-02` (Hexagonal y `.env`) | | | *(Iter. 1)* | ✓ | |
+| `RT-03` (PostgreSQL relacional) | | | *(Iter. 1)* | ✓ | *(Iter. 1)* |
+| `RT-04` (Reloj como puerto) | | ✓ | *(Iter. 1)* | ✓ | |
+| `RT-05` y `RT-06` (Web, Demo, ePayco, Resend) | *(Iter. 1)* | | *(Iter. 1)* | ✓ | *(Iter. 1)* |
+| `RN-01` (3 personas, 2 semanas) | | | *(Iter. 1)* | ✓ | |
+| `ADR-001` a `ADR-009` | *(Iter. 1)* | ✓ | *(Iter. 1)* | ✓ | *(Iter. 1)* |
+
+---
+
+## 6. Conceptos transversales
+
+| Concepto (`PA`) | Cómo se resuelve | Dónde se ve |
+| :--- | :--- | :--- |
+| **PA-01** Estructura y aislamiento | Arquitectura Hexagonal en monolito modular verificada con `dependency-cruiser` en cada PR. | `ADR-001`, `ADR-002`, [03-desarrollo.md](vistas/03-desarrollo.md), `AGENTS.md` |
+| **PA-02** Acceso por actor | Comprador sin contraseña; Organizador con login + JWT verificado por middleware HTTP y puerto `ServicioAutenticacion`. | `ADR-009`, `CU-09`, `AdaptadorHttp` |
+| **PA-03** Manejo de errores | Jerarquía `ErrorDominio` en `hexagono/dominio/errores` traducida centralmente por middleware en `AdaptadorHttp` (400/401/404/409/422/502). | [03-desarrollo.md](vistas/03-desarrollo.md), `AGENTS.md` |
+| **PA-04** Tiempo determinista | Todo cálculo temporal usa `reloj.ahora()` del puerto `Reloj`; nunca `new Date()` ni `NOW()` en lógica de negocio. | `ADR-008`, `RelojSistema`, `RelojControlable` |
+| **PA-05** Configuración externa | Lectura centralizada de `.env` en `src/backend/configuracion/` para seleccionar pasarela, mensajería y modo de reloj sin editar código. | `ADR-006`, `ADR-007`, `ADR-008`, `main.ts` |
+| **PA-06** Datos demo y trazabilidad | Script CLI (`ScriptDatosDemo`) idempotente y logs estructurados de eventos críticos (reservas, pagos, webhooks, reembolsos y envíos). | `RT-05`, `README.md`, `AdaptadorHttp` |
+
+---
+
+## 7. Decisiones de diseño (Índice de ADR)
+
+| ADR | Decisión | Estado | Drivers |
+| :--- | :--- | :--- | :--- |
+| [ADR-001](adr/ADR-001-estilo-arquitectonico.md) | Arquitectura Hexagonal (Puertos y Adaptadores) vs. Clean Architecture | **Propuesto** | `RT-01`, `RT-02`, `RT-04`, `EAC-01`, `PA-01` |
+| [ADR-002](adr/ADR-002-estructura-monolito-modular.md) | Backend como monolito modular | Aceptado | `RN-01`, `RN-04`, `EAC-02`, `RT-05`, `PA-01` |
+| [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) | Backend en TypeScript + Node.js + Express + `dependency-cruiser` | **Propuesto** | `RN-01`, `RT-01`, `EAC-01`, `EAC-04`, `RT-06` |
+| [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) | Frontend SPA en React + Vite + TypeScript | **Propuesto** | `RT-01`, `RT-05`, `RN-01`, `RN-04` |
+| [ADR-005](adr/ADR-005-persistencia-postgresql.md) | Persistencia relacional en PostgreSQL 16 (Docker Compose) + `pg` | **Propuesto** | `RT-03`, `EAC-02`, `EAC-04`, `RT-05`, `RN-04` |
+| [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) | Puerto `PasarelaPago` + `RegistroPasarelasPago`; ePayco Sandbox (Iter. 1) y 2da pasarela (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
+| [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) | Puerto `ServicioMensajeria` + `GeneradorQR`; Resend (Iter. 1) y 2do adaptador (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
+| [ADR-008](adr/ADR-008-reloj-como-puerto.md) | Puerto `Reloj` con `RelojSistema` y `RelojControlable` + barra UI | Aceptado | `RT-04`, `EAC-03`, `PA-04`, `PA-05` |
+| [ADR-009](adr/ADR-009-acceso-actores-y-sia-simulado.md) | Comprador sin contraseña, Organizador JWT y puerto `ConsultaSIA` simulado | Aceptado | `RN-02`, `RT-01`, `RT-05`, `EAC-05`, `PA-02` |
+
+---
+
+## 8. Requisitos de calidad (Puente con SDD)
+
+| EAC | Atributo (ISO/IEC 25010:2023) | Prioridad | ADR | Se verifica en |
+| :--- | :--- | :--- | :--- | :--- |
+| **EAC-01** | Mantenibilidad (modularidad y modificabilidad) | Alta *(Atender primero)* | `ADR-001`, `ADR-006`, `ADR-007` | [specs/005](../specs/005-pagar-reserva-boletas/spec.md) + `IT-04`/`IT-05` (Iteración 2) |
+| **EAC-02** | Fiabilidad y Seguridad (integridad de cupos) | Alta *(Atender primero)* | `ADR-002`, `ADR-005` | [specs/004](../specs/004-reservar-boletas/spec.md) (escenario de cupo concurrente) |
+| **EAC-03** | Fiabilidad (tolerancia a fallos en confirmación tardía) | Alta *(Atender primero)* | `ADR-006`, `ADR-007`, `ADR-008` | `specs/006-confirmacion-tardia` *(Iteración 2)* |
+| **EAC-04** | Eficiencia de desempeño (comportamiento temporal) | Alta *(Hacer ya)* | `ADR-003`, `ADR-005` | [specs/003](../specs/003-consultar-cartelera/spec.md) y [specs/004](../specs/004-reservar-boletas/spec.md) |
+| **EAC-05** | Seguridad (autenticidad e integridad) | Alta *(Hacer ya)* | `ADR-009`, `ADR-003` | [specs/009](../specs/009-autenticar-organizador/spec.md) y [specs/005](../specs/005-pagar-reserva-boletas/spec.md) |
+
+---
+
+## 9. Riesgos y deuda técnica
+
+| ID | Riesgo o deuda técnica | Origen | Impacto | Respuesta / Mitigación |
+| :--- | :--- | :--- | :--- | :--- |
+| **R-01** | Desbordamiento de alcance en equipo de 3 personas en 2 semanas. | `RN-01`, `vision.md` | Entregas incompletas en Iteración 1 o 2. | Control estricto de alcance MVP, matriz de priorización y sub-issues <= 4 h. |
+| **R-02** | Webhooks de ePayco Sandbox en entorno local o límites de reembolso en sandbox. | `ADR-006`, `RT-06` | Fallo en demostración de pago pendiente o reembolso. | Túnel HTTPS local + consulta activa por `ref_payco`; validar reembolso sandbox en el día 1 de Iteración 1. |
+| **R-03** | Restricción de destinatarios en cuenta gratuita de Resend sin dominio propio. | `ADR-007`, `RN-04` | Correos rechazados hacia direcciones no autorizadas. | Usar correos autorizados en el script demo y habilitar el segundo adaptador de mensajería en Iteración 2. |
+| **R-04** | Violación accidental de la regla de dependencia por generación asistida con IA. | `RT-01`, `ADR-001` | Penalización directa del 30 % de arquitectura en código. | Verificación automática con `dependency-cruiser` y revisión obligatoria en cada PR. |
+| **DT-01** | Sin cola de mensajes ni worker asíncrono dedicado para reintentos de notificaciones Resend. | Alcance MVP (`RN-01`, `RN-04`) | Si el servicio de correo falla momentáneamente, la notificación queda registrada en log para reenvío manual. | Aceptada conscientemente para el MVP; el puerto `ServicioMensajeria` permite introducir una cola sin tocar el núcleo. |
+| **DT-02** | Consulta web de boletas del comprador (`CU-08`) validada solo por coincidencia documento + correo (sin contraseña ni OTP). | Regla de negocio `RNeg-03` (`ADR-009`) | Menor barrera frente a alguien que conozca ambos datos del comprador. | Aceptada por restricción del enunciado; si evoluciona a producción se puede añadir código temporal al correo sin cambiar el dominio. |
+| **DT-03** | No se exigen pruebas unitarias automatizadas en el alcance del curso (validación escenario por escenario en `validacion.md`). | Guía del proyecto (`RN-03`) | Detección manual de regresiones funcionales entre iteraciones. | Mitigada mediante `validacion.md` exhaustivo con evidencia real y verificación automatizada de imports (`dependency-cruiser`). |
+| **DT-04** | Validación de vencimiento de reservas ejecutada de forma perezosa (*lazy*) al consultar cupos/pagar usando `reloj.ahora()`, sin demonio/cron en segundo plano. | Alcance MVP (`ADR-008`) | El estado en BD puede figurar `VIGENTE` aunque ya haya expirado hasta la próxima consulta/operación que la marque `VENCIDA` (el cupo disponible sí se calcula siempre con exactitud usando `fecha_vencimiento > ahora`). | Aceptada por simplicidad MVP y compatibilidad inmediata con `RelojControlable`. |
+
+---
+
+## 10. Glosario (lenguaje ubicuo)
+
+Todo el equipo, los archivos de `specs/` y el agente de IA deben usar exactamente estos términos y sus equivalentes en código (si aparecen sinónimos como `Ticket` o `Peticion` en vez de `Boleta` o `Reserva`, el glosario no se respetó):
+
+| Término del dominio | Definición | Nombre en el código |
+| :--- | :--- | :--- |
+| **Organizador** | Usuario administrativo de la universidad que gestiona eventos culturales. | `Organizador` |
+| **Evento** | Actividad cultural (concierto, teatro, conferencia) con fecha, hora, lugar y localidades. | `Evento` |
+| **Estado del evento** | Ciclo de vida: `BORRADOR`, `PUBLICADO` o `CANCELADO`. | `EstadoEvento` |
+| **Localidad** | Zona del escenario con aforo propio y precio entero en COP. | `Localidad` |
+| **Cupo disponible** | `aforo - boletas pagadas - boletas en reservas vigentes` evaluado en `reloj.ahora()`. | `cupoDisponible` |
+| **Comprador** | Persona identificada por documento, correo y celular (sin contraseña). | `Comprador` |
+| **Tipo de público** | Categoría devuelta por el SIA: `ESTUDIANTE` (50 %), `EGRESADO` (30 %) o `PUBLICO_GENERAL` (0 %). | `TipoPublico` |
+| **Política de tarifa** | Regla que calcula descuento SIA (máx. 50 % si es estudiante y egresado) solo a 1 boleta por evento por comprador. | `PoliticaTarifa` |
+| **Reserva** | Apartado temporal de 1 a 4 boletas en 1 evento y 1 localidad por 10 minutos. | `Reserva` |
+| **Estado de la reserva** | Ciclo de vida: `VIGENTE`, `CONFIRMADA`, `VENCIDA` o `ANULADA`. | `EstadoReserva` |
+| **Pago** | Transacción electrónica con referencia externa y proveedor registrado. | `Pago` |
+| **Estado del pago** | Resultado: `PENDIENTE`, `APROBADO`, `RECHAZADO` o `REEMBOLSADO`. | `EstadoPago` |
+| **Boleta** | Entrada emitida por cada cupo pagado, con código único aleatorio no consecutivo e imagen QR. | `Boleta` |
+| **Reembolso** | Devolución por el mismo medio de pago ante confirmación tardía sin cupo/fuera de hora o cancelación de evento. | `Reembolso` |
+| **Reloj** | Puerto que abstrae el tiempo actual (`RelojSistema` o `RelojControlable`). | `Reloj` |
+| **SIA** | Sistema de Información Académica consultado por documento mediante puerto `ConsultaSIA`. | `ConsultaSIA` |
+| **Pasarela de pago** | Puerto externo de cobro, verificación y reembolso intercambiable por `.env`. | `PasarelaPago` |
+| **Servicio de mensajería** | Puerto externo de envío de boletas QR y avisos de reembolso/cancelación intercambiable por `.env`. | `ServicioMensajeria` |

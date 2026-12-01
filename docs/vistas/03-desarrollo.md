@@ -1,0 +1,85 @@
+# Vista de desarrollo — Estructura interna, puertos y adaptadores
+
+Muestra la organización estática del código del contenedor principal (**API de Boletería**) siguiendo la **Arquitectura Hexagonal (Puertos y Adaptadores)** propuesta en [ADR-001](../adr/ADR-001-estilo-arquitectonico.md) dentro de un **monolito modular** ([ADR-002](../adr/ADR-002-estructura-monolito-modular.md)), garantizando la regla de dependencia y ausencia de ciclos.
+
+---
+
+## 1. Presentación principal
+
+Diagrama C4 Nivel 3 (componentes, puertos, adaptadores y regla de dependencia acíclica):  
+[docs/diagramas/03-desarrollo.puml](../diagramas/03-desarrollo.puml)
+
+### Vista de usos entre módulos internos (sin ciclos)
+Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independientes entre sí y dependen únicamente de `hexagono/dominio/` y de los contratos definidos en `hexagono/puertos/`:
+- `ModuloEventos`, `ModuloReservas`, `ModuloPagosYBoletas` y `ModuloAutenticacion` **no se importan entre sí** (0 dependencias cíclicas); comparten consistencia a través de las entidades de `dominio/` y los puertos de repositorio.
+- Cualquier ciclo o import saliente desde `hexagono/` hacia `adaptadores/` es bloqueado automáticamente por `dependency-cruiser` en cada PR.
+
+---
+
+## 2. Catálogo de elementos
+
+### A. Núcleo (`src/backend/hexagono/` — 0 dependencias externas)
+
+| Componente / Paquete | Capa interna | Responsabilidad | Depende de |
+| :--- | :--- | :--- | :--- |
+| **`dominio/`** | Entidades y políticas | Modela `Evento`, `Localidad`, `Comprador`, `Reserva`, `Pago`, `Boleta`, `Reembolso`, `PoliticaTarifa` y `ErroresDominio` con todas las invariantes de las 10 reglas de negocio. | Solo biblioteca estándar (TypeScript puro). |
+| **`puertos/entrada/`** | Puertos conductores | Define las 9 interfaces de casos de uso (`CU-01` a `CU-09`) y sus DTOs de entrada/salida con tipos simples. | Nada externo (solo tipos simples). |
+| **`puertos/salida/`** | Puertos conducidos | Define `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagos`, `RepositorioBoletas`, `RepositorioOrganizadores`, `PasarelaPago`, `RegistroPasarelasPago`, `ServicioMensajeria`, `ConsultaSIA`, `Reloj`, `GeneradorQR` y `ServicioAutenticacion`. | Solo `dominio/`. |
+| **`ModuloEventos`** | Aplicación | Implementa `GestionarEventoBorrador` (`CU-01`), `PublicarEvento` (`CU-02`), `ConsultarCartelera` (`CU-03`) y `CancelarEvento` (`CU-07`). | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
+| **`ModuloReservas`** | Aplicación | Implementa `ReservarBoletas` (`CU-04`): verifica límite 4 boletas, aplica descuento SIA en máx. 1 boleta/evento, aparta cupo atómicamente por 10 min y respeta cierre de venta. | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
+| **`ModuloPagosYBoletas`** | Aplicación | Implementa `PagarReserva` (`CU-05`), `ProcesarConfirmacionPago` (`CU-06`) y `ConsultarMisBoletas` (`CU-08`): estados de pago sin doble cobro, confirmación tardía con reembolso automático, emisión de boletas con QR y envío de notificación. | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
+| **`ModuloAutenticacion`** | Aplicación | Implementa `AutenticarOrganizador` (`CU-09`). | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
+
+### B. Adaptadores de entrada (`src/backend/adaptadores/entrada/` — Lado Conductor)
+
+| Componente | Tipo | Responsabilidad | Depende de |
+| :--- | :--- | :--- | :--- |
+| **`AdaptadorHttp`** | Adaptador entrada | Expone endpoints REST en Express, valida esquemas HTTP, verifica JWT en rutas administrativas y traduce `ErroresDominio` a códigos HTTP (`PA-03`). | `puertos/entrada/`, `ServicioAutenticacion`, Express. |
+| **`AdaptadorWebhooks`** | Adaptador entrada | Recibe confirmaciones asíncronas de pasarelas (`/api/webhooks/pagos/:proveedor`), valida firma/referencia e invoca `ProcesarConfirmacionPago`. | `puertos/entrada/`, Express. |
+| **`AdaptadorRelojHttp`** | Adaptador entrada | Expone `/api/reloj` para consultar/adelantar la hora **solo cuando `CLOCK_MODE=controllable`** (`ADR-008`). | `RelojControlable`, Express. |
+| **`ScriptDatosDemo`** | Adaptador entrada (CLI) | Carga organizador de prueba, eventos con localidades, compradores y catálogo SIA simulado (estudiantes y egresados) usando los puertos y repositorios (`RT-05`). | `puertos/entrada/`, `composicion/`. |
+
+### C. Adaptadores de salida (`src/backend/adaptadores/salida/` — Lado Conducido)
+
+| Componente | Puerto que implementa | Responsabilidad | Tecnología |
+| :--- | :--- | :--- | :--- |
+| **`AdaptadorPostgreSQL`** | Repositorios (`Eventos`, `Reservas`, `Pagos`, `Boletas`, `Organizadores`) | Persistencia relacional, migraciones SQL y transacciones ACID con `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`). | PostgreSQL 16 + `pg` (`ADR-005`). |
+| **`AdaptadorEpaycoSandbox`** | `PasarelaPago` | Crea cobros, consulta referencias (`ref_payco`), interpreta webhooks y solicita reembolsos en **ePayco Sandbox** (Iteración 1). | API/SDK ePayco Sandbox (`ADR-006`). |
+| **`AdaptadorSegundaPasarela`** | `PasarelaPago` | Segunda pasarela real en Sandbox (Wompi o MercadoPago), agregada en Iteración 2 sin modificar `hexagono/`. | API Sandbox 2da pasarela (`ADR-006`). |
+| **`AdaptadorResend`** | `ServicioMensajeria` | Envía correos con boletas QR, reembolsos y cancelaciones mediante **Resend** (Iteración 1). | SDK Resend (`ADR-007`). |
+| **`AdaptadorSegundaMensajeria`** | `ServicioMensajeria` | Segundo adaptador de notificaciones (SMTP o Consola/Archivo HTML), agregado en Iteración 2 sin modificar `hexagono/`. | Nodemailer / FS (`ADR-007`). |
+| **`AdaptadorSIASimulado`** | `ConsultaSIA` | Consulta documento de comprador en catálogo simulado de estudiantes y egresados cargados por el script demo. | Tabla/JSON local (`ADR-009`). |
+| **`RelojSistema` / `RelojControlable`** | `Reloj` | Provee la hora real o la hora simulada ajustable según `CLOCK_MODE`. | JS `Date` encapsulado (`ADR-008`). |
+| **`AdaptadorGeneradorQR`** | `GeneradorQR` | Genera la imagen QR a partir del código único aleatorio de cada boleta. | Librería `qrcode` (`ADR-007`). |
+| **`AdaptadorJWT`** | `ServicioAutenticacion` | Verifica contraseñas hasheadas y firma/valida tokens JWT para el organizador. | `bcrypt`/`crypto` + `jsonwebtoken` (`ADR-009`). |
+
+### D. Composición (`src/backend/configuracion/` y `src/backend/main.ts`)
+
+| Componente | Responsabilidad | Depende de |
+| :--- | :--- | :--- |
+| **`main.ts` y `configuracion/`** | Único punto autorizado a conocer `hexagono/` y `adaptadores/`. Lee `.env` (`PAYMENT_GATEWAY`, `MESSAGING_PROVIDER`, `CLOCK_MODE`, `DATABASE_URL`, `JWT_SECRET`), instancia los adaptadores elegidos y los inyecta por constructor en los módulos de aplicación. | Todas las capas (raíz de composición). |
+
+---
+
+## 3. Justificación (Drivers y ADRs)
+
+- **`RT-01`, `RT-02`, `EAC-01` y `ADR-001`:** la separación explícita entre `hexagono/` y `adaptadores/{entrada,salida}` garantiza que agregar `AdaptadorSegundaPasarela` (`IT-04`) y `AdaptadorSegundaMensajeria` (`IT-05`) no modifique ni una línea del núcleo.
+- **`RN-01` y `ADR-002`:** monolito modular con 4 módulos acíclicos, abarcable por 3 desarrolladores en 2 semanas.
+- **`EAC-02` y `ADR-005`:** PostgreSQL queda encapsulado en `AdaptadorPostgreSQL`, aplicando `SELECT ... FOR UPDATE` en reservas sin filtrar SQL al dominio.
+- **`RT-04` y `ADR-008`:** el puerto `Reloj` aísla el tiempo para demostrar vencimiento y cierre de venta sin esperar.
+
+---
+
+## 4. Comportamiento
+
+- En `CU-04`: `AdaptadorHttp` → `ReservarBoletas` → `ModuloReservas` → `ConsultaSIA` + `Reloj` + `RepositorioEventos`/`RepositorioReservas` (transacción ACID) → `PoliticaTarifa` y `Reserva`.
+- En `CU-05`: `AdaptadorHttp` → `PagarReserva` → `ModuloPagosYBoletas` → `PasarelaPago` (activa según `.env`) → si aprueba: `GeneradorQR` + `RepositorioBoletas` + `ServicioMensajeria`.
+- En `CU-06` y `CU-07`: `ModuloPagosYBoletas` / `ModuloEventos` consultan `RegistroPasarelasPago` con el `proveedor` guardado en cada `Pago` para reembolsar por el mismo medio original.
+
+---
+
+## 5. Vistas relacionadas
+
+- **[Vista lógica (01-logica.md)](01-logica.md):** las entidades del modelo de dominio se implementan en `hexagono/dominio/`.
+- **Vista de procesos (`02-procesos.md` — Iteración 1):** esta vista abre el interior del contenedor `API de Boletería`.
+- **Vista física (`04-fisica.md` — Iteración 1):** define dónde corre cada contenedor (PostgreSQL, API Node/TS y Frontend React).

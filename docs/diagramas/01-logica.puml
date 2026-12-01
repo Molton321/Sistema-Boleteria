@@ -1,0 +1,87 @@
+@startuml 01-logica
+title Vista lógica — Modelo de dominio (Sistema de Boletería Cultural)
+
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A5F
+  HeaderBackgroundColor #1E3A5F
+  HeaderFontColor #FFFFFF
+}
+
+class Organizador {
+  nombre
+  correo
+}
+
+class Evento {
+  nombre
+  fecha
+  hora de inicio
+  lugar
+  estado
+}
+
+class Localidad {
+  nombre
+  aforo
+  precio COP
+}
+
+class Comprador {
+  documento
+  correo
+  celular
+  tipo de público
+}
+
+class Reserva {
+  cantidad de boletas
+  estado
+  fecha de creación
+  fecha de vencimiento
+  valor total COP
+  descuento aplicado COP
+}
+
+class Pago {
+  referencia externa
+  proveedor
+  valor COP
+  estado
+  fecha de registro
+}
+
+class Boleta {
+  código único aleatorio
+  imagen QR
+  fecha de emisión
+}
+
+class Reembolso {
+  proveedor
+  valor COP
+  motivo
+  estado
+  fecha de solicitud
+}
+
+Organizador "1" -- "0..*" Evento : gestiona >
+Evento "1" *-- "1..*" Localidad : contiene >
+Comprador "1" -- "0..*" Reserva : realiza >
+Localidad "1" -- "0..*" Reserva : aparta cupo en <
+Reserva "1" -- "0..*" Pago : intenta cobrar con >
+Reserva "1" -- "0..4" Boleta : genera al aprobar >
+Pago "1" -- "0..1" Reembolso : origina >
+
+legend right
+  Modelo de dominio (análisis, sin tipos ni métodos técnicos).
+  Multiplicidades reflejan reglas de negocio:
+  - Un Evento tiene 1 o más Localidades (inmutables tras publicar).
+  - Una Reserva aparta de 1 a 4 boletas en 1 sola Localidad (10 min).
+  - Un Pago registra su proveedor para reembolsar por el mismo medio.
+endlegend
+@enduml

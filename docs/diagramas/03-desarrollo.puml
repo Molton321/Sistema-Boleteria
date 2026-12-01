@@ -1,0 +1,154 @@
+@startuml 03-desarrollo
+title Vista de desarrollo — Componentes y Arquitectura Hexagonal (ADR-001 Propuesto, ADR-002)
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+
+package "Cliente externo" #F1F5F9 {
+  component "Interfaz Web\n[React + Vite + TS]\n(Organizador, Comprador y Reloj UI)" as WEB
+}
+
+package "API de Boletería [Monolito Modular - TypeScript + Node.js]" #FFFFFF {
+
+  package "adaptadores/entrada (Conductores)" #DBEAFE {
+    component "AdaptadorHttp\n[Express REST + Middleware JWT]" as HTTP
+    component "AdaptadorWebhooks\n[Recepción confirmaciones pasarela]" as WH
+    component "AdaptadorRelojHttp\n[Activo solo si CLOCK_MODE=controllable]" as RHTTP
+    component "ScriptDatosDemo\n[CLI seed: organizador, eventos, SIA]" as CLI
+  }
+
+  package "hexagono (NÚCLEO - 0 dependencias externas)" #0F2942 {
+
+    package "puertos/entrada" #E0F2FE {
+      interface "GestionarEventoBorrador (CU-01)" as PE_CU01
+      interface "PublicarEvento (CU-02)" as PE_CU02
+      interface "ConsultarCartelera (CU-03)" as PE_CU03
+      interface "ReservarBoletas (CU-04)" as PE_CU04
+      interface "PagarReserva (CU-05)" as PE_CU05
+      interface "ProcesarConfirmacionPago (CU-06)" as PE_CU06
+      interface "CancelarEvento (CU-07)" as PE_CU07
+      interface "ConsultarMisBoletas (CU-08)" as PE_CU08
+      interface "AutenticarOrganizador (CU-09)" as PE_CU09
+    }
+
+    package "aplicacion (Casos de uso)" #BAE6FD {
+      component "ModuloEventos\n(CU-01, CU-02, CU-03, CU-07)" as APP_EV
+      component "ModuloReservas\n(CU-04)" as APP_RES
+      component "ModuloPagosYBoletas\n(CU-05, CU-06, CU-08)" as APP_PAG
+      component "ModuloAutenticacion\n(CU-09)" as APP_AUTH
+    }
+
+    package "dominio (Entidades y reglas puras)" #FFFFFF {
+      component "Entidades y Políticas\n(Evento, Localidad, Comprador,\nReserva, Pago, Boleta, Reembolso,\nPoliticaTarifa, ErroresDominio)" as DOM
+    }
+
+    package "puertos/salida" #E0F2FE {
+      interface "Repositorios\n(Eventos, Reservas, Pagos,\nBoletas, Organizadores)" as PS_REPO
+      interface "PasarelaPago &\nRegistroPasarelasPago" as PS_PAG
+      interface "ServicioMensajeria" as PS_MSG
+      interface "ConsultaSIA" as PS_SIA
+      interface "Reloj" as PS_CLK
+      interface "GeneradorQR" as PS_QR
+      interface "ServicioAutenticacion" as PS_AUTH
+    }
+  }
+
+  package "adaptadores/salida (Conducidos)" #DCFCE7 {
+    component "AdaptadorPostgreSQL\n[pg + transacciones FOR UPDATE]" as AD_PG
+    component "AdaptadorEpaycoSandbox\n[Iteración 1]" as AD_EPAY
+    component "AdaptadorSegundaPasarela\n[Wompi/MercadoPago - Iter. 2]" as AD_PG2
+    component "AdaptadorResend\n[Iteración 1]" as AD_RESEND
+    component "AdaptadorSegundaMensajeria\n[SMTP/Consola - Iter. 2]" as AD_MSG2
+    component "AdaptadorSIASimulado\n[Estudiantes y egresados]" as AD_SIA
+    component "RelojSistema /\nRelojControlable" as AD_CLK
+    component "AdaptadorGeneradorQR\n[qrcode PNG/DataURL]" as AD_QR
+    component "AdaptadorJWT\n[bcrypt/scrypt + JWT]" as AD_JWT
+  }
+
+  package "composicion" #FEF3C7 {
+    component "main.ts y configuracion/\n[Lee .env y conecta adaptadores]" as MAIN
+  }
+}
+
+' Cliente hacia conductores
+WEB --> HTTP : HTTPS / JSON
+WEB --> RHTTP : HTTPS (solo modo controlable)
+
+' Conductores hacia puertos de entrada (dependencia hacia adentro)
+HTTP --> PE_CU01
+HTTP --> PE_CU02
+HTTP --> PE_CU03
+HTTP --> PE_CU04
+HTTP --> PE_CU05
+HTTP --> PE_CU07
+HTTP --> PE_CU08
+HTTP --> PE_CU09
+WH --> PE_CU06
+CLI --> PE_CU01
+CLI --> PE_CU02
+
+' Aplicación implementa puertos de entrada
+APP_EV .up.|> PE_CU01
+APP_EV .up.|> PE_CU02
+APP_EV .up.|> PE_CU03
+APP_EV .up.|> PE_CU07
+APP_RES .up.|> PE_CU04
+APP_PAG .up.|> PE_CU05
+APP_PAG .up.|> PE_CU06
+APP_PAG .up.|> PE_CU08
+APP_AUTH .up.|> PE_CU09
+
+' Uso acíclico dentro del hexágono
+APP_EV --> DOM
+APP_RES --> DOM
+APP_PAG --> DOM
+APP_AUTH --> DOM
+
+APP_EV --> PS_REPO
+APP_EV --> PS_PAG
+APP_EV --> PS_MSG
+APP_EV --> PS_CLK
+
+APP_RES --> PS_REPO
+APP_RES --> PS_SIA
+APP_RES --> PS_CLK
+
+APP_PAG --> PS_REPO
+APP_PAG --> PS_PAG
+APP_PAG --> PS_MSG
+APP_PAG --> PS_CLK
+APP_PAG --> PS_QR
+
+APP_AUTH --> PS_REPO
+APP_AUTH --> PS_AUTH
+
+' Conducidos implementan puertos de salida (dependencia hacia adentro)
+AD_PG ..|> PS_REPO
+AD_EPAY ..|> PS_PAG
+AD_PG2 ..|> PS_PAG
+AD_RESEND ..|> PS_MSG
+AD_MSG2 ..|> PS_MSG
+AD_SIA ..|> PS_SIA
+AD_CLK ..|> PS_CLK
+AD_QR ..|> PS_QR
+AD_JWT ..|> PS_AUTH
+
+' Controlador del reloj solo accede al adaptador RelojControlable
+RHTTP --> AD_CLK : ajusta hora simulada
+
+' Composición conecta todo (nota)
+MAIN ..> HTTP : inicia
+MAIN ..> AD_PG : inyecta según .env
+MAIN ..> AD_EPAY : inyecta según .env
+MAIN ..> AD_RESEND : inyecta según .env
+
+legend bottom
+  Regla de dependencia (RT-01, EAC-01):
+  - Todas las flechas cruzan la frontera HACIA hexagono/.
+  - hexagono/ tiene 0 imports de adaptadores/, Express, pg, ePayco ni Resend.
+  - Vista de usos libre de ciclos entre ModuloEventos, ModuloReservas, ModuloPagosYBoletas y ModuloAutenticacion.
+  - Verificación automática con dependency-cruiser en cada PR.
+endlegend
+@enduml
