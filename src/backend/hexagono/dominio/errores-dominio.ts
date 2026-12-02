@@ -28,6 +28,12 @@ export class ErrorNoAutorizado extends ErrorDominio {
   }
 }
 
+export class ErrorCredencialesInvalidas extends ErrorDominio {
+  constructor(mensaje = 'Credenciales inválidas.') {
+    super('NO_AUTORIZADO', mensaje);
+  }
+}
+
 export class ErrorNoEncontrado extends ErrorDominio {
   constructor(mensaje: string) {
     super('NO_ENCONTRADO', mensaje);
