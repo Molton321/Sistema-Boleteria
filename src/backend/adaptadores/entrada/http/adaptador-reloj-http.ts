@@ -1,7 +1,7 @@
 import { Request, Response, Router } from 'express';
 import { z } from 'zod';
 import { ModoReloj } from '../../../configuracion/env';
-import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores/error-dominio';
+import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores-dominio';
 import { Reloj } from '../../../hexagono/puertos/salida/reloj';
 import { RelojControlable } from '../../salida/reloj/reloj-controlable';
 
