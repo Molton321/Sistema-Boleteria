@@ -1,4 +1,4 @@
-import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores/error-dominio';
+import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores-dominio';
 import { Reloj } from '../../../hexagono/puertos/salida/reloj';
 
 export class RelojControlable implements Reloj {

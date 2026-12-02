@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { CodigoErrorDominio, ErrorDominio } from '../../../hexagono/dominio/errores/error-dominio';
+import { CodigoErrorDominio, ErrorDominio } from '../../../hexagono/dominio/errores-dominio';
 
 const MAPA_HTTP_POR_CODIGO: Record<CodigoErrorDominio, number> = {
   VALIDACION: 400,
