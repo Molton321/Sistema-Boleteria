@@ -1,0 +1,64 @@
+@startuml 02-procesos
+title Vista de procesos — Diagrama de contenedores (C4 Nivel 2)
+
+top to bottom direction
+skinparam shadowing false
+skinparam rectangle {
+  RoundCorner 10
+  BorderColor #1E3A5F
+}
+skinparam database {
+  BackgroundColor #DBEAFE
+  BorderColor #1E3A5F
+}
+skinparam actor {
+  BackgroundColor #DBEAFE
+  BorderColor #1E3A5F
+}
+
+actor "Comprador\n[Persona]\nSin contraseña" as COMP
+actor "Organizador\n[Persona]\nJWT" as ORG
+
+package "Sistema de Boletería Cultural [límite del sistema]" as BOUNDARY #F8FAFC {
+
+  rectangle "Interfaz Web\n[Contenedor: React + Vite + TypeScript]\nPantallas de Organizador, Comprador,\nboletas QR y barra de Reloj UI (ADR-004, ADR-008)" as WEB #DBEAFE
+
+  rectangle "API de Boletería\n[Contenedor: Node.js + TypeScript + Express]\nMonolito modular hexagonal: reglas de dominio,\ncontrol de cupos, puerto Reloj y adaptadores\n(ADR-001, ADR-002, ADR-003)" as API #BFDBFE
+
+  rectangle "ScriptDatosDemo\n[Contenedor: CLI Node.js + TypeScript]\nCarga idempotente de organizador, eventos,\nlocalidades y catálogo SIA simulado (RT-05)" as SEED #E0F2FE
+
+  database "Base de datos PostgreSQL\n[Contenedor: PostgreSQL 16 relacional]\nTablas: organizadores, eventos, localidades,\nreservas, pagos, boletas, reembolsos\ny sia_personas (ADR-005, RT-03)" as DB
+}
+
+rectangle "SIA\n[Sistema externo]\nConsulta tipo de público\n(simulado en MVP sobre sia_personas)" as SIA #E2E8F0
+rectangle "Pasarela de pago\n[Sistema externo]\nePayco Sandbox (Iter. 1) /\n2da pasarela Sandbox (Iter. 2)" as PAY #E2E8F0
+rectangle "Servicio de mensajería\n[Sistema externo]\nResend (Iter. 1) /\n2do adaptador (Iter. 2)" as MSG #E2E8F0
+
+COMP --> WEB : Usa pantallas de cartelera,\nreserva, pago y boletas QR\n[HTTPS]
+ORG --> WEB : Administra eventos y controla\nreloj en modo demostración\n[HTTPS]
+
+WEB --> API : Consume endpoints REST\n(/api/eventos, /api/reservas,\n/api/organizador, /api/reloj)\n[HTTPS / JSON + Bearer JWT]
+
+API --> DB : Lee y persiste datos en\ntransacciones ACID (SELECT FOR UPDATE)\n[SQL / TCP (pg)]
+SEED --> DB : Carga esquema y datos demo\n(idempotente)\n[SQL / TCP (pg)]
+
+API --> SIA : Consulta categoría académica\n(vía puerto ConsultaSIA)\n[Puerto / SQL en MVP]
+API --> PAY : Inicia cobros, valida ref_payco\ny solicita reembolsos según .env\n[HTTPS / API REST]
+PAY --> API : Envía confirmación asíncrona\n(/api/webhooks/pagos/:proveedor)\n[HTTPS / Webhook]
+API --> MSG : Envía boletas QR y avisos de\nreembolso/cancelación según .env\n[HTTPS / API REST o SMTP]
+
+note right of API
+  Concurrencia y tiempo:
+  - Sin worker ni cola en MVP (DT-01).
+  - Vencimiento de reservas evaluado
+    perezosamente con reloj.ahora() (DT-04).
+  - Bloqueo por fila en localidades
+    garantiza 0 sobreventas (EAC-02).
+end note
+
+legend bottom
+  Notación C4 Nivel 2 (Contenedores — procesos ejecutables y almacenes de datos, no contenedores Docker).
+  - Cada contenedor corre por separado y se comunica por protocolos explícitos.
+  - En MVP, AdaptadorSIASimulado resuelve ConsultaSIA leyendo la tabla sia_personas en PostgreSQL (ADR-009).
+endlegend
+@enduml
