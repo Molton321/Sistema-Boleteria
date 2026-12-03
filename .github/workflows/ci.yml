@@ -1,0 +1,98 @@
+name: Verificación de arquitectura y compilación
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend-y-arquitectura:
+    name: Backend, Migraciones y dependency-cruiser
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: boleteria
+          POSTGRES_PASSWORD: boleteria_dev
+          POSTGRES_DB: boleteria_cultural
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/backend/package-lock.json
+
+      - name: Instalar dependencias backend
+        working-directory: src/backend
+        run: npm ci
+
+      - name: Typecheck y compilación backend
+        working-directory: src/backend
+        run: npm run typecheck && npm run build
+
+      - name: Verificar regla de dependencia (dependency-cruiser)
+        working-directory: src/backend
+        run: npm run arch:check
+
+      - name: Verificar núcleo sin imports prohibidos ni reloj directo
+        run: |
+          if grep -rn -E "adaptadores|express|pg|epayco|resend|new Date|Date\.now" src/backend/hexagono/; then
+            echo "ERROR: Se detectaron referencias prohibidas dentro de hexagono/"
+            exit 1
+          fi
+          echo "OK: 0 referencias prohibidas en src/backend/hexagono/"
+
+      - name: Probar migraciones SQL desde cero contra PostgreSQL 16
+        working-directory: src/backend
+        env:
+          DATABASE_URL: postgresql://boleteria:boleteria_dev@localhost:5432/boleteria_cultural
+        run: npm run migrate
+
+      - name: Probar script de datos demo (si existe)
+        working-directory: src/backend
+        env:
+          DATABASE_URL: postgresql://boleteria:boleteria_dev@localhost:5432/boleteria_cultural
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.seed ? 0 : 1)"; then
+            npm run seed
+            npm run seed
+          else
+            echo "Script seed aún no existe en esta rama (se agrega en IT-03)."
+          fi
+
+  frontend:
+    name: Frontend (React + Vite + TypeScript)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Instalar dependencias frontend
+        working-directory: src/frontend
+        run: npm ci
+
+      - name: Typecheck y build frontend
+        working-directory: src/frontend
+        run: npm run typecheck && npm run build

@@ -4,6 +4,7 @@ dist/
 build/
 .vite/
 coverage/
+*.tsbuildinfo
 
 # Variables de entorno y secretos
 .env
