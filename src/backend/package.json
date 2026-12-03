@@ -1,0 +1,30 @@
+{
+  "name": "sistema-boleteria-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend hexagonal del Sistema de Boletería para Eventos Culturales de la Universidad",
+  "scripts": {
+    "dev": "tsx watch main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "migrate": "tsx adaptadores/salida/persistencia/ejecutar-migraciones.ts",
+    "arch:check": "depcruise hexagono adaptadores configuracion main.ts --config .dependency-cruiser.cjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "dependency-cruiser": "^16.8.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,8 +1,8 @@
 # ADR-003: Usar TypeScript con Node.js y Express para el backend
 
 ## Estado
-**Propuesto** — 2026-12-01  
-*(Estado provisional en Etapa 1 para permitir ajustes tras la revisión de la propuesta del equipo antes de iniciar la Etapa 2.)*
+**Aceptado** — 2026-12-02  
+*(Propuesto el 2026-12-01 en Etapa 1; confirmado y aceptado por el equipo al abrir la Etapa 2 / Iteración 1.)*
 
 ## Contexto
 El proyecto requiere elegir una tecnología para el backend y el núcleo del sistema que soporte la arquitectura hexagonal ([RT-01](../drivers.md#3-restricciones)), permita verificar formalmente la regla de dependencia ([EAC-01](../drivers.md#eac-01-mantenibilidad-modularidad-y-modificabilidad)), ofrezca buena productividad para un equipo de **3 personas en 2 semanas** ([RN-01](../drivers.md#3-restricciones)), responda en menos de 2 s en operaciones con I/O hacia BD y servicios externos ([EAC-04](../drivers.md#eac-04-eficiencia-de-desempeño-comportamiento-temporal)) y facilite integraciones HTTP con ePayco Sandbox, Resend y generación de códigos QR ([RT-06](../drivers.md#3-restricciones)).
@@ -33,7 +33,7 @@ El proyecto requiere elegir una tecnología para el backend y el núcleo del sis
   - Mayor ceremonia y boilerplate para un MVP de 2 semanas con 3 personas (`RN-01`, `RN-04`); además, las anotaciones de Spring/JPA tienden a filtrarse hacia el dominio si no se agregan múltiples capas de mapeo manual.
 
 ## Decisión
-Se propone elegir la **Opción A: TypeScript + Node.js con Express** (aislado únicamente en `adaptadores/entrada/http/`) y **`dependency-cruiser`** para verificar la regla de dependencia.
+Se elige la **Opción A: TypeScript + Node.js con Express** (aislado únicamente en `adaptadores/entrada/http/`) y **`dependency-cruiser`** para verificar la regla de dependencia.
 
 La decisión se ancla en [RN-01](../drivers.md#3-restricciones) (unificación de lenguaje para equipo de 3 personas), [RT-01](../drivers.md#3-restricciones) / [EAC-01](../drivers.md#eac-01-mantenibilidad-modularidad-y-modificabilidad) (puertos tipados estáticamente y validación automática del grafo de imports sin contaminar el dominio), [EAC-04](../drivers.md#eac-04-eficiencia-de-desempeño-comportamiento-temporal) (I/O no bloqueante) y [RT-06](../drivers.md#3-restricciones) (integración directa con ePayco y Resend).
 

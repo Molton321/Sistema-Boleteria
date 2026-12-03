@@ -1,8 +1,8 @@
 # ADR-005: Usar PostgreSQL en Docker Compose para la persistencia relacional
 
 ## Estado
-**Propuesto** — 2026-12-01  
-*(Estado provisional en Etapa 1 para permitir ajustes tras la revisión de la propuesta del equipo antes de iniciar la Etapa 2.)*
+**Aceptado** — 2026-12-02  
+*(Propuesto el 2026-12-01 en Etapa 1; confirmado y aceptado por el equipo al abrir la Etapa 2 / Iteración 1.)*
 
 ## Contexto
 El proyecto exige almacenar todos los datos en una **base de datos relacional** justificada en un ADR ([RT-03](../drivers.md#3-restricciones)), garantizar **0 sobreventas** ante múltiples reservas concurrentes sobre los últimos cupos disponibles ([EAC-02](../drivers.md#eac-02-fiabilidad-y-seguridad-ausencia-de-fallos-e-integridad-de-cupos), [RN-02](../drivers.md#3-restricciones)), responder en menos de 2 s en cartelera y reservas ([EAC-04](../drivers.md#eac-04-eficiencia-de-desempeño-comportamiento-temporal)) y permitir levantar el sistema desde cero con el `README.md` ([RT-05](../drivers.md#3-restricciones)) sin costo de licencias ([RN-04](../drivers.md#3-restricciones)). El acceso a la base de datos debe quedar aislado detrás de los puertos de repositorio en `hexagono/puertos/salida/` ([RT-01](../drivers.md#3-restricciones)).
@@ -32,7 +32,7 @@ El proyecto exige almacenar todos los datos en una **base de datos relacional** 
   - No ofrece ventajas sobre PostgreSQL para el modelo de datos del proyecto y cuenta con menor soporte para tipos estrictos de zona horaria (`TIMESTAMPTZ` en `America/Bogota`, `S-06`) y restricciones `CHECK` históricas frente a PostgreSQL.
 
 ## Decisión
-Se propone elegir la **Opción A: PostgreSQL 16 en Docker Compose** accedido mediante SQL parametrizado (`pg`) y migraciones SQL versionadas, encapsulado exclusivamente en `src/backend/adaptadores/salida/persistencia/`.
+Se elige la **Opción A: PostgreSQL 16 en Docker Compose** accedido mediante SQL parametrizado (`pg`) y migraciones SQL versionadas, encapsulado exclusivamente en `src/backend/adaptadores/salida/persistencia/`.
 
 Esta elección atiende [RT-03](../drivers.md#3-restricciones), [EAC-02](../drivers.md#eac-02-fiabilidad-y-seguridad-ausencia-de-fallos-e-integridad-de-cupos) (cero sobreventa bajo concurrencia), [EAC-04](../drivers.md#eac-04-eficiencia-de-desempeño-comportamiento-temporal), [RT-01](../drivers.md#3-restricciones) (sin fugas de ORM en el núcleo) y [RN-04](../drivers.md#3-restricciones).
 

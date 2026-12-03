@@ -1,8 +1,8 @@
 # ADR-004: Usar React con Vite y TypeScript para la interfaz web
 
 ## Estado
-**Propuesto** — 2026-12-01  
-*(Estado provisional en Etapa 1 para permitir ajustes tras la revisión de la propuesta del equipo antes de iniciar la Etapa 2.)*
+**Aceptado** — 2026-12-02  
+*(Propuesto el 2026-12-01 en Etapa 1; confirmado y aceptado por el equipo al abrir la Etapa 2 / Iteración 1.)*
 
 ## Contexto
 El producto debe entregar **dos partes funcionales desde una interfaz web con pantallas** —administración para el organizador y compra/consulta para el comprador— conectadas al mismo núcleo, sin que el diseño visual sea criterio de evaluación ([RT-05](../drivers.md#3-restricciones), [RN-04](../drivers.md#3-restricciones)). El frontend debe mantenerse estrictamente como un **cliente externo** que consume el adaptador HTTP del backend ([RT-01](../drivers.md#3-restricciones)), ser ágil de desarrollar por 3 personas en 2 semanas ([RN-01](../drivers.md#3-restricciones)) y soportar una barra de control del reloj visible únicamente cuando `CLOCK_MODE=controllable` ([RT-04](../drivers.md#3-restricciones), [PA-04](../drivers.md#4-preocupaciones-arquitectónicas)).
@@ -31,7 +31,7 @@ El producto debe entregar **dos partes funcionales desde una interfaz web con pa
   - Riesgo arquitectónico alto de mezclar la capa web con el backend y diluir la frontera clara entre cliente externo y adaptador HTTP del hexágono (`RT-01`).
 
 ## Decisión
-Se propone elegir la **Opción A: React + Vite + TypeScript** como aplicación SPA independiente dentro de `src/frontend/`, comunicándose exclusivamente por HTTP/JSON con el adaptador HTTP del backend.
+Se elige la **Opción A: React + Vite + TypeScript** como aplicación SPA independiente dentro de `src/frontend/`, comunicándose exclusivamente por HTTP/JSON con el adaptador HTTP del backend.
 
 Responde directamente a [RT-01](../drivers.md#3-restricciones) (separación limpia de fronteras), [RT-05](../drivers.md#3-restricciones) (pantallas web funcionales para organizador y comprador), [RN-01](../drivers.md#3-restricciones) y [RN-04](../drivers.md#3-restricciones) (velocidad MVP con un solo lenguaje).
 

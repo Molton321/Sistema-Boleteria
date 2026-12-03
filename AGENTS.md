@@ -10,7 +10,7 @@ Reglas permanentes del proyecto. Se entregan al agente al inicio de cada sesión
 - **Regla spec-anchored:** si el código contradice `spec.md`, gana `spec.md`. Si `spec.md` está incompleta o parece incorrecta, **detenerse y preguntar al equipo**; nunca corregir el código sin actualizar primero `spec.md` en el mismo cambio.
 
 ## 2. Arquitectura y regla de dependencia (NO NEGOCIABLE)
-- **Estructura general:** Monolito modular (`ADR-002`) con **Arquitectura Hexagonal (Puertos y Adaptadores)** (`ADR-001`, estado `Propuesto` en Etapa 1 y `Aceptado` al abrir Etapa 2).
+- **Estructura general:** Monolito modular (`ADR-002`) con **Arquitectura Hexagonal (Puertos y Adaptadores)** (`ADR-001`, `Aceptado`).
 - **Frontera estricta del núcleo (`src/backend/hexagono/`):**
   - `hexagono/dominio/` no importa nada externo (solo TypeScript estándar).
   - `hexagono/puertos/entrada/` define interfaces de casos de uso y DTOs con tipos simples.
@@ -19,7 +19,7 @@ Reglas permanentes del proyecto. Se entregan al agente al inicio de cada sesión
   - **PROHIBIDO:** ningún archivo dentro de `src/backend/hexagono/` puede importar nada de `src/backend/adaptadores/`, `express`, `pg`, SDKs de pasarelas (`epayco`, `wompi`, `mercadopago`), `resend`, `jsonwebtoken`, `bcrypt` ni `qrcode`.
 - **El tiempo es un puerto (`ADR-008`):** prohibido invocar `new Date()` o `Date.now()` para obtener la hora actual dentro de `hexagono/`, y prohibido usar `NOW()` de PostgreSQL para reglas de vigencia o cierre de venta. Todo instante actual entra por el puerto `Reloj`.
 - **Configuración externa (`ADR-006`, `ADR-007`, `ADR-008`):** `src/backend/main.ts` y `src/backend/configuracion/` son el único lugar que conoce núcleo y adaptadores, leyendo `.env` (`PAYMENT_GATEWAY`, `MESSAGING_PROVIDER`, `CLOCK_MODE`, `DATABASE_URL`, `JWT_SECRET`). Cambiar de pasarela o mensajería jamás modifica archivos de `hexagono/`.
-- **Pila tecnológica provisional (`ADR-003` a `ADR-005` en estado `Propuesto`):**
+- **Pila tecnológica aceptada (`ADR-003` a `ADR-005` en estado `Aceptado`):**
   - Backend: TypeScript (`strict: true`), Node.js, Express solo en `adaptadores/entrada/http/`, verificación de fronteras con `dependency-cruiser`.
   - Base de datos relacional: PostgreSQL 16 en Docker Compose accedido con `pg` y transacciones `SELECT ... FOR UPDATE` aisladas en `adaptadores/salida/persistencia/`.
   - Frontend: React + Vite + TypeScript en `src/frontend/` como cliente SPA externo que consume exclusivamente la API REST (sin duplicar reglas de negocio).
