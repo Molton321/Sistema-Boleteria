@@ -17,7 +17,7 @@
   - **Escenarios:** Reserva exitosa, rango 1..4, plazo 10 min
   - **Depende de:** `T-02`
 
-- [ ] **T-04:** Definir puerto de entrada `ReservarBoletas` y puertos de salida `RepositorioReservas` y `ConsultaSIA` (`0.5 h`)
+- [x] **T-04:** Definir puerto de entrada `ReservarBoletas` y puertos de salida `RepositorioReservas` y `ConsultaSIA` (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/reservar-boletas.ts`, `src/backend/hexagono/puertos/salida/repositorio-reservas.ts`, `src/backend/hexagono/puertos/salida/consulta-sia.ts`
   - **Escenarios:** Todos los escenarios de `CU-04`
   - **Depende de:** `T-03`
