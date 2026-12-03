@@ -1,8 +1,8 @@
 # ADR-001: Adoptar Arquitectura Hexagonal (Puertos y Adaptadores) para aislar el núcleo del negocio
 
 ## Estado
-**Propuesto** — 2026-12-01  
-*(Según el cronograma de la guía del proyecto final, este ADR se documenta en estado `Propuesto` en Etapa 1 / Semana 0 y se formalizará como `Aceptado` al iniciar la Etapa 2 / Iteración 1.)*
+**Aceptado** — 2026-12-02  
+*(Propuesto el 2026-12-01 en Etapa 1 / Semana 0; formalizado como `Aceptado` por el equipo al abrir la Etapa 2 / Iteración 1 tras revisar la clase de Arquitectura Hexagonal.)*
 
 ## Contexto
 El sistema de boletería cultural debe permitir **cambiar o integrar la pasarela de pago y el servicio de mensajería solo por configuración (`.env`) y agregando adaptadores, sin modificar ningún archivo del dominio ni de los casos de uso en el historial de Git** ([RT-02](../drivers.md#3-restricciones), [EAC-01](../drivers.md#eac-01-mantenibilidad-modularidad-y-modificabilidad)). Adicionalmente, el sistema debe aislar el tiempo detrás de un puerto (`RelojSistema` y `RelojControlable`, [RT-04](../drivers.md#3-restricciones)), consultar un SIA simulado, persistir en una base de datos relacional ([RT-03](../drivers.md#3-restricciones)) y atender múltiples puntos de entrada: API REST para la interfaz web de organizador y comprador, webhooks de pasarelas de pago y un script CLI de datos de demostración ([RT-05](../drivers.md#3-restricciones)). La guía exige elegir y justificar con criterio entre **Arquitectura Hexagonal** y **Clean Architecture** ([RT-01](../drivers.md#3-restricciones), [PA-01](../drivers.md#4-preocupaciones-arquitectónicas)).
@@ -30,7 +30,7 @@ El sistema de boletería cultural debe permitir **cambiar o integrar la pasarela
   - Genera dudas frecuentes en equipos pequeños sobre dónde ubicar frameworks web frente a adaptadores de interfaz.
 
 ## Decisión
-Se propone elegir la **Opción A: Arquitectura Hexagonal (Puertos y Adaptadores)**, manteniendo dentro de `hexagono/` la distinción limpia entre `dominio/`, `puertos/{entrada,salida}/` y `aplicacion/`.
+Se elige la **Opción A: Arquitectura Hexagonal (Puertos y Adaptadores)**, manteniendo dentro de `hexagono/` la distinción limpia entre `dominio/`, `puertos/{entrada,salida}/` y `aplicacion/`.
 
 Esta decisión responde directamente a [RT-01](../drivers.md#3-restricciones), [RT-02](../drivers.md#3-restricciones), [RT-04](../drivers.md#3-restricciones), [RT-05](../drivers.md#3-restricciones) y [EAC-01](../drivers.md#eac-01-mantenibilidad-modularidad-y-modificabilidad): dado que el mayor riesgo arquitectónico del proyecto es la multiplicidad e intercambiabilidad de integraciones externas (pasarelas, mensajería, SIA, reloj controlable y BD) junto con múltiples conductores (web, webhooks y CLI), hacer explícitos ambos lados de la frontera garantiza la menor fricción y mayor claridad verificable en el código y en la sustentación.
 

@@ -36,10 +36,10 @@ Actores y sistemas externos identificados en [vision.md](vision.md):
 
 | Driver | Enfoque arquitectónico | ADR |
 | :--- | :--- | :--- |
-| `RT-01`, `RT-02`, `EAC-01` | Aislar dominio y casos de uso en un hexágono con puertos explícitos de entrada/salida y adaptadores intercambiables por `.env`. | [ADR-001](adr/ADR-001-estilo-arquitectonico.md) *(Propuesto)* |
+| `RT-01`, `RT-02`, `EAC-01` | Aislar dominio y casos de uso en un hexágono con puertos explícitos de entrada/salida y adaptadores intercambiables por `.env`. | [ADR-001](adr/ADR-001-estilo-arquitectonico.md) |
 | `RN-01`, `RN-04`, `EAC-02` | Estructurar el backend como monolito modular con 4 módulos acíclicos y transacciones locales ACID. | [ADR-002](adr/ADR-002-estructura-monolito-modular.md) |
-| `RN-01`, `RT-01`, `EAC-04` | Unificar backend y frontend en TypeScript (Node.js + Express en adaptador HTTP; React + Vite en SPA cliente) con `dependency-cruiser`. | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) *(Propuesto)*, [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) *(Propuesto)* |
-| `RT-03`, `EAC-02`, `RT-05` | Persistir en PostgreSQL (Docker Compose) usando bloqueo pesimista `SELECT ... FOR UPDATE` en reservas. | [ADR-005](adr/ADR-005-persistencia-postgresql.md) *(Propuesto)* |
+| `RN-01`, `RT-01`, `EAC-04` | Unificar backend y frontend en TypeScript (Node.js + Express en adaptador HTTP; React + Vite en SPA cliente) con `dependency-cruiser`. | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md), [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) |
+| `RT-03`, `EAC-02`, `RT-05` | Persistir en PostgreSQL (Docker Compose) usando bloqueo pesimista `SELECT ... FOR UPDATE` en reservas. | [ADR-005](adr/ADR-005-persistencia-postgresql.md) |
 | `RT-02`, `RT-06`, `EAC-03` | Puerto `PasarelaPago` + `RegistroPasarelasPago` guardando el proveedor original en cada `Pago` para reembolsos por el mismo medio. | [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) |
 | `RT-02`, `RT-06`, `EAC-01` | Puerto `ServicioMensajeria` desacoplado de `GeneradorQR`, iniciando con Resend y extendiendo con segundo adaptador en Iteración 2. | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) |
 | `RT-04`, `EAC-03`, `PA-04` | Puerto `Reloj` con `RelojSistema` y `RelojControlable` elegidos por `CLOCK_MODE`, más barra de control en la UI. | [ADR-008](adr/ADR-008-reloj-como-puerto.md) |
@@ -94,11 +94,11 @@ Actores y sistemas externos identificados en [vision.md](vision.md):
 
 | ADR | Decisión | Estado | Drivers |
 | :--- | :--- | :--- | :--- |
-| [ADR-001](adr/ADR-001-estilo-arquitectonico.md) | Arquitectura Hexagonal (Puertos y Adaptadores) vs. Clean Architecture | **Propuesto** | `RT-01`, `RT-02`, `RT-04`, `EAC-01`, `PA-01` |
+| [ADR-001](adr/ADR-001-estilo-arquitectonico.md) | Arquitectura Hexagonal (Puertos y Adaptadores) vs. Clean Architecture | Aceptado | `RT-01`, `RT-02`, `RT-04`, `EAC-01`, `PA-01` |
 | [ADR-002](adr/ADR-002-estructura-monolito-modular.md) | Backend como monolito modular | Aceptado | `RN-01`, `RN-04`, `EAC-02`, `RT-05`, `PA-01` |
-| [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) | Backend en TypeScript + Node.js + Express + `dependency-cruiser` | **Propuesto** | `RN-01`, `RT-01`, `EAC-01`, `EAC-04`, `RT-06` |
-| [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) | Frontend SPA en React + Vite + TypeScript | **Propuesto** | `RT-01`, `RT-05`, `RN-01`, `RN-04` |
-| [ADR-005](adr/ADR-005-persistencia-postgresql.md) | Persistencia relacional en PostgreSQL 16 (Docker Compose) + `pg` | **Propuesto** | `RT-03`, `EAC-02`, `EAC-04`, `RT-05`, `RN-04` |
+| [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) | Backend en TypeScript + Node.js + Express + `dependency-cruiser` | Aceptado | `RN-01`, `RT-01`, `EAC-01`, `EAC-04`, `RT-06` |
+| [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) | Frontend SPA en React + Vite + TypeScript | Aceptado | `RT-01`, `RT-05`, `RN-01`, `RN-04` |
+| [ADR-005](adr/ADR-005-persistencia-postgresql.md) | Persistencia relacional en PostgreSQL 16 (Docker Compose) + `pg` | Aceptado | `RT-03`, `EAC-02`, `EAC-04`, `RT-05`, `RN-04` |
 | [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) | Puerto `PasarelaPago` + `RegistroPasarelasPago`; ePayco Sandbox (Iter. 1) y 2da pasarela (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
 | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) | Puerto `ServicioMensajeria` + `GeneradorQR`; Resend (Iter. 1) y 2do adaptador (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
 | [ADR-008](adr/ADR-008-reloj-como-puerto.md) | Puerto `Reloj` con `RelojSistema` y `RelojControlable` + barra UI | Aceptado | `RT-04`, `EAC-03`, `PA-04`, `PA-05` |

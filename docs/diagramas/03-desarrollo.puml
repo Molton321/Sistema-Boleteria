@@ -1,5 +1,5 @@
 @startuml 03-desarrollo
-title Vista de desarrollo — Componentes y Arquitectura Hexagonal (ADR-001 Propuesto, ADR-002)
+title Vista de desarrollo — Componentes y Arquitectura Hexagonal (ADR-001, ADR-002)
 
 left to right direction
 skinparam shadowing false

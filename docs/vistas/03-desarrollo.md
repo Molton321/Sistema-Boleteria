@@ -1,6 +1,6 @@
 # Vista de desarrollo — Estructura interna, puertos y adaptadores
 
-Muestra la organización estática del código del contenedor principal (**API de Boletería**) siguiendo la **Arquitectura Hexagonal (Puertos y Adaptadores)** propuesta en [ADR-001](../adr/ADR-001-estilo-arquitectonico.md) dentro de un **monolito modular** ([ADR-002](../adr/ADR-002-estructura-monolito-modular.md)), garantizando la regla de dependencia y ausencia de ciclos.
+Muestra la organización estática del código del contenedor principal (**API de Boletería**) siguiendo la **Arquitectura Hexagonal (Puertos y Adaptadores)** aceptada en [ADR-001](../adr/ADR-001-estilo-arquitectonico.md) dentro de un **monolito modular** ([ADR-002](../adr/ADR-002-estructura-monolito-modular.md)), garantizando la regla de dependencia y ausencia de ciclos.
 
 ---
 
