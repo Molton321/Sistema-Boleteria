@@ -7,7 +7,7 @@
   - **Escenarios:** Identificación sin contraseña, tipos de público SIA
   - **Depende de:** `IT-01`
 
-- [ ] **T-02:** Crear `PoliticaTarifa` (50 % estudiante o ambos, 30 % egresado, 0 % público general, solo 1 boleta/evento) (`0.5 h`)
+- [x] **T-02:** Crear `PoliticaTarifa` (50 % estudiante o ambos, 30 % egresado, 0 % público general, solo 1 boleta/evento) (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/politica-tarifa.ts`
   - **Escenarios:** Descuento estudiante, egresado, ambos, público general y no duplicación en 2da reserva
   - **Depende de:** `T-01`
