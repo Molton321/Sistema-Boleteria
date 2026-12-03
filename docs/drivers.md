@@ -163,11 +163,11 @@ Conservan exactamente los IDs definidos en [vision.md](vision.md#5-restricciones
 
 ## 6. Escenarios (+1)
 
-Inventario de los diagramas de secuencia arquitectónicos que recorrerán y validarán las cuatro vistas (se diagramarán en PlantUML dentro de `docs/diagramas/secuencias/` al inicio de la Iteración 1, una vez aceptado `ADR-001`).
+Inventario de los diagramas de secuencia arquitectónicos que recorren y validan las cuatro vistas `4+1` y los escenarios de calidad (`EAC-01` a `EAC-05`), versionados en PlantUML dentro de `docs/diagramas/secuencias/`.
 
 | ID | Escenario | Origen | Por qué es escenario | Archivo en `docs/diagramas/secuencias/` |
 | :--- | :--- | :--- | :--- | :--- |
-| **ESC-01** | Reservar boletas con tarifa SIA y control de cupo | `CU-04` | Caso de uso primario. Valida consulta SIA, bloqueo de cupo atómico (`EAC-02`), tiempo de respuesta (`EAC-04`) y puerto `Reloj` (10 min y cierre de venta). | `cu04-reservar-boletas.puml` *(Iteración 1)* |
-| **ESC-02** | Pagar reserva con pasarela intercambiable y emitir boletas QR | `CU-05` | Caso de uso primario. Valida integración desacoplada con pasarela y mensajería (`EAC-01`), estados `aprobado`/`rechazado`/`pendiente` sin doble pago y generación de códigos aleatorios + QR (`EAC-05`). | `cu05-pagar-reserva-boletas.puml` *(Iteración 1)* |
-| **ESC-03** | Procesar confirmación tardía de pago tras vencimiento | `CU-06` | Caso de uso primario. Evidencia el cumplimiento de `EAC-03`: verificación de cupo y hora de inicio con `Reloj`, o reembolso automático y notificación. | `cu06-confirmacion-tardia.puml` *(Iteración 1)* |
-| **ESC-04** | Cancelar evento publicado con reembolsos por el mismo medio | `CU-07` | Caso de uso primario. Evidencia la orquestación multi-adaptador: anulación de reservas vigentes, resolución del proveedor original de cada pago para reembolso y notificación masiva. | `cu07-cancelar-evento.puml` *(Iteración 1)* |
+| **ESC-01** | Reservar boletas con tarifa SIA y control de cupo | `CU-04` | Caso de uso primario. Valida consulta SIA, bloqueo de cupo atómico (`EAC-02`), tiempo de respuesta (`EAC-04`) y puerto `Reloj` (10 min y cierre de venta). | [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml) |
+| **ESC-02** | Pagar reserva con pasarela intercambiable y emitir boletas QR | `CU-05` | Caso de uso primario. Valida integración desacoplada con pasarela y mensajería (`EAC-01`), estados `aprobado`/`rechazado`/`pendiente` sin doble pago y generación de códigos aleatorios + QR (`EAC-05`). | [cu05-pagar-reserva-boletas.puml](diagramas/secuencias/cu05-pagar-reserva-boletas.puml) |
+| **ESC-03** | Procesar confirmación tardía de pago tras vencimiento | `CU-06` | Caso de uso primario. Evidencia el cumplimiento de `EAC-03`: verificación de cupo y hora de inicio con `Reloj`, o reembolso automático y notificación. | [cu06-confirmacion-tardia.puml](diagramas/secuencias/cu06-confirmacion-tardia.puml) |
+| **ESC-04** | Cancelar evento publicado con reembolsos por el mismo medio | `CU-07` | Caso de uso primario. Evidencia la orquestación multi-adaptador: protección JWT (`EAC-05`), anulación de reservas vigentes, resolución del proveedor original de cada pago para reembolso y notificación masiva. | [cu07-cancelar-evento.puml](diagramas/secuencias/cu07-cancelar-evento.puml) |

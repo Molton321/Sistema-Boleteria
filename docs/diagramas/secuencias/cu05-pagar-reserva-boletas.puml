@@ -1,0 +1,96 @@
+@startuml cu05-pagar-reserva-boletas
+title ESC-02: CU-05 Pagar reserva con pasarela intercambiable y emitir boletas QR (EAC-01, EAC-05, ADR-006, ADR-007, ADR-008)
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #1E3A5F
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #2563EB
+  ParticipantFontColor #FFFFFF
+  ActorBackgroundColor #0F2942
+}
+
+actor "Comprador" as COMP
+participant "Interfaz Web" as WEB
+participant "API de Boletería" as API
+database "Base de datos PostgreSQL" as DB #1E40AF
+participant "Pasarela de pago" as PAY #64748B
+participant "Servicio de mensajería" as MSG #64748B
+
+COMP -> WEB : Solicita pagar reserva vigente
+activate WEB
+WEB -> API : POST /api/reservas/:id/pagar (HTTPS / JSON)
+activate API
+
+note over API
+  ADR-008: obtiene ahora = reloj.ahora().
+  ADR-006 / ADR-007 (EAC-01): usa adaptadores
+  activos seleccionados por .env (PAYMENT_GATEWAY,
+  MESSAGING_PROVIDER) detrás de puertos.
+end note
+
+API -> DB : Consultar reserva, evento y pagos asociados (SQL / TCP)
+activate DB
+DB --> API : Reserva, Evento y lista de Pagos
+deactivate DB
+
+break [ahora >= reserva.fechaVencimiento OR ahora >= evento.fechaHoraInicio]
+  API -> DB : Marcar reserva VENCIDA si expiró (SQL)
+  API --> WEB : 422 Unprocessable Entity (Reserva vencida o venta cerrada)
+  WEB --> COMP : Informa que la reserva venció o cerró la venta
+end
+
+break [existe Pago PENDIENTE o APROBADO para esta reserva]
+  API --> WEB : 409 Conflict (Pago pendiente en curso — evita doble pago)
+  WEB --> COMP : Bloquea nuevo intento hasta recibir respuesta
+end
+
+API -> PAY : Iniciar cobro por valorTotalCOP\n(ePayco Sandbox / 2da pasarela según .env) [HTTPS / API REST]
+activate PAY
+PAY --> API : { referenciaExterna, estadoInicial: APROBADO | RECHAZADO | PENDIENTE }
+deactivate PAY
+
+API -> DB : INSERT INTO pagos (proveedor=$PAYMENT_GATEWAY,\nreferencia_externa, estado, fecha_registro=$ahora) (SQL / TCP)
+activate DB
+DB --> API : Pago registrado
+deactivate DB
+
+alt [estado == APROBADO]
+  note over API
+    EAC-05 / ADR-007:
+    Genera 1 Boleta por cupo reservado con código
+    único aleatorio no consecutivo (>= 128 bits)
+    e imagen QR vía puerto GeneradorQR.
+  end note
+  API -> DB : BEGIN + UPDATE reserva='CONFIRMADA' +\nINSERT boletas (codigo_unico, qr_data_url) + COMMIT (SQL)
+  activate DB
+  DB --> API : Boletas persistidas
+  deactivate DB
+
+  API -> MSG : Enviar correo con boletas y códigos QR\n(Resend / 2do adaptador según .env) [HTTPS / API REST o SMTP]
+  activate MSG
+  MSG --> API : Envío aceptado (o error registrado en log — DT-01)
+  deactivate MSG
+  MSG ..> COMP : Entrega boletas digitales con QR [Correo]
+
+  API --> WEB : 200 OK { estadoPago: APROBADO, boletas: [codigoUnico, imagenQR] }
+  WEB --> COMP : Muestra confirmación y boletas con código QR
+
+else [estado == RECHAZADO]
+  API --> WEB : 200 OK { estadoPago: RECHAZADO, reservaEstado: VIGENTE }
+  WEB --> COMP : Permite reintentar el pago dentro de los 10 min
+
+else [estado == PENDIENTE]
+  API --> WEB : 202 Accepted { estadoPago: PENDIENTE, pagoId }
+  WEB --> COMP : Muestra estado pendiente y bloquea doble cobro
+end
+deactivate API
+deactivate WEB
+
+legend bottom
+  Escenario arquitectónico ESC-02 (CU-05).
+  Participantes tomados de Vista de procesos (02-procesos.md).
+  Evidencia EAC-01 (cambio de pasarela/mensajería por .env con 0 cambios en hexagono/),
+  EAC-05 (códigos aleatorios >= 128 bits + QR) y control de pago PENDIENTE sin doble cobro (ADR-006).
+endlegend
+@enduml

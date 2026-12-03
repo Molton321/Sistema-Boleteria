@@ -33,7 +33,7 @@ Ningún Pull Request se aprueba ni se integra a `main` sin que un integrante **d
 
 Configuración estándar alineada con la presentación 8 del curso (*Procesos de desarrollo en equipo*):
 
-1. **Proyecto:** Crear proyecto tipo **Board** llamado `Sistema de Boletería Cultural` vinculado al repositorio `AlejoPress4/Sistema-Boleteria`, con acceso de escritura para los 3 integrantes y acceso de lectura/colaboración para el docente.
+1. **Proyecto:** Crear proyecto tipo **Board** llamado `Sistema de Boletería Cultural` vinculado al repositorio `Molton321/Sistema-Boleteria`, con acceso de escritura para los 3 integrantes y acceso de lectura/colaboración para el docente.
 2. **Estados del campo `Status` (5 columnas exactas):**
    - `Backlog` *(valor por defecto)*: registrado en el backlog, aún sin iteración asignada.
    - `Por hacer`: planeado para la iteración activa, aún sin empezar.

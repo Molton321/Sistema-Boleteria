@@ -1,0 +1,67 @@
+@startuml 04-fisica
+title Vista física — Diagrama de despliegue (C4 Despliegue)
+
+top to bottom direction
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A5F
+}
+skinparam rectangle {
+  RoundCorner 8
+  BorderColor #1E3A5F
+}
+skinparam database {
+  BackgroundColor #DBEAFE
+  BorderColor #1E3A5F
+}
+
+node "Dispositivo del usuario\n[Navegador web: Chrome / Firefox / Safari]" as CLIENT {
+  rectangle "Interfaz Web\n[SPA React + Vite + TypeScript]\nEjecuta en el navegador" as SPA #DBEAFE
+}
+
+node "Host de aplicación / Entorno reproducible\n[Estación local o servidor institucional — Linux / macOS / Windows]" as HOST {
+
+  node "Servidor Frontend\n[Vite Dev Server / Nginx — Puerto 5173]" as FE_NODE {
+    rectangle "Interfaz Web\n[Activos SPA React + TS]" as WEB_SRV #E0F2FE
+  }
+
+  node "Entorno Node.js 22\n[Puerto 3000 + archivo .env]" as BE_NODE {
+    rectangle "API de Boletería\n[Node.js + Express + TS]\nLee PAYMENT_GATEWAY,\nMESSAGING_PROVIDER,\nCLOCK_MODE, JWT_SECRET" as API_SRV #BFDBFE
+    rectangle "ScriptDatosDemo\n[CLI npm run seed]" as CLI_SRV #E0F2FE
+  }
+
+  node "Docker Engine (docker-compose.yml)\n[Red bridge local — Puerto 5432]" as DOCKER {
+    node "Contenedor boleteria-postgres\n[Imagen: postgres:16-alpine | TZ: America/Bogota]" as PG_CONT {
+      database "Base de datos PostgreSQL\n[BD: boleteria_cultural]\nTablas de dominio + sia_personas" as PG_DB
+    }
+    artifact "Volumen persistente\n[boleteria_pgdata]" as VOL #E2E8F0
+  }
+
+  node "Túnel HTTPS local (opcional)\n[cloudflared / ngrok]\nSolo para recibir webhooks Sandbox en local" as TUNNEL #FEF3C7
+}
+
+cloud "Servicios externos en Internet" as CLOUD {
+  node "Pasarela de pago\n[ePayco Sandbox (Iter. 1) /\n2da pasarela Sandbox (Iter. 2)]" as EXT_PAY #E2E8F0
+  node "Servicio de mensajería\n[Resend API (Iter. 1) /\nSMTP o Consola-Archivo (Iter. 2)]" as EXT_MSG #E2E8F0
+}
+
+CLIENT --> FE_NODE : Descarga aplicación web\n[HTTP / HTTPS :5173]
+SPA --> API_SRV : Peticiones API REST\n[HTTP / HTTPS JSON :3000]
+
+API_SRV --> PG_DB : Consultas y transacciones ACID\n[TCP / SQL :5432]
+CLI_SRV --> PG_DB : Migraciones y datos demo\n[TCP / SQL :5432]
+PG_DB ..> VOL : Persiste datos en disco
+
+API_SRV --> EXT_PAY : Inicia pagos, valida ref_payco\ny solicita reembolsos\n[HTTPS :443]
+EXT_PAY --> TUNNEL : Envía webhook de confirmación\n[HTTPS :443]
+TUNNEL --> API_SRV : Reenvía /api/webhooks/pagos/:proveedor\n[HTTP :3000]
+API_SRV --> EXT_MSG : Envía correos con boletas QR\ny avisos de reembolso/cancelación\n[HTTPS :443 / SMTP]
+
+legend bottom
+  Notación C4 Despliegue (Vista física).
+  - Reproducible desde cero con README.md y docker compose up -d (RT-05, ADR-005).
+  - Configuración externa en .env sin recompilar ni tocar hexagono/ (RT-02, PA-05).
+  - En MVP, el SIA simulado reside en la tabla sia_personas dentro de boleteria-postgres (ADR-009).
+endlegend
+@enduml

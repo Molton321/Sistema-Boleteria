@@ -1,6 +1,6 @@
 # Documento de arquitectura: Sistema de Boletería para Eventos Culturales de la Universidad
 
-> Versión 0.1 | Estado: en construcción (Etapa 1 — Bases / Semana 0)  
+> Versión 0.2 | Estado: Iteración 1 (ADRs aceptados y vistas `4+1` completas)  
 > Adaptado de la plantilla **arc42**. Este documento organiza, resume y enlaza los artefactos de `docs/` sin duplicar su contenido.
 
 ---
@@ -24,11 +24,13 @@ Las exigencias arquitectónicas de la guía (estilo justificado, núcleo desacop
 
 ## 3. Contexto del sistema
 
-> **Estado:** *Pendiente completar `docs/contexto.md` y `docs/diagramas/contexto.puml` al inicio de la Iteración 1 (tras aceptar `ADR-001`), según el cronograma de la guía.*
+El marco general del sistema como caja negra, sus actores humanos y sus sistemas externos (con protocolos y responsabilidades) está documentado en:
 
-Actores y sistemas externos identificados en [vision.md](vision.md):
+- [Contexto del sistema (C4 nivel 1)](contexto.md) · [contexto.puml](diagramas/contexto.puml)
+
+Resumen de fronteras externas:
 - **Actores humanos:** `Comprador` (estudiante, egresado o público general, sin contraseña) y `Organizador` (autenticado con JWT).
-- **Sistemas externos:** `Pasarela de pago` (ePayco Sandbox en Iteración 1; segunda pasarela Sandbox en Iteración 2), `SIA` (simulado) y `Servicio de mensajería` (Resend en Iteración 1; segundo adaptador en Iteración 2).
+- **Sistemas externos:** `Pasarela de pago` (ePayco Sandbox en Iteración 1; segunda pasarela Sandbox en Iteración 2), `SIA` (simulado vía `ConsultaSIA`) y `Servicio de mensajería` (Resend en Iteración 1; segundo adaptador en Iteración 2).
 
 ---
 
@@ -49,31 +51,54 @@ Actores y sistemas externos identificados en [vision.md](vision.md):
 
 ## 5. Vistas (4+1)
 
-- **Contexto del sistema (C4 nivel 1):** *Pendiente Iteración 1* (`docs/contexto.md` y `docs/diagramas/contexto.puml`).
-- **Vista lógica (UML modelo de dominio):** [vistas/01-logica.md](vistas/01-logica.md) · [diagramas/01-logica.puml](diagramas/01-logica.puml) *(Listo)*.
-- **Vista de procesos (C4 nivel 2 contenedores):** *Pendiente Iteración 1* (`docs/vistas/02-procesos.md` y `docs/diagramas/02-procesos.puml`).
-- **Vista de desarrollo (C4 nivel 3 componentes y capas):** [vistas/03-desarrollo.md](vistas/03-desarrollo.md) · [diagramas/03-desarrollo.puml](diagramas/03-desarrollo.puml) *(Listo)*.
-- **Vista física (C4 despliegue):** *Pendiente Iteración 1* (`docs/vistas/04-fisica.md` y `docs/diagramas/04-fisica.puml`).
-- **Escenarios (+1):** Tabla en [drivers.md sección 6](drivers.md#6-escenarios-1); diagramas en `docs/diagramas/secuencias/` *(Pendiente Iteración 1)*.
+- **Contexto del sistema (C4 nivel 1):** [contexto.md](contexto.md) · [diagramas/contexto.puml](diagramas/contexto.puml)
+- **Vista lógica (UML modelo de dominio):** [vistas/01-logica.md](vistas/01-logica.md) · [diagramas/01-logica.puml](diagramas/01-logica.puml)
+- **Vista de procesos (C4 nivel 2 contenedores):** [vistas/02-procesos.md](vistas/02-procesos.md) · [diagramas/02-procesos.puml](diagramas/02-procesos.puml)
+- **Vista de desarrollo (C4 nivel 3 componentes y capas):** [vistas/03-desarrollo.md](vistas/03-desarrollo.md) · [diagramas/03-desarrollo.puml](diagramas/03-desarrollo.puml)
+- **Vista física (C4 despliegue):** [vistas/04-fisica.md](vistas/04-fisica.md) · [diagramas/04-fisica.puml](diagramas/04-fisica.puml)
+- **Escenarios (+1):** Tabla en [drivers.md sección 6](drivers.md#6-escenarios-1) · Diagramas de secuencia arquitectónicos:
+  - `ESC-01` (`CU-04`): [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml)
+  - `ESC-02` (`CU-05`): [cu05-pagar-reserva-boletas.puml](diagramas/secuencias/cu05-pagar-reserva-boletas.puml)
+  - `ESC-03` (`CU-06`): [cu06-confirmacion-tardia.puml](diagramas/secuencias/cu06-confirmacion-tardia.puml)
+  - `ESC-04` (`CU-07`): [cu07-cancelar-evento.puml](diagramas/secuencias/cu07-cancelar-evento.puml)
 
-### Matriz de cobertura preliminar (drivers y ADRs por vista)
+### Matriz de cobertura (drivers y ADRs por vista)
 
-> Las celdas marcadas con `(Iter. 1)` se completarán al diagramar Contexto, Procesos y Física en la Iteración 1; ninguna fila quedará vacía en la versión `1.0`.
+Ninguna fila está vacía: cada driver relevante y cada ADR (`ADR-001` a `ADR-009`) se refleja en al menos una vista documentada.
 
-| Driver o ADR | Contexto (marco) | Lógica | Procesos | Desarrollo | Física |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `CU-04` a `CU-07` (casos de uso primarios) | *(Iter. 1)* | ✓ | *(Iter. 1)* | ✓ | |
-| `EAC-01` (intercambio sin tocar núcleo) | | | *(Iter. 1)* | ✓ | |
-| `EAC-02` (0 sobreventas concurrentes) | | ✓ | *(Iter. 1)* | ✓ | *(Iter. 1)* |
-| `EAC-03` (confirmación tardía y reembolso) | | ✓ | *(Iter. 1)* | ✓ | |
-| `EAC-04` (desempeño < 2 s) | | | *(Iter. 1)* | ✓ | *(Iter. 1)* |
-| `EAC-05` (JWT organizador y QR aleatorio) | | ✓ | *(Iter. 1)* | ✓ | |
-| `RT-01` y `RT-02` (Hexagonal y `.env`) | | | *(Iter. 1)* | ✓ | |
-| `RT-03` (PostgreSQL relacional) | | | *(Iter. 1)* | ✓ | *(Iter. 1)* |
-| `RT-04` (Reloj como puerto) | | ✓ | *(Iter. 1)* | ✓ | |
-| `RT-05` y `RT-06` (Web, Demo, ePayco, Resend) | *(Iter. 1)* | | *(Iter. 1)* | ✓ | *(Iter. 1)* |
-| `RN-01` (3 personas, 2 semanas) | | | *(Iter. 1)* | ✓ | |
-| `ADR-001` a `ADR-009` | *(Iter. 1)* | ✓ | *(Iter. 1)* | ✓ | *(Iter. 1)* |
+| Driver o ADR | Contexto (marco) | Lógica | Procesos | Desarrollo | Física | Secuencias (+1) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `CU-04` a `CU-07` (casos de uso primarios) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
+| `EAC-01` (intercambio sin tocar núcleo) | ✓ | | ✓ | ✓ | ✓ | ✓ (`ESC-02`, `04`) |
+| `EAC-02` (0 sobreventas concurrentes) | | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`) |
+| `EAC-03` (confirmación tardía y reembolso) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-03`, `04`) |
+| `EAC-04` (desempeño < 2 s) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`) |
+| `EAC-05` (JWT organizador y QR aleatorio) | ✓ | ✓ | ✓ | ✓ | | ✓ (`ESC-02`, `04`) |
+| `RT-01` y `RT-02` (Hexagonal y `.env`) | ✓ | | ✓ | ✓ | ✓ | ✓ (`ESC-02`, `04`) |
+| `RT-03` (PostgreSQL relacional) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
+| `RT-04` (Reloj como puerto) | | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
+| `RT-05` y `RT-06` (Web, Demo, ePayco, Resend) | ✓ | | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
+| `RN-01` a `RN-04` (equipo, reglas, SDD, MVP) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
+| `ADR-001` (Arquitectura Hexagonal) | ✓ | | ✓ | ✓ | | ✓ (`ESC-01`–`04`) |
+| `ADR-002` (Monolito modular) | | | ✓ | ✓ | ✓ | |
+| `ADR-003` (Backend TypeScript + Express) | | | ✓ | ✓ | ✓ | |
+| `ADR-004` (Frontend React + Vite + TS) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`, `02`, `04`) |
+| `ADR-005` (PostgreSQL 16 Docker + `FOR UPDATE`) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
+| `ADR-006` (Pasarelas de pago + `RegistroPasarelasPago`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
+| `ADR-007` (`ServicioMensajeria` + `GeneradorQR`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
+| `ADR-008` (Puerto `Reloj` + barra UI) | | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
+| `ADR-009` (Acceso por actor + `ConsultaSIA` simulado) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`, `04`) |
+
+### Recorrido de validación de los escenarios (+1)
+
+Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y el contexto sin dejar elementos huérfanos:
+
+| Escenario | Contexto (actor / externo) | Vista lógica (entidades) | Vista de procesos (contenedores) | Vista de desarrollo (componentes y puertos) | Vista física (nodos y red) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ESC-01** (`CU-04`) | `Comprador` → `Sistema` → `SIA` | `Evento`, `Localidad`, `Comprador`, `PoliticaTarifa`, `Reserva` | `Interfaz Web` → `API de Boletería` → `SIA` + `Base de datos PostgreSQL` | `AdaptadorHttp` → `ReservarBoletas` → `ModuloReservas` → `ConsultaSIA`, `Reloj`, `AdaptadorPostgreSQL` (`FOR UPDATE`) | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
+| **ESC-02** (`CU-05`) | `Comprador` → `Sistema` → `Pasarela de pago` + `Servicio de mensajería` | `Reserva`, `Pago`, `Boleta` | `Interfaz Web` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorHttp` → `PagarReserva` → `ModuloPagosYBoletas` → `PasarelaPago`, `GeneradorQR`, `ServicioMensajeria` (por `.env`) | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` + `Internet (HTTPS :443)` |
+| **ESC-03** (`CU-06`) | `Pasarela de pago` → `Sistema` → `Servicio de mensajería` → `Comprador` | `Pago`, `Reserva`, `Localidad`, `Boleta` / `Reembolso` | `Pasarela de pago` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorWebhooks` → `ProcesarConfirmacionPago` → `ModuloPagosYBoletas` → `Reloj`, `RegistroPasarelasPago`, `ServicioMensajeria` | `Internet (HTTPS :443)` → `Túnel HTTPS local` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
+| **ESC-04** (`CU-07`) | `Organizador` → `Sistema` → `Pasarela de pago` + `Servicio de mensajería` → `Comprador` | `Organizador`, `Evento`, `Reserva`, `Pago`, `Reembolso` | `Interfaz Web` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorHttp` (JWT) → `CancelarEvento` → `ModuloEventos` → `RegistroPasarelasPago`, `ServicioMensajeria`, `AdaptadorPostgreSQL` | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` + `Internet (HTTPS :443)` |
 
 ---
 

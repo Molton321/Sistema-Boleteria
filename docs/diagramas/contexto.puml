@@ -1,0 +1,39 @@
+@startuml contexto
+title Contexto del sistema — Sistema de Boletería Cultural (C4 Nivel 1)
+
+left to right direction
+skinparam shadowing false
+skinparam rectangle {
+  RoundCorner 12
+  BorderColor #1E3A5F
+}
+skinparam actor {
+  BackgroundColor #DBEAFE
+  BorderColor #1E3A5F
+}
+
+actor "Comprador\n[Persona]\nEstudiante, egresado o público general\n(sin contraseña)" as COMP
+actor "Organizador\n[Persona]\nPersonal cultural de la universidad\n(autenticado con JWT)" as ORG
+
+rectangle "Sistema de Boletería Cultural\n[Sistema de software]\nGestiona eventos culturales, aplica tarifas SIA,\ncontrola cupos sin sobreventa, procesa pagos\ny emite boletas digitales con código QR" as SYS #BFDBFE
+
+rectangle "SIA\n[Sistema externo]\nSistema de Información Académica\n(simulado en MVP vía puerto ConsultaSIA)" as SIA #E2E8F0
+rectangle "Pasarela de pago\n[Sistema externo]\nePayco Sandbox (Iter. 1) /\n2da pasarela Sandbox (Iter. 2)" as PAY #E2E8F0
+rectangle "Servicio de mensajería\n[Sistema externo]\nResend (Iter. 1) /\n2do adaptador (Iter. 2)" as MSG #E2E8F0
+
+COMP --> SYS : Consulta cartelera, reserva (1-4),\npaga y consulta boletas QR\n[HTTPS / Web]
+ORG --> SYS : Inicia sesión, crea, edita,\npublica y cancela eventos\n[HTTPS / Web]
+
+SYS --> SIA : Consulta tipo de público por documento\n(estudiante 50 %, egresado 30 %)\n[Puerto ConsultaSIA]
+SYS --> PAY : Inicia cobros, verifica estado\ny solicita reembolsos\n[HTTPS / API REST]
+PAY --> SYS : Envía confirmación asíncrona\nde pago (incl. tardía)\n[HTTPS / Webhook]
+SYS --> MSG : Envía boletas con QR,\navisos de reembolso y cancelación\n[HTTPS / API REST o SMTP]
+MSG ..> COMP : Entrega notificaciones\ny boletas QR\n[Correo electrónico]
+
+legend bottom
+  Notación C4 Nivel 1 (Contexto — caja negra, sin contenedores internos).
+  - Actores: Personas (Comprador sin contraseña y Organizador con JWT).
+  - Azul: Sistema en alcance (Sistema de Boletería Cultural).
+  - Gris: Sistemas externos aislados detrás de puertos (ADR-001, ADR-006, ADR-007, ADR-009).
+endlegend
+@enduml

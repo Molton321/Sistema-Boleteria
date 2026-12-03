@@ -1,0 +1,105 @@
+@startuml cu06-confirmacion-tardia
+title ESC-03: CU-06 Procesar confirmación tardía de pago tras vencimiento (EAC-03, ADR-006, ADR-007, ADR-008)
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #1E3A5F
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #2563EB
+  ParticipantFontColor #FFFFFF
+  ActorBackgroundColor #0F2942
+}
+
+participant "Pasarela de pago" as PAY #64748B
+participant "API de Boletería" as API
+database "Base de datos PostgreSQL" as DB #1E40AF
+participant "Servicio de mensajería" as MSG #64748B
+actor "Comprador" as COMP
+
+PAY -> API : POST /api/webhooks/pagos/:proveedor\n{ referenciaExterna, estado: APROBADO } [HTTPS / Webhook]
+activate API
+
+note over API
+  AdaptadorWebhooks valida firma o verifica
+  estado real consultando ref_payco contra la pasarela
+  antes de invocar ProcesarConfirmacionPago.
+  ADR-008: obtiene ahora = reloj.ahora().
+end note
+
+API -> DB : Buscar Pago por referenciaExterna + Reserva + Evento (SQL / TCP)
+activate DB
+DB --> API : Pago (con proveedor original), Reserva y Evento
+deactivate DB
+
+break [firma/referencia inválida OR pago ya está APROBADO / REEMBOLSADO (idempotencia)]
+  API --> PAY : 400/401 (firma inválida) o 200 OK (ya procesado)
+end
+
+alt [confirmación tardía: ahora >= reserva.fechaVencimiento]
+  API -> DB : BEGIN + SELECT localidad FOR UPDATE (SQL / TCP)
+  activate DB
+  DB --> API : Localidad bloqueada + cupoDisponible real en $ahora
+  deactivate DB
+
+  alt [ahora < evento.fechaHoraInicio AND cupoDisponible >= reserva.cantidad]
+    note over API
+      EAC-03 (rama recuperación):
+      Aunque vencieron los 10 min, el evento no inició
+      y aún existe cupo real: se confirma la compra.
+    end note
+    API -> DB : UPDATE pago='APROBADO', reserva='CONFIRMADA' +\nINSERT boletas (códigos aleatorios + QR) + COMMIT (SQL)
+    activate DB
+    DB --> API : Compra tardía confirmada
+    deactivate DB
+
+    API -> MSG : Enviar boletas con QR al comprador\n(vía ServicioMensajeria) [HTTPS / API REST o SMTP]
+    activate MSG
+    MSG --> API : Notificación enviada
+    deactivate MSG
+    MSG ..> COMP : Recibe sus boletas con código QR [Correo]
+
+    API --> PAY : 200 OK (Confirmación tardía aceptada y boletas emitidas)
+
+  else [cupoDisponible < reserva.cantidad OR ahora >= evento.fechaHoraInicio]
+    API -> DB : ROLLBACK bloqueo de cupo (SQL)
+    note over API
+      EAC-03 / ADR-006 (rama reembolso automático):
+      Resuelve la pasarela original usando pago.proveedor
+      mediante RegistroPasarelasPago (incluso si .env
+      cambió de pasarela activa).
+    end note
+
+    API -> PAY : Solicitar reembolso automático por valorCOP\n(mismo proveedor de pago.proveedor) [HTTPS / API REST]
+    activate PAY
+    PAY --> API : { referenciaReembolso, estado: COMPLETADO | SOLICITADO }
+    deactivate PAY
+
+    API -> DB : BEGIN + UPDATE pago='REEMBOLSADO', reserva='VENCIDA' +\nINSERT INTO reembolsos (motivo='CONFIRMACION_TARDIA') + COMMIT (SQL)
+    activate DB
+    DB --> API : Reembolso registrado
+    deactivate DB
+
+    API -> MSG : Enviar aviso de reembolso automático\nal comprador [HTTPS / API REST o SMTP]
+    activate MSG
+    MSG --> API : Aviso enviado
+    deactivate MSG
+    MSG ..> COMP : Recibe notificación de reembolso automático [Correo]
+
+    API --> PAY : 200 OK (Reembolso automático tramitado)
+  end
+
+else [confirmación a tiempo: ahora < reserva.fechaVencimiento AND ahora < evento.fechaHoraInicio]
+  API -> DB : Confirmar pago y reserva, emitir boletas QR (SQL)
+  API -> MSG : Enviar boletas con QR [HTTPS / API REST o SMTP]
+  MSG ..> COMP : Recibe sus boletas con código QR [Correo]
+  API --> PAY : 200 OK (Confirmación procesada dentro de plazo)
+end
+deactivate API
+
+legend bottom
+  Escenario arquitectónico ESC-03 (CU-06).
+  Participantes tomados de Vista de procesos (02-procesos.md).
+  Evidencia EAC-03 (100 % de confirmaciones tardías sin cupo o post-inicio disparan reembolso y notificación;
+  0 pagos aprobados sin boleta ni reembolso) y ADR-008 (demostrable adelantando RelojControlable > 10 min).
+endlegend
+@enduml
