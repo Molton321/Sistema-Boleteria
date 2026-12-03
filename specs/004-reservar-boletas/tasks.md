@@ -12,7 +12,7 @@
   - **Escenarios:** Descuento estudiante, egresado, ambos, público general y no duplicación en 2da reserva
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Crear entidad `Reserva` y `EstadoReserva` con invariantes de 1..4 boletas y vencimiento de 10 minutos (`0.5 h`)
+- [x] **T-03:** Crear entidad `Reserva` y `EstadoReserva` con invariantes de 1..4 boletas y vencimiento de 10 minutos (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/reserva.ts`
   - **Escenarios:** Reserva exitosa, rango 1..4, plazo 10 min
   - **Depende de:** `T-02`
