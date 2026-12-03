@@ -17,7 +17,7 @@ skinparam database {
 }
 
 node "Dispositivo del usuario\n[Navegador web: Chrome / Firefox / Safari]" as CLIENT {
-  rectangle "Interfaz Web (SPA)\n[React + Vite + TypeScript]\nEjecuta en el navegador" as SPA #DBEAFE
+  rectangle "Interfaz Web\n[SPA React + Vite + TypeScript]\nEjecuta en el navegador" as SPA #DBEAFE
 }
 
 node "Host de aplicación / Entorno reproducible\n[Estación local o servidor institucional — Linux / macOS / Windows]" as HOST {

@@ -82,10 +82,10 @@ else [estado == RECHAZADO]
 
 else [estado == PENDIENTE]
   API --> WEB : 202 Accepted { estadoPago: PENDIENTE, pagoId }
-  deactivate API
   WEB --> COMP : Muestra estado pendiente y bloquea doble cobro
-  deactivate WEB
 end
+deactivate API
+deactivate WEB
 
 legend bottom
   Escenario arquitectónico ESC-02 (CU-05).

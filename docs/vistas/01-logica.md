@@ -53,4 +53,4 @@ Diagrama UML de modelo de dominio (conceptos del negocio y relaciones, sin tipos
 - **[Vista de desarrollo (03-desarrollo.md)](03-desarrollo.md):** estas abstracciones viven como entidades y políticas en `src/backend/hexagono/dominio/`.
 - **[Vista de procesos (02-procesos.md)](02-procesos.md):** las entidades se persisten en tablas relacionales de `Base de datos PostgreSQL` (`ADR-005`).
 - **[Vista física (04-fisica.md)](04-fisica.md):** el contenedor `boleteria-postgres` aloja el esquema relacional y el volumen persistente.
-- **Glosario ([arquitectura.md sección 10](../arquitectura.md#10-glosario)):** fija el nombre exacto de cada concepto en el código y en las especificaciones Gherkin.
+- **Glosario ([arquitectura.md sección 10](../arquitectura.md#10-glosario-lenguaje-ubicuo)):** fija el nombre exacto de cada concepto en el código y en las especificaciones Gherkin.

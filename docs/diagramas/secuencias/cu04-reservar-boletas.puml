@@ -66,16 +66,16 @@ alt [cupoDisponible >= cantidad AND boletasCompradorEvento + cantidad <= 4]
   end note
   API -> DB : INSERT INTO reservas (estado='VIGENTE',\nfecha_creacion=$ahora, fecha_vencimiento=$ahora+10min) + COMMIT (SQL)
   DB --> API : Reserva confirmada
-  deactivate DB
   API --> WEB : 201 Created { reservaId, valorTotalCOP, descuentoCOP, fechaVencimiento }
   WEB --> COMP : Muestra resumen de tarifa SIA y temporizador de 10 min
 else [cupoDisponible < cantidad OR boletasCompradorEvento + cantidad > 4]
   API -> DB : ROLLBACK (SQL)
   API --> WEB : 409 Conflict (Cupo agotado o tope de 4 boletas por evento)
-  deactivate API
   WEB --> COMP : Muestra rechazo controlado sin sobreventa
-  deactivate WEB
 end
+deactivate DB
+deactivate API
+deactivate WEB
 
 legend bottom
   Escenario arquitectónico ESC-01 (CU-04).

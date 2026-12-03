@@ -89,6 +89,17 @@ Ninguna fila está vacía: cada driver relevante y cada ADR (`ADR-001` a `ADR-00
 | `ADR-008` (Puerto `Reloj` + barra UI) | | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
 | `ADR-009` (Acceso por actor + `ConsultaSIA` simulado) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`, `04`) |
 
+### Recorrido de validación de los escenarios (+1)
+
+Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y el contexto sin dejar elementos huérfanos:
+
+| Escenario | Contexto (actor / externo) | Vista lógica (entidades) | Vista de procesos (contenedores) | Vista de desarrollo (componentes y puertos) | Vista física (nodos y red) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ESC-01** (`CU-04`) | `Comprador` → `Sistema` → `SIA` | `Evento`, `Localidad`, `Comprador`, `PoliticaTarifa`, `Reserva` | `Interfaz Web` → `API de Boletería` → `SIA` + `Base de datos PostgreSQL` | `AdaptadorHttp` → `ReservarBoletas` → `ModuloReservas` → `ConsultaSIA`, `Reloj`, `AdaptadorPostgreSQL` (`FOR UPDATE`) | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
+| **ESC-02** (`CU-05`) | `Comprador` → `Sistema` → `Pasarela de pago` + `Servicio de mensajería` | `Reserva`, `Pago`, `Boleta` | `Interfaz Web` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorHttp` → `PagarReserva` → `ModuloPagosYBoletas` → `PasarelaPago`, `GeneradorQR`, `ServicioMensajeria` (por `.env`) | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` + `Internet (HTTPS :443)` |
+| **ESC-03** (`CU-06`) | `Pasarela de pago` → `Sistema` → `Servicio de mensajería` → `Comprador` | `Pago`, `Reserva`, `Localidad`, `Boleta` / `Reembolso` | `Pasarela de pago` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorWebhooks` → `ProcesarConfirmacionPago` → `ModuloPagosYBoletas` → `Reloj`, `RegistroPasarelasPago`, `ServicioMensajeria` | `Internet (HTTPS :443)` → `Túnel HTTPS local` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
+| **ESC-04** (`CU-07`) | `Organizador` → `Sistema` → `Pasarela de pago` + `Servicio de mensajería` → `Comprador` | `Organizador`, `Evento`, `Reserva`, `Pago`, `Reembolso` | `Interfaz Web` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorHttp` (JWT) → `CancelarEvento` → `ModuloEventos` → `RegistroPasarelasPago`, `ServicioMensajeria`, `AdaptadorPostgreSQL` | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` + `Internet (HTTPS :443)` |
+
 ---
 
 ## 6. Conceptos transversales

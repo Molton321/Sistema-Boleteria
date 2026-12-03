@@ -39,6 +39,7 @@ alt [confirmación tardía: ahora >= reserva.fechaVencimiento]
   API -> DB : BEGIN + SELECT localidad FOR UPDATE (SQL / TCP)
   activate DB
   DB --> API : Localidad bloqueada + cupoDisponible real en $ahora
+  deactivate DB
 
   alt [ahora < evento.fechaHoraInicio AND cupoDisponible >= reserva.cantidad]
     note over API
@@ -47,6 +48,7 @@ alt [confirmación tardía: ahora >= reserva.fechaVencimiento]
       y aún existe cupo real: se confirma la compra.
     end note
     API -> DB : UPDATE pago='APROBADO', reserva='CONFIRMADA' +\nINSERT boletas (códigos aleatorios + QR) + COMMIT (SQL)
+    activate DB
     DB --> API : Compra tardía confirmada
     deactivate DB
 
@@ -91,8 +93,8 @@ else [confirmación a tiempo: ahora < reserva.fechaVencimiento AND ahora < event
   API -> MSG : Enviar boletas con QR [HTTPS / API REST o SMTP]
   MSG ..> COMP : Recibe sus boletas con código QR [Correo]
   API --> PAY : 200 OK (Confirmación procesada dentro de plazo)
-  deactivate API
 end
+deactivate API
 
 legend bottom
   Escenario arquitectónico ESC-03 (CU-06).
