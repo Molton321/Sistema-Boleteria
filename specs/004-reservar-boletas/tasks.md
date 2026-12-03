@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `5.0 h` (agrupado en 2 sub-issues <= 4 h en GitHub Projects).
 
-- [ ] **T-01:** Crear entidad `Comprador` y `TipoPublico` en el dominio (`0.5 h`)
+- [x] **T-01:** Crear entidad `Comprador` y `TipoPublico` en el dominio (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/comprador.ts`
   - **Escenarios:** Identificación sin contraseña, tipos de público SIA
   - **Depende de:** `IT-01`
