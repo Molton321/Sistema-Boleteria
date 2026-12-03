@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BarraReloj } from './componentes/BarraReloj';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
 
 function VistaBase({ titulo, descripcion }: { titulo: string; descripcion: string }) {
@@ -25,6 +26,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <BarraReloj />
       <div className="contenedor">
         <header className="encabezado">
           <h1>Boletería Cultural Universitaria</h1>
