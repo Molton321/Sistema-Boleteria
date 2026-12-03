@@ -1,0 +1,89 @@
+@startuml cu07-cancelar-evento
+title ESC-04: CU-07 Cancelar evento publicado con reembolsos por el mismo medio (EAC-01, EAC-03, EAC-05, ADR-006, ADR-007, ADR-009)
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #1E3A5F
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #2563EB
+  ParticipantFontColor #FFFFFF
+  ActorBackgroundColor #0F2942
+}
+
+actor "Organizador" as ORG
+participant "Interfaz Web" as WEB
+participant "API de Boletería" as API
+database "Base de datos PostgreSQL" as DB #1E40AF
+participant "Pasarela de pago" as PAY #64748B
+participant "Servicio de mensajería" as MSG #64748B
+actor "Comprador" as COMP
+
+ORG -> WEB : Selecciona "Cancelar evento"
+activate WEB
+WEB -> API : POST /api/organizador/eventos/:id/cancelar\nAuthorization: Bearer <JWT> (HTTPS / JSON)
+activate API
+
+break [JWT ausente, expirado o inválido (EAC-05, ADR-009)]
+  API --> WEB : 401 Unauthorized / 403 Forbidden
+  WEB --> ORG : Redirige a inicio de sesión sin alterar datos
+end
+
+API -> DB : Consultar evento por ID (SQL / TCP)
+activate DB
+DB --> API : Evento
+deactivate DB
+
+break [evento no existe o evento.estado != PUBLICADO]
+  API --> WEB : 404 Not Found / 409 Conflict (Solo se cancelan eventos publicados)
+  WEB --> ORG : Muestra motivo de rechazo
+end
+
+note over API
+  ADR-008: registra instante de cancelación con reloj.ahora().
+  Paso 1: retirar evento de cartelera y anular reservas vigentes
+  en una transacción ACID para impedir nuevas reservas/pagos.
+end note
+
+API -> DB : BEGIN + UPDATE eventos SET estado='CANCELADO' +\nUPDATE reservas SET estado='ANULADA' WHERE estado='VIGENTE' +\nSELECT pagos aprobados y compradores afectados + COMMIT (SQL)
+activate DB
+DB --> API : Lista de pagos APROBADO (con proveedor original) y compradores afectados
+deactivate DB
+
+loop [por cada Pago APROBADO del evento]
+  note over API
+    ADR-006 / EAC-01:
+    Consulta RegistroPasarelasPago.obtenerPorProveedor(pago.proveedor)
+    para reembolsar SIEMPRE por el mismo medio original
+    (ePayco o 2da pasarela), independientemente del valor actual en .env.
+  end note
+  API -> PAY : Solicitar reembolso por pago.valorCOP\ncontra pasarela de pago.proveedor [HTTPS / API REST]
+  activate PAY
+  PAY --> API : { referenciaReembolso, estado }
+  deactivate PAY
+
+  API -> DB : UPDATE pagos SET estado='REEMBOLSADO' +\nINSERT INTO reembolsos (motivo='CANCELACION_EVENTO') (SQL / TCP)
+  activate DB
+  DB --> API : Reembolso persistido
+  deactivate DB
+end
+
+loop [por cada Comprador con reserva anulada o boleta reembolsada]
+  API -> MSG : Enviar notificación de cancelación y estado\nde reembolso (vía ServicioMensajeria) [HTTPS / API REST o SMTP]
+  activate MSG
+  MSG --> API : Envío registrado (fallos logueados — DT-01)
+  deactivate MSG
+  MSG ..> COMP : Recibe aviso de cancelación y reembolso [Correo]
+end
+
+API --> WEB : 200 OK { estado: CANCELADO, reservasAnuladas, reembolsosProcesados, notificados }
+deactivate API
+WEB --> ORG : Confirma cancelación del evento y resumen de reembolsos
+deactivate WEB
+
+legend bottom
+  Escenario arquitectónico ESC-04 (CU-07).
+  Participantes tomados de Vista de procesos (02-procesos.md).
+  Evidencia EAC-05 (protección JWT del organizador), ADR-006 (reembolso por el mismo medio de pago original
+  mediante RegistroPasarelasPago) y ADR-007 (notificación masiva desacoplada por ServicioMensajeria).
+endlegend
+@enduml

@@ -80,6 +80,7 @@ Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independie
 
 ## 5. Vistas relacionadas
 
+- **[Contexto del sistema (contexto.md)](../contexto.md):** muestra los actores y sistemas externos conectados a los adaptadores de entrada y salida.
 - **[Vista lógica (01-logica.md)](01-logica.md):** las entidades del modelo de dominio se implementan en `hexagono/dominio/`.
-- **Vista de procesos (`02-procesos.md` — Iteración 1):** esta vista abre el interior del contenedor `API de Boletería`.
-- **Vista física (`04-fisica.md` — Iteración 1):** define dónde corre cada contenedor (PostgreSQL, API Node/TS y Frontend React).
+- **[Vista de procesos (02-procesos.md)](02-procesos.md):** esta vista abre el interior del contenedor `API de Boletería`.
+- **[Vista física (04-fisica.md)](04-fisica.md):** define en qué nodos corre cada contenedor (`boleteria-postgres`, `Entorno Node.js 22` y `Servidor Frontend`).

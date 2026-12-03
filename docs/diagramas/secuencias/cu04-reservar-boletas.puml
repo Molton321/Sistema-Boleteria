@@ -1,0 +1,85 @@
+@startuml cu04-reservar-boletas
+title ESC-01: CU-04 Reservar boletas con tarifa SIA y control atómico de cupo (EAC-02, EAC-04, ADR-005, ADR-008, ADR-009)
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #1E3A5F
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #2563EB
+  ParticipantFontColor #FFFFFF
+  ActorBackgroundColor #0F2942
+  BoxBorderColor #94A3B8
+}
+
+actor "Comprador" as COMP
+participant "Interfaz Web" as WEB
+participant "API de Boletería" as API
+participant "SIA" as SIA #64748B
+database "Base de datos PostgreSQL" as DB #1E40AF
+
+COMP -> WEB : Ingresa documento, correo, celular,\nlocalidad y cantidad (1..4) sin contraseña
+activate WEB
+WEB -> API : POST /api/reservas (HTTPS / JSON)
+activate API
+
+break [cantidad < 1 o cantidad > 4 o datos de comprador inválidos]
+  API --> WEB : 400 Bad Request (ErrorValidacionDominio)
+  WEB --> COMP : Muestra error de validación
+end
+
+note over API
+  ADR-008 (RT-04): obtiene ahora = reloj.ahora()
+  (RelojSistema o RelojControlable; nunca new Date()).
+end note
+
+API -> SIA : Consultar tipo de público por documento\n(puerto ConsultaSIA — fuera de transacción SQL)
+activate SIA
+SIA --> API : TipoPublico (ESTUDIANTE | EGRESADO | PUBLICO_GENERAL)
+deactivate SIA
+
+note over API, DB
+  ADR-005 / EAC-02 / EAC-04:
+  Consulta SIA se ejecuta fuera del bloqueo SQL para mantener
+  transacciones cortas (< 2 s) y cero sobreventas bajo concurrencia.
+end note
+
+API -> DB : BEGIN + SELECT localidad, evento FOR UPDATE (SQL / TCP)
+activate DB
+DB --> API : Fila bloqueada de localidad y evento
+
+break [evento.estado != PUBLICADO o ahora >= evento.fechaHoraInicio]
+  API -> DB : ROLLBACK
+  API --> WEB : 409 / 422 (Evento no disponible o venta cerrada)
+  WEB --> COMP : Informa cierre de venta
+end
+
+API -> DB : Consultar boletas pagadas + reservas vigentes\n(estado='VIGENTE' AND fecha_vencimiento > $ahora)\ny acumulado/descuento del comprador en el evento (SQL)
+DB --> API : cupoDisponible, boletasCompradorEvento, yaUsoDescuentoSia
+
+alt [cupoDisponible >= cantidad AND boletasCompradorEvento + cantidad <= 4]
+  note over API
+    PoliticaTarifa (dominio):
+    - ESTUDIANTE o ambos: 50 % a máx. 1 boleta
+    - EGRESADO: 30 % a máx. 1 boleta
+    - PUBLICO_GENERAL o yaUsoDescuentoSia: 0 %
+    fechaVencimiento = ahora + 10 minutos
+  end note
+  API -> DB : INSERT INTO reservas (estado='VIGENTE',\nfecha_creacion=$ahora, fecha_vencimiento=$ahora+10min) + COMMIT (SQL)
+  DB --> API : Reserva confirmada
+  deactivate DB
+  API --> WEB : 201 Created { reservaId, valorTotalCOP, descuentoCOP, fechaVencimiento }
+  WEB --> COMP : Muestra resumen de tarifa SIA y temporizador de 10 min
+else [cupoDisponible < cantidad OR boletasCompradorEvento + cantidad > 4]
+  API -> DB : ROLLBACK (SQL)
+  API --> WEB : 409 Conflict (Cupo agotado o tope de 4 boletas por evento)
+  deactivate API
+  WEB --> COMP : Muestra rechazo controlado sin sobreventa
+  deactivate WEB
+end
+
+legend bottom
+  Escenario arquitectónico ESC-01 (CU-04).
+  Participantes tomados de Vista de procesos (02-procesos.md).
+  Evidencia EAC-02 (0 sobreventas con SELECT ... FOR UPDATE), EAC-04 (< 2 s), ADR-008 (puerto Reloj) y ADR-009 (SIA + sin contraseña).
+endlegend
+@enduml
