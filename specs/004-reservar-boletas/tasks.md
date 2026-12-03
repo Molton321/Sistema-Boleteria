@@ -22,7 +22,7 @@
   - **Escenarios:** Todos los escenarios de `CU-04`
   - **Depende de:** `T-03`
 
-- [ ] **T-05:** Implementar caso de uso `ServicioReservarBoletas` integrando `ConsultaSIA`, `Reloj`, `PoliticaTarifa` y tope de 4 boletas (`1.0 h`)
+- [x] **T-05:** Implementar caso de uso `ServicioReservarBoletas` integrando `ConsultaSIA`, `Reloj`, `PoliticaTarifa` y tope de 4 boletas (`1.0 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-reservar-boletas.ts`
   - **Escenarios:** Todos los escenarios de negocio de `CU-04`
   - **Depende de:** `T-04`, `IT-02`
