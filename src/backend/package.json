@@ -9,6 +9,7 @@
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "migrate": "tsx adaptadores/salida/persistencia/ejecutar-migraciones.ts",
+    "seed": "tsx adaptadores/entrada/cli/script-datos-demo.ts",
     "arch:check": "depcruise hexagono adaptadores configuracion main.ts --config .dependency-cruiser.cjs"
   },
   "dependencies": {

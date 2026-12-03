@@ -3,7 +3,7 @@
 Proyecto final del curso **Arquitectura de Soluciones de Software** (Universidad de Caldas).  
 Aplicación web MVP para la gestión y venta en línea de boletas de eventos culturales universitarios (conciertos, obras de teatro y conferencias), diseñada para permitir el **intercambio de pasarela de pago y servicio de mensajería solo por configuración (`.env`) sin modificar el núcleo del negocio**, con persistencia relacional y manejo del tiempo mediante puerto `Reloj`.
 
-> **Estado actual:** Etapa 1 — Bases del proyecto (Semana 0). La documentación de arquitectura, gobierno de equipo TSPi, reglas SDD y especificaciones de la Iteración 1 están listas; `src/` permanece sin código hasta cerrar la alineación de la Etapa 1 e iniciar la Etapa 2 (Desarrollo incremental).
+> **Estado actual:** Etapa 2 — Iteración 1 en desarrollo incremental. Entorno base, base de datos PostgreSQL, migraciones, puerto `Reloj`, SIA simulado y script de datos de demostración listos.
 
 ---
 
@@ -52,11 +52,67 @@ Detalle de responsabilidades y acuerdos en [docs/equipo/roles.md](docs/equipo/ro
 
 ---
 
-## Instalación y ejecución (Etapa 2)
+## Instalación y ejecución desde cero
 
-> Esta sección se completará en la Etapa 2 (`IT-01` e `IT-03`) con los comandos exactos para ejecutar el proyecto desde cero, incluyendo:
-> 1. Arranque de la base de datos relacional (`docker compose up -d`).
-> 2. Configuración de variables de entorno (`.env`) para elegir pasarela de pago (`ePayco` / segunda pasarela), mensajería (`Resend` / segunda mensajería) y modo de reloj (`system` / `controllable`).
-> 3. Ejecución del script de datos de demostración (organizador, eventos con localidades, compradores y SIA simulado con estudiantes y egresados).
-> 4. Arranque del backend y la interfaz web de organizador y comprador.
-> 5. Verificación automática de la regla de dependencia (`npx depcruise`).
+### Requisitos previos
+- **Node.js** `>= 20` y **npm** `>= 10`
+- **Docker** y **Docker Compose** (para PostgreSQL 16)
+
+### 1. Configurar variables de entorno
+Copia la plantilla en la raíz del repositorio:
+
+```bash
+cp .env.example .env
+```
+
+Variables clave para cambiar adaptadores **sin editar código fuente** (`RT-02`, `RT-04`):
+- `CLOCK_MODE`: `controllable` (habilita `/api/reloj` y la barra superior en la UI para demostración) o `system` (hora real, bloquea modificaciones con HTTP 403).
+- `PAYMENT_GATEWAY`: `epayco` (Iteración 1) o segunda pasarela Sandbox (Iteración 2).
+- `MESSAGING_PROVIDER`: `resend` (Iteración 1) o segundo adaptador de mensajería (Iteración 2).
+
+### 2. Levantar PostgreSQL 16
+```bash
+docker compose up -d
+```
+
+### 3. Instalar dependencias, migrar esquema y cargar datos de demostración
+```bash
+# Backend
+cd src/backend
+npm install
+npm run migrate
+npm run seed
+
+# Frontend (en otra terminal o regresando a la raíz)
+cd ../frontend
+npm install
+```
+
+### 4. Ejecutar el sistema (dos terminales)
+- **Terminal 1 — Backend (http://localhost:3000):**
+  ```bash
+  cd src/backend
+  npm run dev
+  ```
+- **Terminal 2 — Frontend (http://localhost:5173):**
+  ```bash
+  cd src/frontend
+  npm run dev
+  ```
+
+### 5. Datos de demostración cargados por `npm run seed`
+- **Organizador (panel administrativo):** `organizador@ucaldas.edu.co` / `Cultura2026!` *(hash `scrypt:<salt>:<hash>`)*
+- **Eventos precargados:** 2 publicados (`Concierto Orquesta Sinfónica Universitaria`, `Obra de Teatro: Voces del Campus` con aforo 4 para pruebas de concurrencia) y 1 en borrador.
+- **SIA simulado (`sia_personas`):**
+  - `1001001001` → **Estudiante** (50 % de descuento en 1 boleta por evento)
+  - `1002002002` → **Egresado** (30 % de descuento en 1 boleta por evento)
+  - `1003003003` → **Estudiante y Egresado** (aplica el mayor descuento: 50 %)
+  - `1004004004` (o cualquier otro documento no registrado) → **Público general** (0 %)
+
+### 6. Verificación de la regla de dependencia (obligatoria en cada PR)
+```bash
+cd src/backend
+npm run typecheck
+npm run arch:check
+```
+Debe reportar **`0 violations`** en `src/backend/hexagono/`.
