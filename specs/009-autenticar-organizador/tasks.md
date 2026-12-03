@@ -3,17 +3,17 @@
 > **Orden:** de adentro hacia afuera (`dominio` → `puertos` → `aplicacion` → `adaptadores` → `frontend` → `validacion`).  
 > **Regla:** 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `2.0 h` (1 sub-issue <= 4 h).
 
-- [ ] **T-01:** Crear entidad `Organizador` y errores de autenticación en el dominio (`0.25 h`)
+- [x] **T-01:** Crear entidad `Organizador` y errores de autenticación en el dominio (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/dominio/organizador.ts`, `src/backend/hexagono/dominio/errores-dominio.ts`
   - **Escenarios:** Todos los escenarios de `CU-09`
   - **Depende de:** `IT-01`
 
-- [ ] **T-02:** Definir puerto de entrada `AutenticarOrganizador` y puertos de salida `RepositorioOrganizadores` y `ServicioAutenticacion` (`0.25 h`)
+- [x] **T-02:** Definir puerto de entrada `AutenticarOrganizador` y puertos de salida `RepositorioOrganizadores` y `ServicioAutenticacion` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/autenticar-organizador.ts`, `src/backend/hexagono/puertos/salida/repositorio-organizadores.ts`, `src/backend/hexagono/puertos/salida/servicio-autenticacion.ts`
   - **Escenarios:** Todos los escenarios de `CU-09`
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Implementar caso de uso `ServicioAutenticarOrganizador` (`0.25 h`)
+- [x] **T-03:** Implementar caso de uso `ServicioAutenticarOrganizador` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-autenticar-organizador.ts`
   - **Escenarios:** Inicio exitoso, contraseña incorrecta, correo no registrado
   - **Depende de:** `T-02`
