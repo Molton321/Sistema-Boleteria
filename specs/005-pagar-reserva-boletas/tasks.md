@@ -32,7 +32,7 @@
   - **Escenarios:** Todos los escenarios de `CU-05`
   - **Depende de:** `T-03`, `T-04`, `T-05`
 
-- [ ] **T-07:** Implementar pantalla `PagoYBoletas.tsx` en el frontend (flujo ePayco Sandbox, bloqueo visual en pendiente, reintento en rechazo y visualización de boletas QR) (`0.5 h`)
+- [x] **T-07:** Implementar pantalla `PagoYBoletas.tsx` en el frontend (flujo ePayco Sandbox, bloqueo visual en pendiente, reintento en rechazo y visualización de boletas QR) (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/comprador/PagoYBoletas.tsx`
   - **Escenarios:** Flujo web completo de pago y recepción de boletas
   - **Depende de:** `T-06`
