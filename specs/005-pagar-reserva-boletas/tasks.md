@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `5.5 h` (agrupado en 2 sub-issues <= 4 h en GitHub Projects).
 
-- [ ] **T-01:** Crear entidades `Pago` (`EstadoPago` + `proveedor`) y `Boleta` en el dominio (`0.5 h`)
+- [x] **T-01:** Crear entidades `Pago` (`EstadoPago` + `proveedor`) y `Boleta` en el dominio (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/pago.ts`, `src/backend/hexagono/dominio/boleta.ts`
   - **Escenarios:** Pago aprobado, rechazado, pendiente y emisión de boletas
   - **Depende de:** `CU-04` (`T-03`)
