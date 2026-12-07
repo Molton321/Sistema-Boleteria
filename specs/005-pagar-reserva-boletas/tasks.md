@@ -37,7 +37,7 @@
   - **Escenarios:** Flujo web completo de pago y recepción de boletas
   - **Depende de:** `T-06`
 
-- [ ] **T-08:** Validar escenario por escenario (ePayco Sandbox, Resend, QR y regla de dependencia) y generar `validacion.md` (`0.5 h`)
+- [x] **T-08:** Validar escenario por escenario (ePayco Sandbox, Resend, QR y regla de dependencia) y generar `validacion.md` (`0.5 h`)
   - **Archivos:** `specs/005-pagar-reserva-boletas/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-05` + `npx depcruise` con 0 violaciones
   - **Depende de:** `T-07`
