@@ -27,7 +27,7 @@
   - **Escenarios:** Cobro ePayco Sandbox, envío Resend con QR, selección por `.env` (`EAC-01`)
   - **Depende de:** `T-02`, `IT-01`
 
-- [ ] **T-06:** Implementar `rutas-publicas-pagos.ts`, `rutas-webhooks-pagos.ts` y cableado en `main.ts` (`0.5 h`)
+- [x] **T-06:** Implementar `rutas-publicas-pagos.ts`, `rutas-webhooks-pagos.ts` y cableado en `main.ts` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-publicas-pagos.ts`, `src/backend/adaptadores/entrada/http/rutas-webhooks-pagos.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-05`
   - **Depende de:** `T-03`, `T-04`, `T-05`

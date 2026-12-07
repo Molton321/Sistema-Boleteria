@@ -1,10 +1,15 @@
 import cors from 'cors';
-import express, { Express } from 'express';
+import express, { Express, Router } from 'express';
 import { ModoReloj } from '../../../configuracion/env';
 import { Reloj } from '../../../hexagono/puertos/salida/reloj';
 import { RelojControlable } from '../../salida/reloj/reloj-controlable';
 import { crearRutasReloj } from './adaptador-reloj-http';
 import { middlewareErrores } from './middleware-errores';
+
+export interface RutaRegistrada {
+  readonly prefijo: string;
+  readonly router: Router;
+}
 
 export interface OpcionesServidorHttp {
   readonly corsOrigin: string;
@@ -14,6 +19,7 @@ export interface OpcionesServidorHttp {
   readonly paymentGateway: string;
   readonly messagingProvider: string;
   readonly verificarBaseDatos: () => Promise<boolean>;
+  readonly rutasAdicionales?: readonly RutaRegistrada[];
 }
 
 export function crearServidorHttp(opciones: OpcionesServidorHttp): Express {
@@ -46,6 +52,10 @@ export function crearServidorHttp(opciones: OpcionesServidorHttp): Express {
       relojControlable: opciones.relojControlable,
     })
   );
+
+  for (const ruta of opciones.rutasAdicionales ?? []) {
+    app.use(ruta.prefijo, ruta.router);
+  }
 
   app.use(middlewareErrores);
 
