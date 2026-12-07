@@ -17,7 +17,7 @@
   - **Escenarios:** Aprobado, rechazado, pendiente sin doble pago, reserva vencida / venta cerrada
   - **Depende de:** `T-02`, `IT-02`
 
-- [ ] **T-04:** Implementar `RepositorioPagosPG`, `RepositorioBoletasPG` y `AdaptadorGeneradorQR` (código >= 128 bits no consecutivo + QR PNG) (`0.75 h`)
+- [x] **T-04:** Implementar `RepositorioPagosPG`, `RepositorioBoletasPG` y `AdaptadorGeneradorQR` (código >= 128 bits no consecutivo + QR PNG) (`0.75 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-pagos-pg.ts`, `src/backend/adaptadores/salida/persistencia/repositorio-boletas-pg.ts`, `src/backend/adaptadores/salida/qr/adaptador-generador-qr.ts`
   - **Escenarios:** Persistencia sin doble pago pendiente, códigos aleatorios y QR (`EAC-05`)
   - **Depende de:** `T-02`, `IT-01`
