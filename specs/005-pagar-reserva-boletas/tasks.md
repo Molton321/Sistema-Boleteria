@@ -7,7 +7,7 @@
   - **Escenarios:** Pago aprobado, rechazado, pendiente y emisión de boletas
   - **Depende de:** `CU-04` (`T-03`)
 
-- [ ] **T-02:** Definir puerto de entrada `PagarReserva` y puertos de salida `RepositorioPagos`, `RepositorioBoletas`, `PasarelaPago`, `ServicioMensajeria` y `GeneradorQR` (`0.75 h`)
+- [x] **T-02:** Definir puerto de entrada `PagarReserva` y puertos de salida `RepositorioPagos`, `RepositorioBoletas`, `PasarelaPago`, `ServicioMensajeria` y `GeneradorQR` (`0.75 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/pagar-reserva.ts`, `src/backend/hexagono/puertos/salida/repositorio-pagos.ts`, `src/backend/hexagono/puertos/salida/repositorio-boletas.ts`, `src/backend/hexagono/puertos/salida/pasarela-pago.ts`, `src/backend/hexagono/puertos/salida/servicio-mensajeria.ts`, `src/backend/hexagono/puertos/salida/generador-qr.ts`
   - **Escenarios:** Todos los escenarios de `CU-05`, incluyendo `EAC-01`
   - **Depende de:** `T-01`
