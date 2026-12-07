@@ -12,7 +12,7 @@
   - **Escenarios:** Todos los escenarios de `CU-05`, incluyendo `EAC-01`
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Implementar caso de uso `ServicioPagarReserva` (bloqueo de pago pendiente, vigencia por `Reloj`, emisión de boletas con QR y envío por mensajería) (`1.0 h`)
+- [x] **T-03:** Implementar caso de uso `ServicioPagarReserva` (bloqueo de pago pendiente, vigencia por `Reloj`, emisión de boletas con QR y envío por mensajería) (`1.0 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-pagar-reserva.ts`
   - **Escenarios:** Aprobado, rechazado, pendiente sin doble pago, reserva vencida / venta cerrada
   - **Depende de:** `T-02`, `IT-02`
