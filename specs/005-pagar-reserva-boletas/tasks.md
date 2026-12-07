@@ -22,7 +22,7 @@
   - **Escenarios:** Persistencia sin doble pago pendiente, códigos aleatorios y QR (`EAC-05`)
   - **Depende de:** `T-02`, `IT-01`
 
-- [ ] **T-05:** Implementar `AdaptadorEpaycoSandbox` y `AdaptadorResend` + fábrica dirigida por `.env` (`1.0 h`)
+- [x] **T-05:** Implementar `AdaptadorEpaycoSandbox` y `AdaptadorResend` + fábrica dirigida por `.env` (`1.0 h`)
   - **Archivos:** `src/backend/adaptadores/salida/pasarelas/adaptador-epayco-sandbox.ts`, `src/backend/adaptadores/salida/mensajeria/adaptador-resend.ts`, `src/backend/configuracion/fabrica-adaptadores.ts`
   - **Escenarios:** Cobro ePayco Sandbox, envío Resend con QR, selección por `.env` (`EAC-01`)
   - **Depende de:** `T-02`, `IT-01`
