@@ -23,7 +23,7 @@
   - **Escenarios:** Inicio exitoso, rechazo credenciales, bloqueo `EAC-05`
   - **Depende de:** `T-02`, `IT-01`
 
-- [ ] **T-05:** Implementar `rutas-autenticacion.ts`, `middleware-autenticacion.ts` y conexión en `main.ts` (`0.25 h`)
+- [x] **T-05:** Implementar `rutas-autenticacion.ts`, `middleware-autenticacion.ts` y conexión en `main.ts` (`0.25 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-autenticacion.ts`, `src/backend/adaptadores/entrada/http/middleware-autenticacion.ts`, `src/backend/main.ts`
   - **Escenarios:** Inicio exitoso, bloqueo de operaciones administrativas (`EAC-05`)
   - **Depende de:** `T-03`, `T-04`
