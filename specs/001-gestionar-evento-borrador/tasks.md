@@ -37,7 +37,7 @@
   - **Escenarios:** Crear y editar borradores y localidades desde la web
   - **Depende de:** `T-06`
 
-- [ ] **T-08:** Validar escenario por escenario y generar `validacion.md` (`0.25 h`)
+- [x] **T-08:** Validar escenario por escenario y generar `validacion.md` (`0.25 h`)
   - **Archivos:** `specs/001-gestionar-evento-borrador/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-01` + regla de dependencia
   - **Depende de:** `T-07`
