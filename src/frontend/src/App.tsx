@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { BarraReloj } from './componentes/BarraReloj';
+import { LoginOrganizador } from './paginas/organizador/LoginOrganizador';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
 
 function VistaBase({ titulo, descripcion }: { titulo: string; descripcion: string }) {
@@ -47,15 +48,7 @@ export function App() {
                 />
               }
             />
-            <Route
-              path="/organizador"
-              element={
-                <VistaBase
-                  titulo="Panel de Organizador"
-                  descripcion="Entorno base listo. El inicio de sesión JWT y la gestión de eventos se conectarán aquí en Iteración 1."
-                />
-              }
-            />
+            <Route path="/organizador" element={<LoginOrganizador />} />
           </Routes>
         </main>
 
