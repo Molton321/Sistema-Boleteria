@@ -1,15 +1,12 @@
 import { crearMiddlewareAutenticacion } from './adaptadores/entrada/http/middleware-autenticacion';
 import { crearRutasAutenticacion } from './adaptadores/entrada/http/rutas-autenticacion';
-import { crearRutasOrganizadorEventos } from './adaptadores/entrada/http/rutas-organizador-eventos';
 import { crearServidorHttp } from './adaptadores/entrada/http/servidor-http';
 import { crearPoolPostgreSQL } from './adaptadores/salida/persistencia/pool-pg';
-import { RepositorioEventosPG } from './adaptadores/salida/persistencia/repositorio-eventos-pg';
 import { RepositorioOrganizadoresPG } from './adaptadores/salida/persistencia/repositorio-organizadores-pg';
 import { AdaptadorJWT } from './adaptadores/salida/seguridad/adaptador-jwt';
 import { cargarConfiguracion } from './configuracion/env';
 import { crearReloj } from './configuracion/fabrica-reloj';
 import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
-import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
 
 function iniciarAplicacion(): void {
   const config = cargarConfiguracion();
@@ -22,8 +19,6 @@ function iniciarAplicacion(): void {
     servicioAutenticacion
   );
   const requiereOrganizador = crearMiddlewareAutenticacion(servicioAutenticacion);
-  const repositorioEventos = new RepositorioEventosPG(pool);
-  const gestionarEventoBorrador = new ServicioGestionarEventoBorrador({ repositorioEventos });
 
   const app = crearServidorHttp({
     corsOrigin: config.corsOrigin,
@@ -44,10 +39,6 @@ function iniciarAplicacion(): void {
       {
         prefijo: '/api/organizador',
         router: crearRutasAutenticacion({ autenticarOrganizador, requiereOrganizador }),
-      },
-      {
-        prefijo: '/api/organizador/eventos',
-        router: crearRutasOrganizadorEventos({ gestionarEventoBorrador, requiereOrganizador }),
       },
     ],
   });

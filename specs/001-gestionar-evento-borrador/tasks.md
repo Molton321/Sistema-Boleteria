@@ -27,7 +27,7 @@
   - **Escenarios:** Crear borrador, modificar borrador
   - **Depende de:** `T-03`, `IT-01`
 
-- [x] **T-06:** Exponer rutas HTTP en `rutas-organizador-eventos.ts` (protegidas con JWT) y conectar en `main.ts` (`0.5 h`)
+- [ ] **T-06:** Exponer rutas HTTP en `rutas-organizador-eventos.ts` (protegidas con JWT) y conectar en `main.ts` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-organizador-eventos.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-01`
   - **Depende de:** `T-04`, `T-05`, `CU-09`
