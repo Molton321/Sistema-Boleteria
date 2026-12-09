@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `3.0 h` (1 sub-issue <= 4 h).
 
-- [x] **T-01:** Crear entidad `Localidad` con validaciones de nombre, aforo > 0 y precio entero en COP (`0.25 h`)
+- [ ] **T-01:** Crear entidad `Localidad` con validaciones de nombre, aforo > 0 y precio entero en COP (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/dominio/localidad.ts`
   - **Escenarios:** Crear evento en borrador, rechazar valores inválidos
   - **Depende de:** `IT-01`
