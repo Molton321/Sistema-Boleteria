@@ -3,6 +3,13 @@ import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores-domini
 import { EstadoInicialPago } from '../../../hexagono/dominio/pago';
 import { PagarReserva } from '../../../hexagono/puertos/entrada/pagar-reserva';
 import { traducirCodigoEpayco } from '../../salida/pasarelas/adaptador-epayco-sandbox';
+import { traducirEstadoWompi } from '../../salida/pasarelas/adaptador-wompi-sandbox';
+
+interface TransaccionWebhookWompi {
+  reference?: unknown;
+  id?: unknown;
+  status?: unknown;
+}
 
 interface CuerpoWebhookGenerico {
   referenciaExterna?: unknown;
@@ -10,16 +17,24 @@ interface CuerpoWebhookGenerico {
   x_id_invoice?: unknown;
   x_ref_payco?: unknown;
   x_cod_response?: unknown;
+  data?: {
+    transaction?: TransaccionWebhookWompi;
+  };
 }
 
 function extraerReferencia(cuerpo: CuerpoWebhookGenerico): string {
-  const candidata = cuerpo.referenciaExterna ?? cuerpo.x_id_invoice ?? cuerpo.x_ref_payco;
+  const candidata =
+    cuerpo.referenciaExterna ??
+    cuerpo.x_id_invoice ??
+    cuerpo.x_ref_payco ??
+    cuerpo.data?.transaction?.reference ??
+    cuerpo.data?.transaction?.id;
   const texto = typeof candidata === 'string' || typeof candidata === 'number'
     ? String(candidata).trim()
     : '';
   if (!texto) {
     throw new ErrorValidacionDominio(
-      'El webhook de pago requiere referenciaExterna, x_id_invoice o x_ref_payco.'
+      'El webhook de pago requiere referenciaExterna, x_id_invoice, x_ref_payco o data.transaction.reference.'
     );
   }
   return texto;
@@ -39,6 +54,10 @@ function extraerEstado(
 
   if (proveedor === 'epayco' && cuerpo.x_cod_response !== undefined) {
     return traducirCodigoEpayco(String(cuerpo.x_cod_response));
+  }
+
+  if (proveedor === 'wompi' && typeof cuerpo.data?.transaction?.status === 'string') {
+    return traducirEstadoWompi(cuerpo.data.transaction.status);
   }
 
   return undefined;
