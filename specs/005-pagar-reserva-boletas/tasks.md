@@ -2,22 +2,22 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `5.5 h` (agrupado en 2 sub-issues <= 4 h en GitHub Projects).
 
-- [ ] **T-01:** Crear entidades `Pago` (`EstadoPago` + `proveedor`) y `Boleta` en el dominio (`0.5 h`)
+- [x] **T-01:** Crear entidades `Pago` (`EstadoPago` + `proveedor`) y `Boleta` en el dominio (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/pago.ts`, `src/backend/hexagono/dominio/boleta.ts`
   - **Escenarios:** Pago aprobado, rechazado, pendiente y emisión de boletas
   - **Depende de:** `CU-04` (`T-03`)
 
-- [ ] **T-02:** Definir puerto de entrada `PagarReserva` y puertos de salida `RepositorioPagos`, `RepositorioBoletas`, `PasarelaPago`, `ServicioMensajeria` y `GeneradorQR` (`0.75 h`)
+- [x] **T-02:** Definir puerto de entrada `PagarReserva` y puertos de salida `RepositorioPagos`, `RepositorioBoletas`, `PasarelaPago`, `ServicioMensajeria` y `GeneradorQR` (`0.75 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/pagar-reserva.ts`, `src/backend/hexagono/puertos/salida/repositorio-pagos.ts`, `src/backend/hexagono/puertos/salida/repositorio-boletas.ts`, `src/backend/hexagono/puertos/salida/pasarela-pago.ts`, `src/backend/hexagono/puertos/salida/servicio-mensajeria.ts`, `src/backend/hexagono/puertos/salida/generador-qr.ts`
   - **Escenarios:** Todos los escenarios de `CU-05`, incluyendo `EAC-01`
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Implementar caso de uso `ServicioPagarReserva` (bloqueo de pago pendiente, vigencia por `Reloj`, emisión de boletas con QR y envío por mensajería) (`1.0 h`)
+- [x] **T-03:** Implementar caso de uso `ServicioPagarReserva` (bloqueo de pago pendiente, vigencia por `Reloj`, emisión de boletas con QR y envío por mensajería) (`1.0 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-pagar-reserva.ts`
   - **Escenarios:** Aprobado, rechazado, pendiente sin doble pago, reserva vencida / venta cerrada
   - **Depende de:** `T-02`, `IT-02`
 
-- [ ] **T-04:** Implementar `RepositorioPagosPG`, `RepositorioBoletasPG` y `AdaptadorGeneradorQR` (código >= 128 bits no consecutivo + QR PNG) (`0.75 h`)
+- [x] **T-04:** Implementar `RepositorioPagosPG`, `RepositorioBoletasPG` y `AdaptadorGeneradorQR` (código >= 128 bits no consecutivo + QR PNG) (`0.75 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-pagos-pg.ts`, `src/backend/adaptadores/salida/persistencia/repositorio-boletas-pg.ts`, `src/backend/adaptadores/salida/qr/adaptador-generador-qr.ts`
   - **Escenarios:** Persistencia sin doble pago pendiente, códigos aleatorios y QR (`EAC-05`)
   - **Depende de:** `T-02`, `IT-01`
