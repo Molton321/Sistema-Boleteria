@@ -22,7 +22,7 @@
   - **Escenarios:** Todos los escenarios de `CU-03`
   - **Depende de:** `T-02`, `T-03`
 
-- [ ] **T-05:** Implementar pantalla `CarteleraEventos.tsx` en el frontend (`0.5 h`)
+- [x] **T-05:** Implementar pantalla `CarteleraEventos.tsx` en el frontend (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/comprador/CarteleraEventos.tsx`
   - **Escenarios:** Visualización de eventos publicados, localidades, cupos y venta cerrada
   - **Depende de:** `T-04`

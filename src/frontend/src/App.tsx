@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { BarraReloj } from './componentes/BarraReloj';
+import { CarteleraEventos } from './paginas/comprador/CarteleraEventos';
 import { LoginOrganizador } from './paginas/organizador/LoginOrganizador';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
-
-function VistaBase({ titulo, descripcion }: { titulo: string; descripcion: string }) {
-  return (
-    <section className="tarjeta">
-      <h2>{titulo}</h2>
-      <p>{descripcion}</p>
-    </section>
-  );
-}
 
 export function App() {
   const [salud, setSalud] = useState<EstadoSaludApi | null>(null);
@@ -39,15 +31,7 @@ export function App() {
 
         <main>
           <Routes>
-            <Route
-              path="/"
-              element={
-                <VistaBase
-                  titulo="Cartelera de Eventos Culturales"
-                  descripcion="Entorno base listo. Las pantallas de cartelera, reserva y pago se conectarán aquí en Iteración 1."
-                />
-              }
-            />
+            <Route path="/" element={<CarteleraEventos />} />
             <Route path="/organizador" element={<LoginOrganizador />} />
           </Routes>
         </main>
