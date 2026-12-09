@@ -139,20 +139,32 @@ export class AdaptadorEpaycoSandbox implements PasarelaPago {
   }
 
   public verificarFirmaWebhook(payload: PayloadWebhookEpayco): boolean {
-    if (!payload.x_signature || !this.config.pCustIdCliente || !this.config.pKey) {
-      return this.config.testMode;
+    if (
+      !payload.x_signature ||
+      !this.config.pCustIdCliente ||
+      !this.config.pKey ||
+      !payload.x_ref_payco ||
+      !payload.x_transaction_id ||
+      !payload.x_amount ||
+      !payload.x_currency_code
+    ) {
+      return false;
     }
 
     const cadena = [
       this.config.pCustIdCliente,
       this.config.pKey,
-      payload.x_ref_payco,
-      payload.x_transaction_id,
-      payload.x_amount,
-      payload.x_currency_code,
+      String(payload.x_ref_payco),
+      String(payload.x_transaction_id),
+      String(payload.x_amount),
+      String(payload.x_currency_code),
     ].join('^');
 
-    const esperada = crypto.createHash('sha256').update(cadena).digest('hex');
-    return esperada === payload.x_signature;
+    const esperada = Buffer.from(crypto.createHash('sha256').update(cadena).digest('hex'), 'utf8');
+    const recibida = Buffer.from(String(payload.x_signature).trim().toLowerCase(), 'utf8');
+    if (esperada.length !== recibida.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(esperada, recibida);
   }
 }

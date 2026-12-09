@@ -1,6 +1,7 @@
 import { AdaptadorNodemailer } from '../adaptadores/salida/mensajeria/adaptador-nodemailer';
 import { AdaptadorResend } from '../adaptadores/salida/mensajeria/adaptador-resend';
 import { AdaptadorEpaycoSandbox } from '../adaptadores/salida/pasarelas/adaptador-epayco-sandbox';
+import { AdaptadorWompiSandbox } from '../adaptadores/salida/pasarelas/adaptador-wompi-sandbox';
 import { ErrorServicioExterno } from '../hexagono/dominio/errores-dominio';
 import { PasarelaPago, RegistroPasarelasPago } from '../hexagono/puertos/salida/pasarela-pago';
 import { ServicioMensajeria } from '../hexagono/puertos/salida/servicio-mensajeria';
@@ -21,11 +22,24 @@ function crearAdaptadorEpaycoDesdeEnv(): AdaptadorEpaycoSandbox {
   });
 }
 
+function crearAdaptadorWompiDesdeEnv(): AdaptadorWompiSandbox {
+  return new AdaptadorWompiSandbox({
+    publicKey: leerTextoEnv('WOMPI_PUBLIC_KEY'),
+    privateKey: leerTextoEnv('WOMPI_PRIVATE_KEY'),
+    integritySecret: leerTextoEnv('WOMPI_INTEGRITY_SECRET'),
+    eventsSecret: leerTextoEnv('WOMPI_EVENTS_SECRET'),
+    apiBaseUrl: leerTextoEnv('WOMPI_API_URL', 'https://sandbox.wompi.co/v1'),
+    checkoutUrl: leerTextoEnv('WOMPI_CHECKOUT_URL', 'https://checkout.wompi.co/p/'),
+    frontendUrl: leerTextoEnv('FRONTEND_URL', 'http://localhost:5173'),
+  });
+}
+
 function construirMapaPasarelas(): Map<string, PasarelaPago> {
   const pasarelas = new Map<string, PasarelaPago>();
   const epayco = crearAdaptadorEpaycoDesdeEnv();
+  const wompi = crearAdaptadorWompiDesdeEnv();
   pasarelas.set(epayco.nombreProveedor, epayco);
-  // IT-04 (Iteración 2): registrar aquí la segunda pasarela Sandbox sin tocar hexagono/.
+  pasarelas.set(wompi.nombreProveedor, wompi);
   return pasarelas;
 }
 
