@@ -17,7 +17,7 @@
   - **Escenarios:** Todos los escenarios de `CU-01`
   - **Depende de:** `T-02`
 
-- [x] **T-04:** Implementar caso de uso `ServicioGestionarEventoBorrador` (`0.25 h`)
+- [ ] **T-04:** Implementar caso de uso `ServicioGestionarEventoBorrador` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-gestionar-evento-borrador.ts`
   - **Escenarios:** Crear borrador, modificar borrador, rechazar evento publicado
   - **Depende de:** `T-03`
