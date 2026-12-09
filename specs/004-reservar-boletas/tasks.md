@@ -27,22 +27,22 @@
   - **Escenarios:** Todos los escenarios de negocio de `CU-04`
   - **Depende de:** `T-04`, `IT-02`
 
-- [ ] **T-06:** Implementar `RepositorioReservasPG` con transacción `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`) (`0.75 h`)
+- [x] **T-06:** Implementar `RepositorioReservasPG` con transacción `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`) (`0.75 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-reservas-pg.ts`
   - **Escenarios:** Cupo disponible, tope 4 boletas, no duplicar descuento, concurrencia `EAC-02` y desempeño `EAC-04`
   - **Depende de:** `T-04`, `IT-01`
 
-- [ ] **T-07:** Implementar `rutas-publicas-reservas.ts`, conectar `AdaptadorSIASimulado` y `ServicioReservarBoletas` en `main.ts` (`0.5 h`)
+- [x] **T-07:** Implementar `rutas-publicas-reservas.ts`, conectar `AdaptadorSIASimulado` y `ServicioReservarBoletas` en `main.ts` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-publicas-reservas.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-04`
   - **Depende de:** `T-05`, `T-06`, `IT-03`
 
-- [ ] **T-08:** Implementar pantalla `FormularioReserva.tsx` en el frontend (`0.5 h`)
+- [x] **T-08:** Implementar pantalla `FormularioReserva.tsx` en el frontend (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/comprador/FormularioReserva.tsx`
   - **Escenarios:** Flujo web completo de reserva sin contraseña mostrando descuento SIA y vencimiento
   - **Depende de:** `T-07`
 
-- [ ] **T-09:** Validar escenario por escenario (incluyendo concurrencia `EAC-02` y `RelojControlable`) y generar `validacion.md` (`0.25 h`)
+- [x] **T-09:** Validar escenario por escenario (incluyendo concurrencia `EAC-02` y `RelojControlable`) y generar `validacion.md` (`0.25 h`)
   - **Archivos:** `specs/004-reservar-boletas/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-04` + regla de dependencia
   - **Depende de:** `T-08`

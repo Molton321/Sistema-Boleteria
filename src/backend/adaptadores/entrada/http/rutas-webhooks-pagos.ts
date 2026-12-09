@@ -1,7 +1,11 @@
 import { Router } from 'express';
-import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores-dominio';
+import {
+  ErrorNoAutorizado,
+  ErrorValidacionDominio,
+} from '../../../hexagono/dominio/errores-dominio';
 import { EstadoInicialPago } from '../../../hexagono/dominio/pago';
 import { PagarReserva } from '../../../hexagono/puertos/entrada/pagar-reserva';
+import { PasarelaPago, RegistroPasarelasPago } from '../../../hexagono/puertos/salida/pasarela-pago';
 import { traducirCodigoEpayco } from '../../salida/pasarelas/adaptador-epayco-sandbox';
 import { traducirEstadoWompi } from '../../salida/pasarelas/adaptador-wompi-sandbox';
 
@@ -20,6 +24,23 @@ interface CuerpoWebhookGenerico {
   data?: {
     transaction?: TransaccionWebhookWompi;
   };
+  [clave: string]: unknown;
+}
+
+interface PasarelaConVerificacionWebhook extends PasarelaPago {
+  verificarFirmaWebhook(
+    payload: Record<string, unknown>,
+    headers?: Record<string, string | string[] | undefined>
+  ): boolean;
+}
+
+function soportaVerificacionFirma(
+  pasarela: PasarelaPago
+): pasarela is PasarelaConVerificacionWebhook {
+  return (
+    'verificarFirmaWebhook' in pasarela &&
+    typeof (pasarela as PasarelaConVerificacionWebhook).verificarFirmaWebhook === 'function'
+  );
 }
 
 function extraerReferencia(cuerpo: CuerpoWebhookGenerico): string {
@@ -29,9 +50,10 @@ function extraerReferencia(cuerpo: CuerpoWebhookGenerico): string {
     cuerpo.x_ref_payco ??
     cuerpo.data?.transaction?.reference ??
     cuerpo.data?.transaction?.id;
-  const texto = typeof candidata === 'string' || typeof candidata === 'number'
-    ? String(candidata).trim()
-    : '';
+  const texto =
+    typeof candidata === 'string' || typeof candidata === 'number'
+      ? String(candidata).trim()
+      : '';
   if (!texto) {
     throw new ErrorValidacionDominio(
       'El webhook de pago requiere referenciaExterna, x_id_invoice, x_ref_payco o data.transaction.reference.'
@@ -40,30 +62,23 @@ function extraerReferencia(cuerpo: CuerpoWebhookGenerico): string {
   return texto;
 }
 
-function extraerEstado(
+function extraerEstadoFirmado(
   proveedor: string,
   cuerpo: CuerpoWebhookGenerico
 ): EstadoInicialPago | undefined {
-  if (
-    cuerpo.estado === 'PENDIENTE' ||
-    cuerpo.estado === 'APROBADO' ||
-    cuerpo.estado === 'RECHAZADO'
-  ) {
-    return cuerpo.estado;
-  }
-
   if (proveedor === 'epayco' && cuerpo.x_cod_response !== undefined) {
     return traducirCodigoEpayco(String(cuerpo.x_cod_response));
   }
-
   if (proveedor === 'wompi' && typeof cuerpo.data?.transaction?.status === 'string') {
     return traducirEstadoWompi(cuerpo.data.transaction.status);
   }
-
   return undefined;
 }
 
-export function crearRutasWebhooksPagos(pagarReserva: PagarReserva): Router {
+export function crearRutasWebhooksPagos(
+  pagarReserva: PagarReserva,
+  registroPasarelas: RegistroPasarelasPago
+): Router {
   const router = Router();
 
   router.post('/:proveedor', async (req, res, next) => {
@@ -74,8 +89,24 @@ export function crearRutasWebhooksPagos(pagarReserva: PagarReserva): Router {
       }
 
       const cuerpo = (req.body ?? {}) as CuerpoWebhookGenerico;
+      const pasarela = registroPasarelas.obtenerPorProveedor(proveedor);
+      let firmaVerificada = false;
+
+      if (soportaVerificacionFirma(pasarela)) {
+        firmaVerificada = pasarela.verificarFirmaWebhook(cuerpo, req.headers);
+        if (!firmaVerificada) {
+          throw new ErrorNoAutorizado(
+            `Firma de webhook inválida o ausente para el proveedor ${proveedor}.`
+          );
+        }
+      }
+
       const referenciaExterna = extraerReferencia(cuerpo);
-      const estadoReportado = extraerEstado(proveedor, cuerpo);
+      // Solo se confía en el estado del payload si pasó verificación criptográfica;
+      // en caso contrario ServicioPagarReserva consultará el estado real al proveedor.
+      const estadoReportado = firmaVerificada
+        ? extraerEstadoFirmado(proveedor, cuerpo)
+        : undefined;
 
       const resultado = await pagarReserva.confirmarResultado({
         proveedor,

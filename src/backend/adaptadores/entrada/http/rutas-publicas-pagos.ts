@@ -13,7 +13,6 @@ const esquemaInicioPago = z
 const esquemaConfirmacionActiva = z.object({
   proveedor: z.string().trim().min(1),
   referenciaExterna: z.string().trim().min(1),
-  estadoReportado: z.enum(['PENDIENTE', 'APROBADO', 'RECHAZADO']).optional(),
 });
 
 export function crearRutasPublicasPagos(pagarReserva: PagarReserva): Router {
