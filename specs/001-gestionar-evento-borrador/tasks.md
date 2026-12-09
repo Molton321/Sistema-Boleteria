@@ -32,7 +32,7 @@
   - **Escenarios:** Todos los escenarios de `CU-01`
   - **Depende de:** `T-04`, `T-05`, `CU-09`
 
-- [ ] **T-07:** Implementar pantalla `GestionEventos.tsx` en el frontend (`0.5 h`)
+- [x] **T-07:** Implementar pantalla `GestionEventos.tsx` en el frontend (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/organizador/GestionEventos.tsx`
   - **Escenarios:** Crear y editar borradores y localidades desde la web
   - **Depende de:** `T-06`
