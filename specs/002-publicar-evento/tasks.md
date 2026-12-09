@@ -17,7 +17,7 @@
   - **Escenarios:** Publicación exitosa, evento ya publicado/cancelado, hora de inicio pasada
   - **Depende de:** `T-02`, `IT-02`
 
-- [ ] **T-04:** Agregar endpoint `POST /api/organizador/eventos/:id/publicar` y botón de publicación en `GestionEventos.tsx` (`0.5 h`)
+- [x] **T-04:** Agregar endpoint `POST /api/organizador/eventos/:id/publicar` y botón de publicación en `GestionEventos.tsx` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-organizador-eventos.ts`, `src/backend/main.ts`, `src/frontend/src/paginas/organizador/GestionEventos.tsx`
   - **Escenarios:** Todos los escenarios de `CU-02`
   - **Depende de:** `T-03`

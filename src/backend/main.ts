@@ -10,6 +10,7 @@ import { cargarConfiguracion } from './configuracion/env';
 import { crearReloj } from './configuracion/fabrica-reloj';
 import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
 import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
+import { ServicioPublicarEvento } from './hexagono/aplicacion/servicio-publicar-evento';
 
 function iniciarAplicacion(): void {
   const config = cargarConfiguracion();
@@ -24,6 +25,7 @@ function iniciarAplicacion(): void {
   const requiereOrganizador = crearMiddlewareAutenticacion(servicioAutenticacion);
   const repositorioEventos = new RepositorioEventosPG(pool);
   const gestionarEventoBorrador = new ServicioGestionarEventoBorrador({ repositorioEventos });
+  const publicarEvento = new ServicioPublicarEvento({ repositorioEventos, reloj });
 
   const app = crearServidorHttp({
     corsOrigin: config.corsOrigin,
@@ -47,7 +49,11 @@ function iniciarAplicacion(): void {
       },
       {
         prefijo: '/api/organizador/eventos',
-        router: crearRutasOrganizadorEventos({ gestionarEventoBorrador, requiereOrganizador }),
+        router: crearRutasOrganizadorEventos({
+          gestionarEventoBorrador,
+          publicarEvento,
+          requiereOrganizador,
+        }),
       },
     ],
   });
