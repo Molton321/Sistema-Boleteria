@@ -27,7 +27,7 @@
   - **Escenarios:** Visualización de eventos publicados, localidades, cupos y venta cerrada
   - **Depende de:** `T-04`
 
-- [ ] **T-06:** Validar escenario por escenario (incluyendo `RelojControlable` y `EAC-04`) y generar `validacion.md` (`0.25 h`)
+- [x] **T-06:** Validar escenario por escenario (incluyendo `RelojControlable` y `EAC-04`) y generar `validacion.md` (`0.25 h`)
   - **Archivos:** `specs/003-consultar-cartelera/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-03` + regla de dependencia
   - **Depende de:** `T-05`
