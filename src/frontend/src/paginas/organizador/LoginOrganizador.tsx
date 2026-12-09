@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { apiRequest } from '../../servicios/api';
-import { GestionEventos } from './GestionEventos';
 
 const CLAVE_TOKEN = 'tokenOrganizador';
 
@@ -70,18 +69,15 @@ export function LoginOrganizador() {
 
   if (sesion) {
     return (
-      <>
-        <section className="tarjeta">
-          <h2>Panel de Organizador</h2>
-          <p>
-            Sesión iniciada como <strong>{sesion.correo}</strong>.
-          </p>
-          <button type="button" onClick={cerrarSesion}>
-            Cerrar sesión
-          </button>
-        </section>
-        <GestionEventos cabeceras={encabezadoAutorizacion()} />
-      </>
+      <section className="tarjeta">
+        <h2>Panel de Organizador</h2>
+        <p>
+          Sesión iniciada como <strong>{sesion.correo}</strong>.
+        </p>
+        <button type="button" onClick={cerrarSesion}>
+          Cerrar sesión
+        </button>
+      </section>
     );
   }
 
