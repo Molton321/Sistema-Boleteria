@@ -28,7 +28,7 @@
   - **Escenarios:** Inicio exitoso, bloqueo de operaciones administrativas (`EAC-05`)
   - **Depende de:** `T-03`, `T-04`
 
-- [ ] **T-06:** Implementar pantalla `LoginOrganizador.tsx` en el frontend (`0.25 h`)
+- [x] **T-06:** Implementar pantalla `LoginOrganizador.tsx` en el frontend (`0.25 h`)
   - **Archivos:** `src/frontend/src/paginas/organizador/LoginOrganizador.tsx`
   - **Escenarios:** Inicio exitoso y rechazo de credenciales desde la interfaz web
   - **Depende de:** `T-05`
