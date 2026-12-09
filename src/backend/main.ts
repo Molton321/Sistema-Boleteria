@@ -1,46 +1,60 @@
-import { Pool } from 'pg';
+import { crearMiddlewareAutenticacion } from './adaptadores/entrada/http/middleware-autenticacion';
+import { crearRutasAutenticacion } from './adaptadores/entrada/http/rutas-autenticacion';
+import { crearRutasOrganizadorEventos } from './adaptadores/entrada/http/rutas-organizador-eventos';
+import { crearRutasPublicasCartelera } from './adaptadores/entrada/http/rutas-publicas-cartelera';
 import { crearRutasPublicasPagos } from './adaptadores/entrada/http/rutas-publicas-pagos';
+import { crearRutasPublicasReservas } from './adaptadores/entrada/http/rutas-publicas-reservas';
 import { crearRutasWebhooksPagos } from './adaptadores/entrada/http/rutas-webhooks-pagos';
 import { crearServidorHttp } from './adaptadores/entrada/http/servidor-http';
 import { crearPoolPostgreSQL } from './adaptadores/salida/persistencia/pool-pg';
 import { RepositorioBoletasPG } from './adaptadores/salida/persistencia/repositorio-boletas-pg';
+import { RepositorioEventosPG } from './adaptadores/salida/persistencia/repositorio-eventos-pg';
+import { RepositorioOrganizadoresPG } from './adaptadores/salida/persistencia/repositorio-organizadores-pg';
 import { RepositorioPagosPG } from './adaptadores/salida/persistencia/repositorio-pagos-pg';
+import { RepositorioReservasPG } from './adaptadores/salida/persistencia/repositorio-reservas-pg';
 import { AdaptadorGeneradorQR } from './adaptadores/salida/qr/adaptador-generador-qr';
+import { AdaptadorJWT } from './adaptadores/salida/seguridad/adaptador-jwt';
+import { AdaptadorSIASimulado } from './adaptadores/salida/sia/adaptador-sia-simulado';
 import { cargarConfiguracion } from './configuracion/env';
 import {
   crearRegistroPasarelas,
   crearServicioMensajeria,
 } from './configuracion/fabrica-adaptadores';
 import { crearReloj } from './configuracion/fabrica-reloj';
+import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
+import { ServicioConsultarCartelera } from './hexagono/aplicacion/servicio-consultar-cartelera';
+import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
 import { ServicioPagarReserva } from './hexagono/aplicacion/servicio-pagar-reserva';
-import { Reserva } from './hexagono/dominio/reserva';
-import { RepositorioReservas } from './hexagono/puertos/salida/repositorio-reservas';
-
-function crearRepositorioEstadoReservasPg(pool: Pool): RepositorioReservas {
-  return {
-    async ejecutarConBloqueoDeLocalidad(): Promise<never> {
-      throw new Error('RepositorioReservasPG (SUB-09) aún no conectado en main.ts.');
-    },
-    async obtenerPorId(): Promise<Reserva | null> {
-      return null;
-    },
-    async guardar(reserva: Reserva): Promise<void> {
-      await pool.query('UPDATE reservas SET estado = $2 WHERE id = $1', [
-        reserva.id,
-        reserva.estado,
-      ]);
-    },
-  };
-}
+import { ServicioPublicarEvento } from './hexagono/aplicacion/servicio-publicar-evento';
+import { ServicioReservarBoletas } from './hexagono/aplicacion/servicio-reservar-boletas';
 
 function iniciarAplicacion(): void {
   const config = cargarConfiguracion();
   const pool = crearPoolPostgreSQL(config.databaseUrl);
   const { reloj, relojControlable } = crearReloj(config.clockMode);
 
+  const servicioAutenticacion = new AdaptadorJWT(config.jwtSecret, config.jwtExpiresIn);
+  const autenticarOrganizador = new ServicioAutenticarOrganizador(
+    new RepositorioOrganizadoresPG(pool),
+    servicioAutenticacion
+  );
+  const requiereOrganizador = crearMiddlewareAutenticacion(servicioAutenticacion);
+  const repositorioEventos = new RepositorioEventosPG(pool);
+  const gestionarEventoBorrador = new ServicioGestionarEventoBorrador({ repositorioEventos });
+  const publicarEvento = new ServicioPublicarEvento({ repositorioEventos, reloj });
+  const consultarCartelera = new ServicioConsultarCartelera({ repositorioEventos, reloj });
+
+  const consultaSIA = new AdaptadorSIASimulado(pool);
+  const repositorioReservas = new RepositorioReservasPG(pool);
+  const servicioReservarBoletas = new ServicioReservarBoletas({
+    repositorioReservas,
+    consultaSIA,
+    reloj,
+  });
+
   const servicioPagarReserva = new ServicioPagarReserva({
     repositorioPagos: new RepositorioPagosPG(pool),
-    repositorioReservas: crearRepositorioEstadoReservasPg(pool),
+    repositorioReservas,
     repositorioBoletas: new RepositorioBoletasPG(pool),
     registroPasarelas: crearRegistroPasarelas(config.paymentGateway),
     servicioMensajeria: crearServicioMensajeria(config.messagingProvider),
@@ -64,6 +78,23 @@ function iniciarAplicacion(): void {
       }
     },
     rutasAdicionales: [
+      {
+        prefijo: '/api/organizador',
+        router: crearRutasAutenticacion({ autenticarOrganizador, requiereOrganizador }),
+      },
+      {
+        prefijo: '/api/organizador/eventos',
+        router: crearRutasOrganizadorEventos({
+          gestionarEventoBorrador,
+          publicarEvento,
+          requiereOrganizador,
+        }),
+      },
+      { prefijo: '/api/eventos', router: crearRutasPublicasCartelera(consultarCartelera) },
+      {
+        prefijo: '/api/reservas',
+        router: crearRutasPublicasReservas(servicioReservarBoletas),
+      },
       { prefijo: '/api', router: crearRutasPublicasPagos(servicioPagarReserva) },
       { prefijo: '/api/webhooks/pagos', router: crearRutasWebhooksPagos(servicioPagarReserva) },
     ],
