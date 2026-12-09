@@ -7,7 +7,7 @@
   - **Escenarios:** Todos los escenarios de `CU-02`
   - **Depende de:** `CU-01` (`T-02`)
 
-- [ ] **T-02:** Definir puerto de entrada `PublicarEvento` (`0.25 h`)
+- [x] **T-02:** Definir puerto de entrada `PublicarEvento` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/publicar-evento.ts`
   - **Escenarios:** Todos los escenarios de `CU-02`
   - **Depende de:** `T-01`
