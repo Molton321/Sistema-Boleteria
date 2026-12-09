@@ -12,7 +12,7 @@
   - **Escenarios:** Todos los escenarios de `CU-01`
   - **Depende de:** `T-01`
 
-- [x] **T-03:** Definir puerto de entrada `GestionarEventoBorrador` y puerto de salida `RepositorioEventos` (`0.25 h`)
+- [ ] **T-03:** Definir puerto de entrada `GestionarEventoBorrador` y puerto de salida `RepositorioEventos` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/gestionar-evento-borrador.ts`, `src/backend/hexagono/puertos/salida/repositorio-eventos.ts`
   - **Escenarios:** Todos los escenarios de `CU-01`
   - **Depende de:** `T-02`
