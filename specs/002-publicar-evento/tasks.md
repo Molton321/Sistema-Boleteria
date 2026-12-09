@@ -22,7 +22,7 @@
   - **Escenarios:** Todos los escenarios de `CU-02`
   - **Depende de:** `T-03`
 
-- [ ] **T-05:** Validar escenario por escenario (incluyendo `RelojControlable`) y generar `validacion.md` (`0.25 h`)
+- [x] **T-05:** Validar escenario por escenario (incluyendo `RelojControlable`) y generar `validacion.md` (`0.25 h`)
   - **Archivos:** `specs/002-publicar-evento/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-02` + regla de dependencia
   - **Depende de:** `T-04`
