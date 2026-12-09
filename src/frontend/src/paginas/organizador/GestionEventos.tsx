@@ -107,6 +107,21 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
     }));
   }
 
+  async function publicar(evento: EventoOrganizador) {
+    setMensaje(null);
+    setError(null);
+    try {
+      await apiRequest(`/organizador/eventos/${evento.id}/publicar`, { method: 'POST', headers: cabeceras });
+      setMensaje(`"${evento.nombre}" quedó publicado en la cartelera.`);
+      if (eventoEditadoId === evento.id) {
+        limpiarFormulario();
+      }
+      cargarEventos();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo publicar el evento.');
+    }
+  }
+
   async function guardar(evento: FormEvent) {
     evento.preventDefault();
     setGuardando(true);
@@ -232,9 +247,14 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
                   </td>
                   <td>
                     {evento.estado === 'BORRADOR' ? (
-                      <button type="button" onClick={() => editar(evento)}>
-                        Editar
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.25rem' }}>
+                        <button type="button" onClick={() => editar(evento)}>
+                          Editar
+                        </button>
+                        <button type="button" onClick={() => publicar(evento)}>
+                          Publicar
+                        </button>
+                      </div>
                     ) : (
                       <small>Localidades bloqueadas</small>
                     )}

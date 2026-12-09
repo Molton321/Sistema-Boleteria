@@ -5,6 +5,7 @@ import {
   DatosEventoBorradorDTO,
   GestionarEventoBorrador,
 } from '../../../hexagono/puertos/entrada/gestionar-evento-borrador';
+import { PublicarEvento } from '../../../hexagono/puertos/entrada/publicar-evento';
 import { obtenerOrganizadorAutenticado } from './middleware-autenticacion';
 
 const esquemaLocalidad = z.object({
@@ -33,10 +34,11 @@ function leerEvento(cuerpo: unknown): DatosEventoBorradorDTO {
 
 export interface DependenciasRutasOrganizadorEventos {
   readonly gestionarEventoBorrador: GestionarEventoBorrador;
+  readonly publicarEvento: PublicarEvento;
   readonly requiereOrganizador: RequestHandler;
 }
 
-/** Rutas administrativas de CU-01, montadas en /api/organizador/eventos y protegidas con JWT (EAC-05). */
+/** Rutas administrativas de CU-01 y CU-02, montadas en /api/organizador/eventos y protegidas con JWT (EAC-05). */
 export function crearRutasOrganizadorEventos(deps: DependenciasRutasOrganizadorEventos): Router {
   const router = Router();
   router.use(deps.requiereOrganizador);
@@ -72,6 +74,15 @@ export function crearRutasOrganizadorEventos(deps: DependenciasRutasOrganizadorE
         eventoId: req.params.id,
       });
       res.json(evento);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post('/:id/publicar', async (req, res, next) => {
+    try {
+      const { organizadorId } = obtenerOrganizadorAutenticado(res);
+      res.json(await deps.publicarEvento.publicar({ eventoId: req.params.id, organizadorId }));
     } catch (error) {
       next(error);
     }
