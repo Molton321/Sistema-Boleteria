@@ -33,7 +33,7 @@
   - **Escenarios:** Inicio exitoso y rechazo de credenciales desde la interfaz web
   - **Depende de:** `T-05`
 
-- [ ] **T-07:** Validar escenario por escenario y generar `validacion.md` (`0.25 h`)
+- [x] **T-07:** Validar escenario por escenario y generar `validacion.md` (`0.25 h`)
   - **Archivos:** `specs/009-autenticar-organizador/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-09` + verificación de regla de dependencia
   - **Depende de:** `T-06`
