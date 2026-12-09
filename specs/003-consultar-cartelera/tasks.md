@@ -12,7 +12,7 @@
   - **Escenarios:** Eventos publicados, liberación de cupo por vencimiento, venta cerrada
   - **Depende de:** `T-01`, `IT-02`
 
-- [ ] **T-03:** Implementar consulta agregada de cartelera en `RepositorioEventosPG` recibiendo `ahora` sin usar `NOW()` (`0.5 h`)
+- [x] **T-03:** Implementar consulta agregada de cartelera en `RepositorioEventosPG` recibiendo `ahora` sin usar `NOW()` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-eventos-pg.ts`
   - **Escenarios:** Cupo disponible exacto, vencimiento de reservas, desempeño `EAC-04`
   - **Depende de:** `T-01`

@@ -1,7 +1,11 @@
 import { Pool, PoolClient } from 'pg';
 import { EstadoEvento, Evento } from '../../../hexagono/dominio/evento';
 import { Localidad } from '../../../hexagono/dominio/localidad';
-import { RepositorioEventos } from '../../../hexagono/puertos/salida/repositorio-eventos';
+import {
+  CupoLocalidad,
+  EventoEnCartelera,
+  RepositorioEventos,
+} from '../../../hexagono/puertos/salida/repositorio-eventos';
 
 interface FilaEvento {
   id: string;
@@ -10,6 +14,11 @@ interface FilaEvento {
   fecha_hora_inicio: Date;
   lugar: string;
   estado: EstadoEvento;
+}
+
+interface FilaCupo {
+  localidad_id: string;
+  cupo_disponible: string;
 }
 
 interface FilaLocalidad {
@@ -46,6 +55,47 @@ export class RepositorioEventosPG implements RepositorioEventos {
 
   async listarPorOrganizador(organizadorId: string): Promise<Evento[]> {
     return this.consultarEventos('WHERE organizador_id = $1', [organizadorId]);
+  }
+
+  /**
+   * CU-03 (RN-b): cupo = aforo − boletas emitidas − boletas en reservas VIGENTES no vencidas en `ahora`.
+   * `ahora` viene del puerto Reloj; no se usa NOW() de PostgreSQL (ADR-008).
+   */
+  async listarCarteleraPublicada(ahora: Date): Promise<EventoEnCartelera[]> {
+    const eventos = await this.consultarEventos("WHERE estado = 'PUBLICADO'", []);
+    if (eventos.length === 0) {
+      return [];
+    }
+
+    const cupos = await this.pool.query<FilaCupo>(
+      `SELECT l.id AS localidad_id,
+              l.aforo
+                - COALESCE(b.emitidas, 0)
+                - COALESCE(r.reservadas, 0) AS cupo_disponible
+         FROM localidades l
+         LEFT JOIN (SELECT localidad_id, COUNT(*) AS emitidas
+                      FROM boletas
+                     GROUP BY localidad_id) b ON b.localidad_id = l.id
+         LEFT JOIN (SELECT localidad_id, SUM(cantidad) AS reservadas
+                      FROM reservas
+                     WHERE estado = 'VIGENTE' AND fecha_vencimiento > $2
+                     GROUP BY localidad_id) r ON r.localidad_id = l.id
+        WHERE l.evento_id = ANY($1::uuid[])`,
+      [eventos.map((evento) => evento.id), ahora]
+    );
+
+    const cupoPorLocalidad = new Map<string, number>(
+      cupos.rows.map((fila) => [fila.localidad_id, Number(fila.cupo_disponible)])
+    );
+    return eventos.map((evento) => ({
+      evento,
+      cupos: evento.localidades.map(
+        (localidad): CupoLocalidad => ({
+          localidadId: localidad.id,
+          cupoDisponible: cupoPorLocalidad.get(localidad.id) ?? localidad.aforo,
+        })
+      ),
+    }));
   }
 
   private async guardarEvento(cliente: PoolClient, evento: Evento): Promise<void> {
