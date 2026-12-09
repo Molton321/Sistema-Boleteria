@@ -22,7 +22,7 @@
   - **Escenarios:** Crear borrador, modificar borrador, rechazar evento publicado
   - **Depende de:** `T-03`
 
-- [ ] **T-05:** Implementar `RepositorioEventosPG` para guardar, actualizar y listar eventos y localidades (`0.5 h`)
+- [x] **T-05:** Implementar `RepositorioEventosPG` para guardar, actualizar y listar eventos y localidades (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-eventos-pg.ts`
   - **Escenarios:** Crear borrador, modificar borrador
   - **Depende de:** `T-03`, `IT-01`
