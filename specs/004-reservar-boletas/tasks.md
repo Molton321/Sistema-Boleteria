@@ -42,7 +42,7 @@
   - **Escenarios:** Flujo web completo de reserva sin contraseña mostrando descuento SIA y vencimiento
   - **Depende de:** `T-07`
 
-- [ ] **T-09:** Validar escenario por escenario (incluyendo concurrencia `EAC-02` y `RelojControlable`) y generar `validacion.md` (`0.25 h`)
+- [x] **T-09:** Validar escenario por escenario (incluyendo concurrencia `EAC-02` y `RelojControlable`) y generar `validacion.md` (`0.25 h`)
   - **Archivos:** `specs/004-reservar-boletas/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-04` + regla de dependencia
   - **Depende de:** `T-08`
