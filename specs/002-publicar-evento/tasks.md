@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `1.5 h` (1 sub-issue <= 4 h).
 
-- [ ] **T-01:** Agregar método `publicar(ahora: Date)` e invariantes de transición en entidad `Evento` (`0.25 h`)
+- [x] **T-01:** Agregar método `publicar(ahora: Date)` e invariantes de transición en entidad `Evento` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/dominio/evento.ts`
   - **Escenarios:** Todos los escenarios de `CU-02`
   - **Depende de:** `CU-01` (`T-02`)
