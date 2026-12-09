@@ -18,7 +18,7 @@
   - **Escenarios:** Inicio exitoso, contraseña incorrecta, correo no registrado
   - **Depende de:** `T-02`
 
-- [ ] **T-04:** Implementar `RepositorioOrganizadoresPG` y `AdaptadorJWT` (`0.5 h`)
+- [x] **T-04:** Implementar `RepositorioOrganizadoresPG` y `AdaptadorJWT` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-organizadores-pg.ts`, `src/backend/adaptadores/salida/seguridad/adaptador-jwt.ts`
   - **Escenarios:** Inicio exitoso, rechazo credenciales, bloqueo `EAC-05`
   - **Depende de:** `T-02`, `IT-01`
