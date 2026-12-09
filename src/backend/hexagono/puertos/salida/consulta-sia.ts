@@ -1,4 +1,6 @@
-export type TipoPublico = 'ESTUDIANTE' | 'EGRESADO' | 'PUBLICO_GENERAL';
+import type { TipoPublico } from '../../dominio/comprador';
+
+export type { TipoPublico };
 
 export interface ConsultaSIA {
   consultarPorDocumento(documento: string): Promise<TipoPublico>;
