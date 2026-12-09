@@ -7,7 +7,7 @@
   - **Escenarios:** Crear evento en borrador, rechazar valores inválidos
   - **Depende de:** `IT-01`
 
-- [ ] **T-02:** Crear entidad `Evento` y `EstadoEvento` con invariante de localidades inmutables tras publicar (`0.5 h`)
+- [x] **T-02:** Crear entidad `Evento` y `EstadoEvento` con invariante de localidades inmutables tras publicar (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/evento.ts`
   - **Escenarios:** Todos los escenarios de `CU-01`
   - **Depende de:** `T-01`
