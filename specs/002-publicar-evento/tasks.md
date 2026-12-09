@@ -12,7 +12,7 @@
   - **Escenarios:** Todos los escenarios de `CU-02`
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Implementar caso de uso `ServicioPublicarEvento` inyectando `RepositorioEventos` y `Reloj` (`0.25 h`)
+- [x] **T-03:** Implementar caso de uso `ServicioPublicarEvento` inyectando `RepositorioEventos` y `Reloj` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-publicar-evento.ts`
   - **Escenarios:** Publicación exitosa, evento ya publicado/cancelado, hora de inicio pasada
   - **Depende de:** `T-02`, `IT-02`
