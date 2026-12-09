@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `2.0 h`.
 
-- [ ] **T-01:** Definir puerto de entrada `ConsultarCartelera` y ampliar `RepositorioEventos` con `listarCarteleraPublicada(ahora)` (`0.25 h`)
+- [x] **T-01:** Definir puerto de entrada `ConsultarCartelera` y ampliar `RepositorioEventos` con `listarCarteleraPublicada(ahora)` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/consultar-cartelera.ts`, `src/backend/hexagono/puertos/salida/repositorio-eventos.ts`
   - **Escenarios:** Todos los escenarios de `CU-03`
   - **Depende de:** `CU-01` (`T-03`)
