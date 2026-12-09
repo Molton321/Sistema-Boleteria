@@ -37,7 +37,7 @@
   - **Escenarios:** Todos los escenarios de `CU-04`
   - **Depende de:** `T-05`, `T-06`, `IT-03`
 
-- [ ] **T-08:** Implementar pantalla `FormularioReserva.tsx` en el frontend (`0.5 h`)
+- [x] **T-08:** Implementar pantalla `FormularioReserva.tsx` en el frontend (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/comprador/FormularioReserva.tsx`
   - **Escenarios:** Flujo web completo de reserva sin contraseña mostrando descuento SIA y vencimiento
   - **Depende de:** `T-07`

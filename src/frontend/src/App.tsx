@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { BarraReloj } from './componentes/BarraReloj';
+import { FormularioReserva } from './paginas/comprador/FormularioReserva';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
 
 function VistaBase({ titulo, descripcion }: { titulo: string; descripcion: string }) {
@@ -32,6 +33,7 @@ export function App() {
           <h1>Boletería Cultural Universitaria</h1>
           <nav className="navegacion">
             <Link to="/">Cartelera (Comprador)</Link>
+            <Link to="/reservar">Reservar Boletas</Link>
             <Link to="/organizador">Administración (Organizador)</Link>
           </nav>
         </header>
@@ -47,6 +49,7 @@ export function App() {
                 />
               }
             />
+            <Route path="/reservar" element={<FormularioReserva />} />
             <Route
               path="/organizador"
               element={
