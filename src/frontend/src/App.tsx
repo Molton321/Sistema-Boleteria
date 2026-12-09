@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { BarraReloj } from './componentes/BarraReloj';
 import { CarteleraEventos } from './paginas/comprador/CarteleraEventos';
 import { FormularioReserva } from './paginas/comprador/FormularioReserva';
+import { PagoYBoletas } from './paginas/comprador/PagoYBoletas';
 import { LoginOrganizador } from './paginas/organizador/LoginOrganizador';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
 
@@ -27,6 +28,7 @@ export function App() {
           <nav className="navegacion">
             <Link to="/">Cartelera (Comprador)</Link>
             <Link to="/reservar">Reservar Boletas</Link>
+            <Link to="/pago">Pagar reserva</Link>
             <Link to="/organizador">Administración (Organizador)</Link>
           </nav>
         </header>
@@ -35,6 +37,8 @@ export function App() {
           <Routes>
             <Route path="/" element={<CarteleraEventos />} />
             <Route path="/reservar" element={<FormularioReserva />} />
+            <Route path="/pago" element={<PagoYBoletas />} />
+            <Route path="/reservas/:reservaId/pago" element={<PagoYBoletas />} />
             <Route path="/organizador" element={<LoginOrganizador />} />
           </Routes>
         </main>

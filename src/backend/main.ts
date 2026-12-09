@@ -2,19 +2,29 @@ import { crearMiddlewareAutenticacion } from './adaptadores/entrada/http/middlew
 import { crearRutasAutenticacion } from './adaptadores/entrada/http/rutas-autenticacion';
 import { crearRutasOrganizadorEventos } from './adaptadores/entrada/http/rutas-organizador-eventos';
 import { crearRutasPublicasCartelera } from './adaptadores/entrada/http/rutas-publicas-cartelera';
+import { crearRutasPublicasPagos } from './adaptadores/entrada/http/rutas-publicas-pagos';
 import { crearRutasPublicasReservas } from './adaptadores/entrada/http/rutas-publicas-reservas';
+import { crearRutasWebhooksPagos } from './adaptadores/entrada/http/rutas-webhooks-pagos';
 import { crearServidorHttp } from './adaptadores/entrada/http/servidor-http';
 import { crearPoolPostgreSQL } from './adaptadores/salida/persistencia/pool-pg';
+import { RepositorioBoletasPG } from './adaptadores/salida/persistencia/repositorio-boletas-pg';
 import { RepositorioEventosPG } from './adaptadores/salida/persistencia/repositorio-eventos-pg';
 import { RepositorioOrganizadoresPG } from './adaptadores/salida/persistencia/repositorio-organizadores-pg';
+import { RepositorioPagosPG } from './adaptadores/salida/persistencia/repositorio-pagos-pg';
 import { RepositorioReservasPG } from './adaptadores/salida/persistencia/repositorio-reservas-pg';
+import { AdaptadorGeneradorQR } from './adaptadores/salida/qr/adaptador-generador-qr';
 import { AdaptadorJWT } from './adaptadores/salida/seguridad/adaptador-jwt';
 import { AdaptadorSIASimulado } from './adaptadores/salida/sia/adaptador-sia-simulado';
 import { cargarConfiguracion } from './configuracion/env';
+import {
+  crearRegistroPasarelas,
+  crearServicioMensajeria,
+} from './configuracion/fabrica-adaptadores';
 import { crearReloj } from './configuracion/fabrica-reloj';
 import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
 import { ServicioConsultarCartelera } from './hexagono/aplicacion/servicio-consultar-cartelera';
 import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
+import { ServicioPagarReserva } from './hexagono/aplicacion/servicio-pagar-reserva';
 import { ServicioPublicarEvento } from './hexagono/aplicacion/servicio-publicar-evento';
 import { ServicioReservarBoletas } from './hexagono/aplicacion/servicio-reservar-boletas';
 
@@ -39,6 +49,17 @@ function iniciarAplicacion(): void {
   const servicioReservarBoletas = new ServicioReservarBoletas({
     repositorioReservas,
     consultaSIA,
+    reloj,
+  });
+
+  const registroPasarelas = crearRegistroPasarelas(config.paymentGateway);
+  const servicioPagarReserva = new ServicioPagarReserva({
+    repositorioPagos: new RepositorioPagosPG(pool),
+    repositorioReservas,
+    repositorioBoletas: new RepositorioBoletasPG(pool),
+    registroPasarelas,
+    servicioMensajeria: crearServicioMensajeria(config.messagingProvider),
+    generadorQR: new AdaptadorGeneradorQR(),
     reloj,
   });
 
@@ -74,6 +95,11 @@ function iniciarAplicacion(): void {
       {
         prefijo: '/api/reservas',
         router: crearRutasPublicasReservas(servicioReservarBoletas),
+      },
+      { prefijo: '/api', router: crearRutasPublicasPagos(servicioPagarReserva) },
+      {
+        prefijo: '/api/webhooks/pagos',
+        router: crearRutasWebhooksPagos(servicioPagarReserva, registroPasarelas),
       },
     ],
   });

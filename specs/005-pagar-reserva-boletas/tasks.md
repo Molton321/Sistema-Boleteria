@@ -22,22 +22,22 @@
   - **Escenarios:** Persistencia sin doble pago pendiente, códigos aleatorios y QR (`EAC-05`)
   - **Depende de:** `T-02`, `IT-01`
 
-- [ ] **T-05:** Implementar `AdaptadorEpaycoSandbox` y `AdaptadorResend` + fábrica dirigida por `.env` (`1.0 h`)
+- [x] **T-05:** Implementar `AdaptadorEpaycoSandbox` y `AdaptadorResend` + fábrica dirigida por `.env` (`1.0 h`)
   - **Archivos:** `src/backend/adaptadores/salida/pasarelas/adaptador-epayco-sandbox.ts`, `src/backend/adaptadores/salida/mensajeria/adaptador-resend.ts`, `src/backend/configuracion/fabrica-adaptadores.ts`
   - **Escenarios:** Cobro ePayco Sandbox, envío Resend con QR, selección por `.env` (`EAC-01`)
   - **Depende de:** `T-02`, `IT-01`
 
-- [ ] **T-06:** Implementar `rutas-publicas-pagos.ts`, `rutas-webhooks-pagos.ts` y cableado en `main.ts` (`0.5 h`)
+- [x] **T-06:** Implementar `rutas-publicas-pagos.ts`, `rutas-webhooks-pagos.ts` y cableado en `main.ts` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-publicas-pagos.ts`, `src/backend/adaptadores/entrada/http/rutas-webhooks-pagos.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-05`
   - **Depende de:** `T-03`, `T-04`, `T-05`
 
-- [ ] **T-07:** Implementar pantalla `PagoYBoletas.tsx` en el frontend (flujo ePayco Sandbox, bloqueo visual en pendiente, reintento en rechazo y visualización de boletas QR) (`0.5 h`)
+- [x] **T-07:** Implementar pantalla `PagoYBoletas.tsx` en el frontend (flujo ePayco Sandbox, bloqueo visual en pendiente, reintento en rechazo y visualización de boletas QR) (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/comprador/PagoYBoletas.tsx`
   - **Escenarios:** Flujo web completo de pago y recepción de boletas
   - **Depende de:** `T-06`
 
-- [ ] **T-08:** Validar escenario por escenario (ePayco Sandbox, Resend, QR y regla de dependencia) y generar `validacion.md` (`0.5 h`)
+- [x] **T-08:** Validar escenario por escenario (ePayco Sandbox, Resend, QR y regla de dependencia) y generar `validacion.md` (`0.5 h`)
   - **Archivos:** `specs/005-pagar-reserva-boletas/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-05` + `npx depcruise` con 0 violaciones
   - **Depende de:** `T-07`
