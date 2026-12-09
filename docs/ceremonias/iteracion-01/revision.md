@@ -2,7 +2,7 @@
 
 Fecha: 03/12/2026 · Presenta: **Alejandro** (Líder de equipo, `@AlejoPress4`)  
 Asisten: **Alejandro** (`@AlejoPress4`), **Juan Manuel** (`@Aguirre1124`) y **Milton** (`@Molton321`)  
-*Nota: Documento base preparado con la evidencia real de `v0.1` y los aportes del equipo; la sección de retroalimentación del docente se completa durante la demostración en clase.*
+*Nota: Acta consolidada con la evidencia real de `v0.1`, los aportes del equipo y la retroalimentación recibida del docente en la revisión de clase.*
 
 ---
 
@@ -49,10 +49,8 @@ Comparación directa frente a lo comprometido en [planeacion.md](planeacion.md) 
 
 | Observación / Solicitud | Origen (Docente / Equipo) | Acción acordada | Issue asociado |
 | :--- | :--- | :--- | :---: |
-| Confirmar estrategia de 1.ª pasarela/mensajería (ePayco Sandbox + Resend) + 2.ª pasarela (**Wompi Sandbox**) y 2.ª mensajería (**SMTP / Nodemailer**) en PRs dedicados (`ADR-006`/`ADR-007`) demostrando `0` cambios en `hexagono/`. | Consulta del Líder ante el docente | `[Registrar respuesta del docente en clase]` | `#13`, `#14` |
-| Confirmar prioridad de `CU-07` (cancelación de evento con reembolso por el mismo medio) frente a la capacidad base de Iteración 2 (`25.5 h / 27.0 h`). | Consulta del Líder ante el docente | `[Registrar respuesta del docente en clase]` | `#11` |
-| Confirmar fecha exacta de sustentación individual para fijar la etiqueta `v1.0` un día antes. | Consulta del Líder ante el docente | `[Registrar fecha acordada]` | — |
-| `[Agregar aquí observaciones del docente tras la demo v0.1]` | Docente | `[Definir ajuste]` | `[#NN]` |
+| La documentación arquitectónica (`ADR-001`..`ADR-009`, vistas `4+1`, `specs/`) está muy bien estructurada y no requiere ajustes. | Docente | Mantener el estándar documental y SDD durante la Iteración 2, actualizando `docs/arquitectura.md` y `docs/USO_IA.md` al cierre `v1.0`. | — |
+| Faltó mayor avance de código funcional integrado en `v0.1` (arrastre de casos de uso a Iteración 2). | Docente | Priorizar inmediatamente la integración de PRs (`#31`, `#32`, `CU-01`..`CU-03`, `#39`, `#40`), destrabar `SUB-09`, implementar `CU-06`, **Wompi Sandbox** (`IT-04`) y **SMTP / Nodemailer** (`IT-05`) para la entrega final del **10/12/2026** (`v1.0`). | `#10`, `#13`, `#14`, `#18`–`#25` |
 
 ---
 
