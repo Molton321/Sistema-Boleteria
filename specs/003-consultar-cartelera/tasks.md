@@ -7,7 +7,7 @@
   - **Escenarios:** Todos los escenarios de `CU-03`
   - **Depende de:** `CU-01` (`T-03`)
 
-- [ ] **T-02:** Implementar caso de uso `ServicioConsultarCartelera` usando el puerto `Reloj` (`0.25 h`)
+- [x] **T-02:** Implementar caso de uso `ServicioConsultarCartelera` usando el puerto `Reloj` (`0.25 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-consultar-cartelera.ts`
   - **Escenarios:** Eventos publicados, liberación de cupo por vencimiento, venta cerrada
   - **Depende de:** `T-01`, `IT-02`
