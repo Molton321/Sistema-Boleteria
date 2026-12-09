@@ -32,7 +32,7 @@
   - **Escenarios:** Cupo disponible, tope 4 boletas, no duplicar descuento, concurrencia `EAC-02` y desempeño `EAC-04`
   - **Depende de:** `T-04`, `IT-01`
 
-- [ ] **T-07:** Implementar `rutas-publicas-reservas.ts`, conectar `AdaptadorSIASimulado` y `ServicioReservarBoletas` en `main.ts` (`0.5 h`)
+- [x] **T-07:** Implementar `rutas-publicas-reservas.ts`, conectar `AdaptadorSIASimulado` y `ServicioReservarBoletas` en `main.ts` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-publicas-reservas.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-04`
   - **Depende de:** `T-05`, `T-06`, `IT-03`
