@@ -52,11 +52,12 @@ function iniciarAplicacion(): void {
     reloj,
   });
 
+  const registroPasarelas = crearRegistroPasarelas(config.paymentGateway);
   const servicioPagarReserva = new ServicioPagarReserva({
     repositorioPagos: new RepositorioPagosPG(pool),
     repositorioReservas,
     repositorioBoletas: new RepositorioBoletasPG(pool),
-    registroPasarelas: crearRegistroPasarelas(config.paymentGateway),
+    registroPasarelas,
     servicioMensajeria: crearServicioMensajeria(config.messagingProvider),
     generadorQR: new AdaptadorGeneradorQR(),
     reloj,
@@ -96,7 +97,10 @@ function iniciarAplicacion(): void {
         router: crearRutasPublicasReservas(servicioReservarBoletas),
       },
       { prefijo: '/api', router: crearRutasPublicasPagos(servicioPagarReserva) },
-      { prefijo: '/api/webhooks/pagos', router: crearRutasWebhooksPagos(servicioPagarReserva) },
+      {
+        prefijo: '/api/webhooks/pagos',
+        router: crearRutasWebhooksPagos(servicioPagarReserva, registroPasarelas),
+      },
     ],
   });
 
