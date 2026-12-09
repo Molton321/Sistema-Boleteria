@@ -1,6 +1,7 @@
 import { crearMiddlewareAutenticacion } from './adaptadores/entrada/http/middleware-autenticacion';
 import { crearRutasAutenticacion } from './adaptadores/entrada/http/rutas-autenticacion';
 import { crearRutasOrganizadorEventos } from './adaptadores/entrada/http/rutas-organizador-eventos';
+import { crearRutasPublicasCartelera } from './adaptadores/entrada/http/rutas-publicas-cartelera';
 import { crearServidorHttp } from './adaptadores/entrada/http/servidor-http';
 import { crearPoolPostgreSQL } from './adaptadores/salida/persistencia/pool-pg';
 import { RepositorioEventosPG } from './adaptadores/salida/persistencia/repositorio-eventos-pg';
@@ -9,6 +10,7 @@ import { AdaptadorJWT } from './adaptadores/salida/seguridad/adaptador-jwt';
 import { cargarConfiguracion } from './configuracion/env';
 import { crearReloj } from './configuracion/fabrica-reloj';
 import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
+import { ServicioConsultarCartelera } from './hexagono/aplicacion/servicio-consultar-cartelera';
 import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
 import { ServicioPublicarEvento } from './hexagono/aplicacion/servicio-publicar-evento';
 
@@ -26,6 +28,7 @@ function iniciarAplicacion(): void {
   const repositorioEventos = new RepositorioEventosPG(pool);
   const gestionarEventoBorrador = new ServicioGestionarEventoBorrador({ repositorioEventos });
   const publicarEvento = new ServicioPublicarEvento({ repositorioEventos, reloj });
+  const consultarCartelera = new ServicioConsultarCartelera({ repositorioEventos, reloj });
 
   const app = crearServidorHttp({
     corsOrigin: config.corsOrigin,
@@ -55,6 +58,7 @@ function iniciarAplicacion(): void {
           requiereOrganizador,
         }),
       },
+      { prefijo: '/api/eventos', router: crearRutasPublicasCartelera(consultarCartelera) },
     ],
   });
 

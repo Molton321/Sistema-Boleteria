@@ -17,7 +17,7 @@
   - **Escenarios:** Cupo disponible exacto, vencimiento de reservas, desempeño `EAC-04`
   - **Depende de:** `T-01`
 
-- [ ] **T-04:** Exponer `GET /api/eventos` y `GET /api/eventos/:id` en `rutas-publicas-cartelera.ts` y conectar en `main.ts` (`0.25 h`)
+- [x] **T-04:** Exponer `GET /api/eventos` y `GET /api/eventos/:id` en `rutas-publicas-cartelera.ts` y conectar en `main.ts` (`0.25 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-publicas-cartelera.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-03`
   - **Depende de:** `T-02`, `T-03`
