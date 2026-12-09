@@ -27,7 +27,7 @@
   - **Escenarios:** Todos los escenarios de negocio de `CU-04`
   - **Depende de:** `T-04`, `IT-02`
 
-- [ ] **T-06:** Implementar `RepositorioReservasPG` con transacción `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`) (`0.75 h`)
+- [x] **T-06:** Implementar `RepositorioReservasPG` con transacción `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`) (`0.75 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-reservas-pg.ts`
   - **Escenarios:** Cupo disponible, tope 4 boletas, no duplicar descuento, concurrencia `EAC-02` y desempeño `EAC-04`
   - **Depende de:** `T-04`, `IT-01`
