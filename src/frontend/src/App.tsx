@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { BarraReloj } from './componentes/BarraReloj';
 import { CarteleraEventos } from './paginas/comprador/CarteleraEventos';
+import { FormularioReserva } from './paginas/comprador/FormularioReserva';
 import { LoginOrganizador } from './paginas/organizador/LoginOrganizador';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
 
@@ -25,6 +26,7 @@ export function App() {
           <h1>Boletería Cultural Universitaria</h1>
           <nav className="navegacion">
             <Link to="/">Cartelera (Comprador)</Link>
+            <Link to="/reservar">Reservar Boletas</Link>
             <Link to="/organizador">Administración (Organizador)</Link>
           </nav>
         </header>
@@ -32,6 +34,7 @@ export function App() {
         <main>
           <Routes>
             <Route path="/" element={<CarteleraEventos />} />
+            <Route path="/reservar" element={<FormularioReserva />} />
             <Route path="/organizador" element={<LoginOrganizador />} />
           </Routes>
         </main>

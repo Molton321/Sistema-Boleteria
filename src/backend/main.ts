@@ -2,17 +2,21 @@ import { crearMiddlewareAutenticacion } from './adaptadores/entrada/http/middlew
 import { crearRutasAutenticacion } from './adaptadores/entrada/http/rutas-autenticacion';
 import { crearRutasOrganizadorEventos } from './adaptadores/entrada/http/rutas-organizador-eventos';
 import { crearRutasPublicasCartelera } from './adaptadores/entrada/http/rutas-publicas-cartelera';
+import { crearRutasPublicasReservas } from './adaptadores/entrada/http/rutas-publicas-reservas';
 import { crearServidorHttp } from './adaptadores/entrada/http/servidor-http';
 import { crearPoolPostgreSQL } from './adaptadores/salida/persistencia/pool-pg';
 import { RepositorioEventosPG } from './adaptadores/salida/persistencia/repositorio-eventos-pg';
 import { RepositorioOrganizadoresPG } from './adaptadores/salida/persistencia/repositorio-organizadores-pg';
+import { RepositorioReservasPG } from './adaptadores/salida/persistencia/repositorio-reservas-pg';
 import { AdaptadorJWT } from './adaptadores/salida/seguridad/adaptador-jwt';
+import { AdaptadorSIASimulado } from './adaptadores/salida/sia/adaptador-sia-simulado';
 import { cargarConfiguracion } from './configuracion/env';
 import { crearReloj } from './configuracion/fabrica-reloj';
 import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
 import { ServicioConsultarCartelera } from './hexagono/aplicacion/servicio-consultar-cartelera';
 import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
 import { ServicioPublicarEvento } from './hexagono/aplicacion/servicio-publicar-evento';
+import { ServicioReservarBoletas } from './hexagono/aplicacion/servicio-reservar-boletas';
 
 function iniciarAplicacion(): void {
   const config = cargarConfiguracion();
@@ -29,6 +33,14 @@ function iniciarAplicacion(): void {
   const gestionarEventoBorrador = new ServicioGestionarEventoBorrador({ repositorioEventos });
   const publicarEvento = new ServicioPublicarEvento({ repositorioEventos, reloj });
   const consultarCartelera = new ServicioConsultarCartelera({ repositorioEventos, reloj });
+
+  const consultaSIA = new AdaptadorSIASimulado(pool);
+  const repositorioReservas = new RepositorioReservasPG(pool);
+  const servicioReservarBoletas = new ServicioReservarBoletas({
+    repositorioReservas,
+    consultaSIA,
+    reloj,
+  });
 
   const app = crearServidorHttp({
     corsOrigin: config.corsOrigin,
@@ -59,6 +71,10 @@ function iniciarAplicacion(): void {
         }),
       },
       { prefijo: '/api/eventos', router: crearRutasPublicasCartelera(consultarCartelera) },
+      {
+        prefijo: '/api/reservas',
+        router: crearRutasPublicasReservas(servicioReservarBoletas),
+      },
     ],
   });
 
