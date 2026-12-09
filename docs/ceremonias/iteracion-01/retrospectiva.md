@@ -9,8 +9,8 @@ Formato: **Bien · Mejorar · Acciones** *(conforme a la guía del proyecto y Di
 ## 1. Datos de la iteración
 
 - **Horas planeadas:** `26.0 h` (sobre capacidad de `27.0 h`).
-- **Horas reales:** `[Consolidar horas reales de Alejandro, Juan Manuel y Milton]`.
-- **Ítems terminados en `v0.1`:** `3` de `9` (`IT-01`, `IT-02`, `IT-03`), más `SUB-08` (`CU-04` T-01..T-05) entregado en PR `#31` pendiente de integración.
+- **Horas reales:** `~17.5 h` *(estimado por trazabilidad de commits/PRs: Milton `~7.0 h`, Alejandro `~6.0 h`, Juan Manuel `~4.5 h`)*.
+- **Ítems terminados en `v0.1`:** `3` de `9` (`IT-01`, `IT-02`, `IT-03`), más `SUB-08` (`CU-04` `T-01`..`T-05`) en PR `#31` (CI en verde) y `CU-09` parcial (`T-01`..`T-03`) en PR `#32` (aprobado), pendientes de integración.
 - **Calidad arquitectónica:** **`0` violaciones** de regla de dependencia (`dependency-cruiser`) y CI en verde en todos los PRs integrados.
 
 ---
@@ -29,7 +29,7 @@ Formato: **Bien · Mejorar · Acciones** *(conforme a la guía del proyecto y Di
 - **Dependencias de camino crítico entregadas tarde:** `SUB-08` (`#22`) salió al cierre de la iteración, lo que bloqueó a Milton para completar `SUB-09` (`#23`) antes de la etiqueta `v0.1`.
 - **PRs encadenados contra `main`:** al crear ramas dependientes de PRs aún sin integrar y apuntarlas a `main`, se mezclaron commits y aumentó el tamaño de los diffs revisados.
 - **Ausencia de cortes diarios integrados en `main`:** los 6 casos de uso funcionales (`CU-09`, `CU-01`..`CU-05`) no alcanzaron a integrarse antes del corte `v0.1`, concentrando riesgo en la Iteración 2.
-- **Verificación temprana de credenciales externas (`R-02`/`R-03`):** falta confirmar credenciales activas de ePayco Sandbox y Resend antes de iniciar los adaptadores de `CU-05`.
+- **Verificación temprana de credenciales externas (`R-02`/`R-03`):** el equipo ya definió **Wompi Sandbox** (`IT-04`) y **SMTP / Nodemailer** (`IT-05`) como segundos proveedores; queda pendiente verificar temprano en Iteración 2 las credenciales activas de ePayco Sandbox, Wompi Sandbox, Resend y SMTP para evitar bloqueos en las demostraciones.
 
 ---
 

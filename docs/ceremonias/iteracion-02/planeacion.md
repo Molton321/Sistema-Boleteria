@@ -8,7 +8,7 @@ Asisten: **Alejandro** (`@AlejoPress4`), **Juan Manuel** (`@Aguirre1124`) y **Mi
 
 ## 1. Objetivo de la iteración
 
-Completar el producto MVP funcional de principio a fin (administración de eventos + flujo completo de comprador con reservas atómicas `FOR UPDATE`, pago ePayco Sandbox y emisión de boletas QR por Resend), integrar y demostrar el **intercambio por `.env` de la segunda pasarela Sandbox (`IT-04`) y segundo servicio de mensajería (`IT-05`) con `0` archivos modificados en `src/backend/hexagono/`**, cubrir confirmación tardía (`CU-06` / `EAC-03`), actualizar `docs/arquitectura.md` y `docs/USO_IA.md`, y cerrar el proyecto con la etiqueta **`v1.0`**.
+Completar el producto MVP funcional de principio a fin (administración de eventos + flujo completo de comprador con reservas atómicas `FOR UPDATE`, pago ePayco Sandbox y emisión de boletas QR por Resend), integrar y demostrar el **intercambio por `.env` de la segunda pasarela Sandbox — Wompi Sandbox (`IT-04`) — y del segundo servicio de mensajería — SMTP / Nodemailer (`IT-05`) — con `0` archivos modificados en `src/backend/hexagono/`**, cubrir confirmación tardía (`CU-06` / `EAC-03`), actualizar `docs/arquitectura.md` y `docs/USO_IA.md`, y cerrar el proyecto con la etiqueta **`v1.0`**.
 
 ---
 
@@ -30,14 +30,14 @@ Completar el producto MVP funcional de principio a fin (administración de event
 
 | Issue | Ref. Backlog | Ítem | Tipo / Origen | Prioridad (`drivers.md`) | Estimación (h) |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| `#4` | `CU-09` | Autenticar organizador (login JWT y middleware administrativo) | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `2.0 h` |
-| `#5` | `CU-01` | Gestionar evento y localidades en borrador | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `3.0 h` |
-| `#6` | `CU-02` | Publicar evento en cartelera | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `1.5 h` |
-| `#7` | `CU-03` | Consultar cartelera y cupo disponible | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `2.0 h` |
+| `#4` | `CU-09` | Autenticar organizador (login JWT y middleware administrativo; **`T-01`–`T-07` completos en PR `#32`**) | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `2.0 h` |
+| `#5` | `CU-01` | Gestionar evento y localidades en borrador *(**`T-01`–`T-08` completos en `feat/cu01-gestionar-evento`**, pendiente PR)* | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `3.0 h` |
+| `#6` | `CU-02` | Publicar evento en cartelera *(**`T-01`–`T-05` completos en `feat/cu02-publicar-evento`**, pendiente PR)* | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `1.5 h` |
+| `#7` | `CU-03` | Consultar cartelera y cupo disponible *(**`T-01`–`T-06` completos en `feat/cu03-consultar-cartelera`**, pendiente PR)* | Caso de uso *(arrastre Iter. 1)* | Hacer ya | `2.0 h` |
 | `#8` | `CU-04` | Completar reservas (`SUB-09`: `RepositorioReservasPG` `FOR UPDATE`, HTTP, UI y validación; `SUB-08` en PR `#31`) | Caso de uso Primario *(arrastre Iter. 1)* | Atender primero | `2.0 h` |
-| `#9` | `CU-05` | Pagar reserva con ePayco Sandbox y emitir boletas QR con Resend | Caso de uso Primario *(arrastre Iter. 1)* | Atender primero | `5.5 h` |
-| `#13` | `IT-04` | Integrar segunda pasarela Sandbox (Wompi o MercadoPago) vía `.env` con **`0` cambios en `hexagono/`** | Técnico (`RT-02`, `EAC-01`) | Atender primero | `3.5 h` |
-| `#14` | `IT-05` | Integrar segundo servicio de mensajería (SMTP o Consola/Archivo) vía `.env` con **`0` cambios en `hexagono/`** | Técnico (`RT-02`, `EAC-01`) | Atender primero | `2.5 h` |
+| `#9` | `CU-05` | Pagar reserva con ePayco Sandbox y emitir boletas QR con Resend *(PRs `#39` y `#40` abiertos para revisión)* | Caso de uso Primario *(arrastre Iter. 1)* | Atender primero | `5.5 h` |
+| `#13` | `IT-04` | Integrar segunda pasarela Sandbox (**Wompi Sandbox**) vía `.env` (`PAYMENT_GATEWAY=wompi`) con **`0` cambios en `hexagono/`** | Técnico (`RT-02`, `EAC-01`) | Atender primero | `3.5 h` |
+| `#14` | `IT-05` | Integrar segundo servicio de mensajería (**SMTP / Nodemailer**) vía `.env` (`MESSAGING_PROVIDER=nodemailer`) con **`0` cambios en `hexagono/`** | Técnico (`RT-02`, `EAC-01`) | Atender primero | `2.5 h` |
 | `#10` | `CU-06` | Procesar confirmación tardía de pago con reembolso automático (`EAC-03`) | Caso de uso Primario | Atender primero | `3.5 h` |
 | **Total** | **9 ítems (7 casos de uso + 2 técnicos)** | | | | **`25.5 h / 27.0 h`** |
 
@@ -52,14 +52,14 @@ Completar el producto MVP funcional de principio a fin (administración de event
 | Sub-issue | Ítem padre | Alcance de tareas (`tasks.md` / técnico) | Responsable | Estimación (h) |
 | :--- | :--- | :--- | :--- | :---: |
 | `SUB-09` (`#23`) | `#8` (`CU-04`) | **Prioridad #1:** `RepositorioReservasPG` (`SELECT ... FOR UPDATE`), `rutas-publicas-reservas.ts`, `FormularioReserva.tsx` y `validacion.md` (`T-06` a `T-09`) tras merge de PR `#31` | Milton | `2.0 h` |
-| `SUB-12` *(crear)* | `#13` (`IT-04`) | Segundo adaptador real de pasarela Sandbox + registro en `fabrica-adaptadores.ts` + `.env.example` + evidencia `git show --stat` (`0` cambios en `hexagono/`) | Milton | `3.5 h` |
-| `SUB-13` *(crear)* | `#14` (`IT-05`) | Segundo adaptador de mensajería + selección por `MESSAGING_PROVIDER` + evidencia `git show --stat` (`0` cambios en `hexagono/`) + cierre Soporte (`README.md`, `v1.0`) | Milton | `2.5 h` |
-| `SUB-04` (`#18`) | `#4` (`CU-09`) | `T-01` a `T-07` de `specs/009-autenticar-organizador/tasks.md` + `validacion.md` | Juan Manuel | `2.0 h` |
-| `SUB-05` (`#19`) | `#5` (`CU-01`) | `T-01` a `T-08` de `specs/001-gestionar-evento-borrador/tasks.md` + `validacion.md` | Juan Manuel | `3.0 h` |
-| `SUB-06` (`#20`) | `#6` (`CU-02`) | `T-01` a `T-05` de `specs/002-publicar-evento/tasks.md` + `validacion.md` | Juan Manuel | `1.5 h` |
-| `SUB-07` (`#21`) | `#7` (`CU-03`) | `T-01` a `T-06` de `specs/003-consultar-cartelera/tasks.md` + `validacion.md` | Juan Manuel | `2.0 h` |
-| `SUB-10` (`#24`) | `#9` (`CU-05`) | Dominio `Pago`/`Boleta`, puertos, `ServicioPagarReserva`, repos PG y `AdaptadorGeneradorQR` (`T-01` a `T-04`) | Alejandro | `3.0 h` |
-| `SUB-11` (`#25`) | `#9` (`CU-05`) | `AdaptadorEpaycoSandbox`, `AdaptadorResend`, `fabrica-adaptadores.ts`, HTTP/webhooks, `PagoYBoletas.tsx` y `validacion.md` (`T-05` a `T-08`) | Alejandro | `2.5 h` |
+| `SUB-12` *(crear)* | `#13` (`IT-04`) | `AdaptadorWompiSandbox` (**Wompi Sandbox**) + registro en `fabrica-adaptadores.ts` (`PAYMENT_GATEWAY=wompi`) + `.env.example` + evidencia `git show --stat` (`0` cambios en `hexagono/`) | Milton | `3.5 h` |
+| `SUB-13` *(crear)* | `#14` (`IT-05`) | `AdaptadorNodemailer` (**SMTP / Nodemailer**) + selección por `MESSAGING_PROVIDER=nodemailer` + `.env.example` + evidencia `git show --stat` (`0` cambios en `hexagono/`) + cierre Soporte (`README.md`, `v1.0`) | Milton | `2.5 h` |
+| `SUB-04` (`#18`) | `#4` (`CU-09`) | `T-01` a `T-07` de `specs/009-autenticar-organizador/tasks.md` + `validacion.md` (**en revisión en PR `#32`**) | Juan Manuel | `2.0 h` |
+| `SUB-05` (`#19`) | `#5` (`CU-01`) | `T-01` a `T-08` de `specs/001-gestionar-evento-borrador/tasks.md` + `validacion.md` (**en rama `feat/cu01-gestionar-evento`, pendiente PR**) | Juan Manuel | `3.0 h` |
+| `SUB-06` (`#20`) | `#6` (`CU-02`) | `T-01` a `T-05` de `specs/002-publicar-evento/tasks.md` + `validacion.md` (**en rama `feat/cu02-publicar-evento`, pendiente PR**) | Juan Manuel | `1.5 h` |
+| `SUB-07` (`#21`) | `#7` (`CU-03`) | `T-01` a `T-06` de `specs/003-consultar-cartelera/tasks.md` + `validacion.md` (**en rama `feat/cu03-consultar-cartelera`, pendiente PR**) | Juan Manuel | `2.0 h` |
+| `SUB-10` (`#24`) | `#9` (`CU-05`) | Dominio `Pago`/`Boleta`, puertos, `ServicioPagarReserva`, repos PG y `AdaptadorGeneradorQR` (`T-01` a `T-04`, **en revisión en PR `#39`**) | Alejandro | `3.0 h` |
+| `SUB-11` (`#25`) | `#9` (`CU-05`) | `AdaptadorEpaycoSandbox`, `AdaptadorResend`, `fabrica-adaptadores.ts`, HTTP/webhooks, `PagoYBoletas.tsx` y `validacion.md` (`T-05` a `T-08`, **en revisión en PR `#40`**) | Alejandro | `2.5 h` |
 | `SUB-14` *(crear)* | `#10` (`CU-06`) | Especificación SDD (`spec.md`, `plan.md`, `tasks.md`), `Reembolso`, `ServicioProcesarConfirmacionPago`, webhook tardío y `validacion.md` (`EAC-03`) | Alejandro | `3.5 h` |
 
 ### Resumen de carga por integrante (objetivo `<= 9.0 h`, ningún sub-issue `> 4.0 h`)
@@ -75,8 +75,8 @@ Completar el producto MVP funcional de principio a fin (administración de event
 | Riesgo | Responsable de seguimiento | Acción preventiva |
 | :--- | :--- | :--- |
 | Acumulación de arrastres funcionales de Iteración 1 (`R-01`). | Juan Manuel (Planeación) y Alejandro (Líder) | Aplicar cortes diarios con PRs pequeños e integrados desde el día 1; punto de control obligatorio el día 3 para reasignar `SUB-07` si hace falta. |
-| Credenciales o webhooks locales de ePayco Sandbox y 2.ª pasarela (`R-02`). | Alejandro y Milton (Desarrollo) | Validar credenciales de ePayco Sandbox y elegir 2.ª pasarela (Wompi o MercadoPago) el día 1 antes de iniciar `SUB-11` e `IT-04`. |
-| Restricción de destinatarios en Resend gratuito (`R-03`). | Milton (Soporte) | Confirmar correos autorizados en `ScriptDatosDemo` y respaldar demostración de intercambio con el 2.º adaptador de mensajería (`IT-05`). |
+| Credenciales o webhooks locales de ePayco Sandbox y **Wompi Sandbox** (`R-02`). | Alejandro y Milton (Desarrollo) | **Decisión confirmada: Wompi Sandbox (`IT-04`).** Validar credenciales Sandbox de ePayco y Wompi, túnel HTTPS local y flujo de reembolso antes del cierre de `IT-04`. |
+| Restricción de destinatarios en Resend gratuito (`R-03`). | Milton (Soporte) | **Decisión confirmada: SMTP / Nodemailer (`IT-05`).** Mantener correos autorizados en `ScriptDatosDemo` para Resend y habilitar `AdaptadorNodemailer` (`MESSAGING_PROVIDER=nodemailer`) para envío SMTP sin bloqueo de dominio propio. |
 | Contaminación del núcleo al integrar `IT-04` e `IT-05` (`R-04`). | Juan Manuel (Calidad y proceso) | Verificar `git diff --stat` (`0` archivos en `src/backend/hexagono/`) y `npm run arch:check` (`0 violations`) antes de aprobar los PRs de `IT-04` e `IT-05`. |
 
 ---
