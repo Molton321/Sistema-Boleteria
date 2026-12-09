@@ -30,7 +30,7 @@ El marco general del sistema como caja negra, sus actores humanos y sus sistemas
 
 Resumen de fronteras externas:
 - **Actores humanos:** `Comprador` (estudiante, egresado o público general, sin contraseña) y `Organizador` (autenticado con JWT).
-- **Sistemas externos:** `Pasarela de pago` (ePayco Sandbox en Iteración 1; segunda pasarela Sandbox en Iteración 2), `SIA` (simulado vía `ConsultaSIA`) y `Servicio de mensajería` (Resend en Iteración 1; segundo adaptador en Iteración 2).
+- **Sistemas externos:** `Pasarela de pago` (ePayco Sandbox en Iteración 1; **Wompi Sandbox** en Iteración 2), `SIA` (simulado vía `ConsultaSIA`) y `Servicio de mensajería` (Resend en Iteración 1; **SMTP / Nodemailer** en Iteración 2).
 
 ---
 
@@ -43,7 +43,7 @@ Resumen de fronteras externas:
 | `RN-01`, `RT-01`, `EAC-04` | Unificar backend y frontend en TypeScript (Node.js + Express en adaptador HTTP; React + Vite en SPA cliente) con `dependency-cruiser`. | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md), [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) |
 | `RT-03`, `EAC-02`, `RT-05` | Persistir en PostgreSQL (Docker Compose) usando bloqueo pesimista `SELECT ... FOR UPDATE` en reservas. | [ADR-005](adr/ADR-005-persistencia-postgresql.md) |
 | `RT-02`, `RT-06`, `EAC-03` | Puerto `PasarelaPago` + `RegistroPasarelasPago` guardando el proveedor original en cada `Pago` para reembolsos por el mismo medio. | [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) |
-| `RT-02`, `RT-06`, `EAC-01` | Puerto `ServicioMensajeria` desacoplado de `GeneradorQR`, iniciando con Resend y extendiendo con segundo adaptador en Iteración 2. | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) |
+| `RT-02`, `RT-06`, `EAC-01` | Puerto `ServicioMensajeria` desacoplado de `GeneradorQR`, iniciando con Resend y extendiendo con **SMTP / Nodemailer** en Iteración 2. | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) |
 | `RT-04`, `EAC-03`, `PA-04` | Puerto `Reloj` con `RelojSistema` y `RelojControlable` elegidos por `CLOCK_MODE`, más barra de control en la UI. | [ADR-008](adr/ADR-008-reloj-como-puerto.md) |
 | `RN-02`, `EAC-05`, `PA-02` | Comprador sin contraseña, Organizador con login simple JWT y puerto `ConsultaSIA` con adaptador simulado. | [ADR-009](adr/ADR-009-acceso-actores-y-sia-simulado.md) |
 
@@ -124,8 +124,8 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) | Backend en TypeScript + Node.js + Express + `dependency-cruiser` | Aceptado | `RN-01`, `RT-01`, `EAC-01`, `EAC-04`, `RT-06` |
 | [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) | Frontend SPA en React + Vite + TypeScript | Aceptado | `RT-01`, `RT-05`, `RN-01`, `RN-04` |
 | [ADR-005](adr/ADR-005-persistencia-postgresql.md) | Persistencia relacional en PostgreSQL 16 (Docker Compose) + `pg` | Aceptado | `RT-03`, `EAC-02`, `EAC-04`, `RT-05`, `RN-04` |
-| [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) | Puerto `PasarelaPago` + `RegistroPasarelasPago`; ePayco Sandbox (Iter. 1) y 2da pasarela (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
-| [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) | Puerto `ServicioMensajeria` + `GeneradorQR`; Resend (Iter. 1) y 2do adaptador (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
+| [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) | Puerto `PasarelaPago` + `RegistroPasarelasPago`; ePayco Sandbox (Iter. 1) y 2da pasarela: **Wompi Sandbox** (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
+| [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) | Puerto `ServicioMensajeria` + `GeneradorQR`; Resend (Iter. 1) y 2do adaptador: **SMTP / Nodemailer** (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
 | [ADR-008](adr/ADR-008-reloj-como-puerto.md) | Puerto `Reloj` con `RelojSistema` y `RelojControlable` + barra UI | Aceptado | `RT-04`, `EAC-03`, `PA-04`, `PA-05` |
 | [ADR-009](adr/ADR-009-acceso-actores-y-sia-simulado.md) | Comprador sin contraseña, Organizador JWT y puerto `ConsultaSIA` simulado | Aceptado | `RN-02`, `RT-01`, `RT-05`, `EAC-05`, `PA-02` |
 
@@ -148,8 +148,8 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 | ID | Riesgo o deuda técnica | Origen | Impacto | Respuesta / Mitigación |
 | :--- | :--- | :--- | :--- | :--- |
 | **R-01** | Desbordamiento de alcance en equipo de 3 personas en 2 semanas. | `RN-01`, `vision.md` | Entregas incompletas en Iteración 1 o 2. | Control estricto de alcance MVP, matriz de priorización y sub-issues <= 4 h. |
-| **R-02** | Webhooks de ePayco Sandbox en entorno local o límites de reembolso en sandbox. | `ADR-006`, `RT-06` | Fallo en demostración de pago pendiente o reembolso. | Túnel HTTPS local + consulta activa por `ref_payco`; validar reembolso sandbox en el día 1 de Iteración 1. |
-| **R-03** | Restricción de destinatarios en cuenta gratuita de Resend sin dominio propio. | `ADR-007`, `RN-04` | Correos rechazados hacia direcciones no autorizadas. | Usar correos autorizados en el script demo y habilitar el segundo adaptador de mensajería en Iteración 2. |
+| **R-02** | Webhooks de ePayco Sandbox / **Wompi Sandbox** en entorno local o límites de reembolso en sandbox. | `ADR-006`, `RT-06` | Fallo en demostración de pago pendiente, intercambio por `.env` (`IT-04`) o reembolso. | **Decisión confirmada:** 2.ª pasarela = **Wompi Sandbox** (`PAYMENT_GATEWAY=wompi`). Usar túnel HTTPS local + consulta activa por referencia externa (`ref_payco` / transacción Wompi) y validar credenciales y reembolsos sandbox antes del cierre de `IT-04`. |
+| **R-03** | Restricción de destinatarios en cuenta gratuita de Resend sin dominio propio. | `ADR-007`, `RN-04` | Correos rechazados hacia direcciones no autorizadas en demostración. | **Decisión confirmada:** 2.º proveedor = **SMTP / Nodemailer** (`MESSAGING_PROVIDER=nodemailer`). Usar correos autorizados en el script demo para Resend y habilitar `AdaptadorNodemailer` (`IT-05`) en Iteración 2 para envío SMTP sin bloqueo de dominio propio. |
 | **R-04** | Violación accidental de la regla de dependencia por generación asistida con IA. | `RT-01`, `ADR-001` | Penalización directa del 30 % de arquitectura en código. | Verificación automática con `dependency-cruiser` y revisión obligatoria en cada PR. |
 | **DT-01** | Sin cola de mensajes ni worker asíncrono dedicado para reintentos de notificaciones Resend. | Alcance MVP (`RN-01`, `RN-04`) | Si el servicio de correo falla momentáneamente, la notificación queda registrada en log para reenvío manual. | Aceptada conscientemente para el MVP; el puerto `ServicioMensajeria` permite introducir una cola sin tocar el núcleo. |
 | **DT-02** | Consulta web de boletas del comprador (`CU-08`) validada solo por coincidencia documento + correo (sin contraseña ni OTP). | Regla de negocio `RNeg-03` (`ADR-009`) | Menor barrera frente a alguien que conozca ambos datos del comprador. | Aceptada por restricción del enunciado; si evoluciona a producción se puede añadir código temporal al correo sin cambiar el dominio. |
