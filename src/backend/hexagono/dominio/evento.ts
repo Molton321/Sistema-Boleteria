@@ -91,6 +91,17 @@ export class Evento {
     return this._localidades;
   }
 
+  /** CU-02: pasa a PUBLICADO solo desde BORRADOR y antes de la hora de inicio según el Reloj. */
+  publicar(ahora: Date): void {
+    if (this._estado !== 'BORRADOR') {
+      throw new ErrorReglaNegocio('Solo un evento en borrador puede publicarse.');
+    }
+    if (this._fechaHoraInicio.getTime() <= ahora.getTime()) {
+      throw new ErrorReglaNegocio('La hora de inicio del evento ya pasó; no se puede publicar.');
+    }
+    this._estado = 'PUBLICADO';
+  }
+
   actualizarBorrador(datos: DatosEditablesEvento): void {
     if (this._estado === 'PUBLICADO') {
       throw new ErrorReglaNegocio(
