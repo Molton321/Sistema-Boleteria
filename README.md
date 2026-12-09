@@ -3,7 +3,7 @@
 Proyecto final del curso **Arquitectura de Soluciones de Software** (Universidad de Caldas).  
 Aplicación web MVP para la gestión y venta en línea de boletas de eventos culturales universitarios (conciertos, obras de teatro y conferencias), diseñada para permitir el **intercambio de pasarela de pago y servicio de mensajería solo por configuración (`.env`) sin modificar el núcleo del negocio**, con persistencia relacional y manejo del tiempo mediante puerto `Reloj`.
 
-> **Estado actual:** Etapa 2 — Iteración 1 en desarrollo incremental. Entorno base, base de datos PostgreSQL, migraciones, puerto `Reloj`, SIA simulado y script de datos de demostración listos.
+> **Estado actual:** Etapa 2 — Iteración 2 (cierre `v1.0`). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con puerto `Reloj`, SIA simulado, pasarelas intercambiables (`epayco` / `wompi`) y mensajería intercambiable (`resend` / `nodemailer`) vía `.env`.
 
 ---
 
@@ -26,17 +26,17 @@ Detalle de responsabilidades y acuerdos en [docs/equipo/roles.md](docs/equipo/ro
 ├── AGENTS.md                        # Reglas permanentes para el agente de IA (SDD)
 ├── prompts/                         # Instrucciones reutilizables por fase SDD (0 a 5)
 ├── docs/
-│   ├── arquitectura.md              # Mapa central de la arquitectura (arc42, v0.1)
+│   ├── arquitectura.md              # Mapa central de la arquitectura (arc42)
 │   ├── vision.md                    # Visión, objetivos de negocio, alcance MVP y stakeholders
 │   ├── drivers.md                   # Casos de uso, escenarios ISO/IEC 25010, restricciones y matriz
 │   ├── USO_IA.md                    # Declaración de uso de IA y revisiones humanas
 │   ├── adr/                         # Registros de Decisiones Arquitectónicas (ADR-001 a ADR-009)
-│   ├── vistas/                      # Vistas 4+1 documentadas (01-logica, 03-desarrollo; resto en Iter. 1)
+│   ├── vistas/                      # Vistas 4+1 completas (01-logica, 02-procesos, 03-desarrollo, 04-fisica)
 │   ├── diagramas/                   # Diagramas PlantUML (.puml) versionados como texto
 │   ├── equipo/                      # Normas, roles TSPi, checklist PR y alineación inicial
 │   └── ceremonias/                  # Actas de planeación, revisión y retrospectiva por iteración
 ├── specs/                           # Especificaciones SDD por caso de uso (spec, plan, tasks, validacion)
-└── src/                             # Código fuente (vacío en Etapa 1; poblado en Etapa 2)
+└── src/                             # Código fuente (backend hexagonal + frontend React/Vite)
 ```
 
 ---
@@ -67,8 +67,8 @@ cp .env.example .env
 
 Variables clave para cambiar adaptadores **sin editar código fuente** (`RT-02`, `RT-04`):
 - `CLOCK_MODE`: `controllable` (habilita `/api/reloj` y la barra superior en la UI para demostración) o `system` (hora real, bloquea modificaciones con HTTP 403).
-- `PAYMENT_GATEWAY`: `epayco` (Iteración 1) o segunda pasarela Sandbox (Iteración 2).
-- `MESSAGING_PROVIDER`: `resend` (Iteración 1) o segundo adaptador de mensajería (Iteración 2).
+- `PAYMENT_GATEWAY`: `epayco` (ePayco Sandbox) o `wompi` (Wompi Sandbox).
+- `MESSAGING_PROVIDER`: `resend` (Resend API) o `nodemailer` (SMTP / Nodemailer).
 
 ### 2. Levantar PostgreSQL 16
 ```bash

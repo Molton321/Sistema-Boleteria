@@ -1,3 +1,4 @@
+import { AdaptadorNodemailer } from '../adaptadores/salida/mensajeria/adaptador-nodemailer';
 import { AdaptadorResend } from '../adaptadores/salida/mensajeria/adaptador-resend';
 import { AdaptadorEpaycoSandbox } from '../adaptadores/salida/pasarelas/adaptador-epayco-sandbox';
 import { ErrorServicioExterno } from '../hexagono/dominio/errores-dominio';
@@ -53,6 +54,22 @@ export function crearRegistroPasarelas(proveedorActivo: string): RegistroPasarel
   };
 }
 
+function crearAdaptadorNodemailerDesdeEnv(): AdaptadorNodemailer {
+  const puerto = Number(leerTextoEnv('SMTP_PORT', '587'));
+  const puertoValido = Number.isFinite(puerto) && puerto > 0 ? puerto : 587;
+  const secureEnv = leerTextoEnv('SMTP_SECURE');
+  const secure = secureEnv ? secureEnv.toLowerCase() === 'true' : puertoValido === 465;
+
+  return new AdaptadorNodemailer({
+    host: leerTextoEnv('SMTP_HOST'),
+    port: puertoValido,
+    secure,
+    user: leerTextoEnv('SMTP_USER'),
+    pass: leerTextoEnv('SMTP_PASS'),
+    from: leerTextoEnv('SMTP_FROM', leerTextoEnv('MAIL_FROM', 'no-reply@boleteria.ucaldas.edu.co')),
+  });
+}
+
 export function crearServicioMensajeria(proveedorActivo: string): ServicioMensajeria {
   const clave = proveedorActivo.trim().toLowerCase();
 
@@ -63,6 +80,11 @@ export function crearServicioMensajeria(proveedorActivo: string): ServicioMensaj
     });
   }
 
-  // IT-05 (Iteración 2): agregar aquí el segundo adaptador de mensajería sin tocar hexagono/.
-  throw new Error(`MESSAGING_PROVIDER no soportado: "${proveedorActivo}". Disponibles: resend.`);
+  if (clave === 'nodemailer') {
+    return crearAdaptadorNodemailerDesdeEnv();
+  }
+
+  throw new Error(
+    `MESSAGING_PROVIDER no soportado: "${proveedorActivo}". Disponibles: resend, nodemailer.`
+  );
 }
