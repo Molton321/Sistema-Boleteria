@@ -5,6 +5,7 @@ import {
   CupoLocalidad,
   EventoEnCartelera,
   RepositorioEventos,
+  ReservaAnuladaResumen,
 } from '../../../hexagono/puertos/salida/repositorio-eventos';
 
 interface FilaEvento {
@@ -27,6 +28,12 @@ interface FilaLocalidad {
   nombre: string;
   aforo: number;
   precio_cop: number;
+}
+
+interface FilaReservaAnulada {
+  id: string;
+  comprador_documento: string;
+  comprador_correo: string;
 }
 
 export class RepositorioEventosPG implements RepositorioEventos {
@@ -96,6 +103,48 @@ export class RepositorioEventosPG implements RepositorioEventos {
         })
       ),
     }));
+  }
+
+  /**
+   * CU-07: en una transacción ACID retira el evento (CANCELADO), marca vencidas las reservas
+   * expiradas en `ahora` (ADR-008) y anula las reservas vigentes activas.
+   */
+  async cancelarEventoYAnularReservasVigentes(
+    eventoId: string,
+    ahora: Date
+  ): Promise<ReservaAnuladaResumen[]> {
+    const cliente = await this.pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      await cliente.query("UPDATE eventos SET estado = 'CANCELADO' WHERE id = $1", [eventoId]);
+      await cliente.query(
+        `UPDATE reservas
+            SET estado = 'VENCIDA'
+          WHERE evento_id = $1
+            AND estado = 'VIGENTE'
+            AND fecha_vencimiento <= $2`,
+        [eventoId, ahora]
+      );
+      const resultado = await cliente.query<FilaReservaAnulada>(
+        `UPDATE reservas
+            SET estado = 'ANULADA'
+          WHERE evento_id = $1
+            AND estado = 'VIGENTE'
+          RETURNING id, comprador_documento, comprador_correo`,
+        [eventoId]
+      );
+      await cliente.query('COMMIT');
+      return resultado.rows.map((fila) => ({
+        reservaId: fila.id,
+        compradorDocumento: fila.comprador_documento,
+        compradorCorreo: fila.comprador_correo,
+      }));
+    } catch (error) {
+      await cliente.query('ROLLBACK');
+      throw error;
+    } finally {
+      cliente.release();
+    }
   }
 
   private async guardarEvento(cliente: PoolClient, evento: Evento): Promise<void> {

@@ -17,7 +17,7 @@
   - **Escenarios:** Cancelación exitosa con reservas y pagos, evento sin reservas ni pagos, reembolso por mismo medio con múltiples proveedores (`EAC-01`, `EAC-03`), reservas vigentes con pagos rechazados, evento inexistente, estado inválido, hora pasada, fallo parcial de pasarela y fallo momentáneo de mensajería (`DT-01`)
   - **Depende de:** `T-02`
 
-- [ ] **T-04:** Implementar `cancelarEventoYAnularReservasVigentes` (transacción ACID) en `RepositorioEventosPG` (`0.5 h`)
+- [x] **T-04:** Implementar `cancelarEventoYAnularReservasVigentes` (transacción ACID) en `RepositorioEventosPG` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-eventos-pg.ts`
   - **Escenarios:** Cancelación exitosa, evento sin reservas, anulación atómica de reservas `VIGENTE` a `ANULADA`
   - **Depende de:** `T-02`
