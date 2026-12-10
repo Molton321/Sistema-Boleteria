@@ -12,7 +12,7 @@
   - **Escenarios:** Todos los escenarios de `CU-07`, incluyendo `EAC-01` y `EAC-03`
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Implementar caso de uso `ServicioCancelarEvento` en `ModuloEventos` (`1.0 h`)
+- [x] **T-03:** Implementar caso de uso `ServicioCancelarEvento` en `ModuloEventos` (`1.0 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-cancelar-evento.ts`
   - **Escenarios:** Cancelación exitosa con reservas y pagos, evento sin reservas ni pagos, reembolso por mismo medio con múltiples proveedores (`EAC-01`, `EAC-03`), reservas vigentes con pagos rechazados, evento inexistente, estado inválido, hora pasada, fallo parcial de pasarela y fallo momentáneo de mensajería (`DT-01`)
   - **Depende de:** `T-02`
