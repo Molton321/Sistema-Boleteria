@@ -15,6 +15,7 @@ import {
   ContextoPagoReserva,
   EstadoEventoParaPago,
   OperacionConfirmacionTardia,
+  PagoAprobadoDeEvento,
   RepositorioPagosConReembolso,
 } from '../../../hexagono/puertos/salida/repositorio-pagos';
 
@@ -27,6 +28,11 @@ interface FilaPago {
   estado: EstadoPago;
   fecha_registro: Date;
   fecha_actualizacion: Date;
+}
+
+interface FilaPagoAprobadoEvento extends FilaPago {
+  comprador_documento: string;
+  comprador_correo: string;
 }
 
 interface FilaContextoReserva {
@@ -350,6 +356,75 @@ export class RepositorioPagosPG implements RepositorioPagosConReembolso {
 
       await cliente.query('COMMIT');
       return resultado;
+    } catch (error) {
+      await cliente.query('ROLLBACK');
+      throw error;
+    } finally {
+      cliente.release();
+    }
+  }
+
+  public async listarAprobadosPorEvento(eventoId: string): Promise<PagoAprobadoDeEvento[]> {
+    const resultado = await this.pool.query<FilaPagoAprobadoEvento>(
+      `SELECT p.id,
+              p.reserva_id,
+              p.proveedor,
+              p.referencia_externa,
+              p.valor_cop,
+              p.estado,
+              p.fecha_registro,
+              p.fecha_actualizacion,
+              r.comprador_documento,
+              r.comprador_correo
+       FROM pagos p
+       INNER JOIN reservas r ON r.id = p.reserva_id
+       WHERE r.evento_id = $1
+         AND p.estado = 'APROBADO'
+       ORDER BY p.fecha_registro ASC`,
+      [eventoId]
+    );
+
+    return resultado.rows.map((fila) => ({
+      pago: mapearFilaAPago(fila),
+      compradorDocumento: fila.comprador_documento,
+      compradorCorreo: fila.comprador_correo,
+    }));
+  }
+
+  public async registrarReembolsoYActualizarPago(
+    reembolso: Reembolso,
+    pagoActualizado?: Pago
+  ): Promise<void> {
+    const cliente = await this.pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      await cliente.query(
+        `INSERT INTO reembolsos (
+           id, pago_id, proveedor, referencia_reembolso, valor_cop, motivo, estado, fecha_solicitud
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          reembolso.id,
+          reembolso.pagoId,
+          reembolso.proveedor,
+          reembolso.referenciaReembolso,
+          reembolso.valorCop,
+          reembolso.motivo,
+          reembolso.estado,
+          reembolso.fechaSolicitud,
+        ]
+      );
+
+      if (pagoActualizado) {
+        await cliente.query(
+          `UPDATE pagos
+           SET estado = $2, fecha_actualizacion = $3
+           WHERE id = $1`,
+          [pagoActualizado.id, pagoActualizado.estado, pagoActualizado.fechaActualizacion]
+        );
+      }
+
+      await cliente.query('COMMIT');
     } catch (error) {
       await cliente.query('ROLLBACK');
       throw error;

@@ -1,12 +1,12 @@
 import { ErrorValidacionDominio } from './errores-dominio';
 
-export type MotivoReembolso = 'CONFIRMACION_TARDIA' | 'CANCELACION_EVENTO';
-
 export type EstadoReembolso = 'SOLICITADO' | 'COMPLETADO' | 'FALLIDO';
 
+export type MotivoReembolso = 'CANCELACION_EVENTO' | 'CONFIRMACION_TARDIA';
+
 export const MOTIVOS_REEMBOLSO_VALIDOS: readonly MotivoReembolso[] = [
-  'CONFIRMACION_TARDIA',
   'CANCELACION_EVENTO',
+  'CONFIRMACION_TARDIA',
 ];
 
 export const ESTADOS_REEMBOLSO_VALIDOS: readonly EstadoReembolso[] = [
@@ -19,14 +19,14 @@ const LONGITUD_MAX_PROVEEDOR = 60;
 const LONGITUD_MAX_REFERENCIA = 150;
 
 export interface DatosReembolso {
-  id: string;
-  pagoId: string;
-  proveedor: string;
-  referenciaReembolso: string | null;
-  valorCop: number;
-  motivo: MotivoReembolso;
-  estado: EstadoReembolso;
-  fechaSolicitud: Date;
+  readonly id: string;
+  readonly pagoId: string;
+  readonly proveedor: string;
+  readonly referenciaReembolso: string | null;
+  readonly valorCop: number;
+  readonly motivo: MotivoReembolso;
+  readonly estado: EstadoReembolso;
+  readonly fechaSolicitud: Date;
 }
 
 function validarTextoObligatorio(valor: string, nombreCampo: string, longitudMax?: number): string {
@@ -42,20 +42,20 @@ function validarTextoObligatorio(valor: string, nombreCampo: string, longitudMax
   return limpio;
 }
 
-function validarReferenciaOpcional(referencia: string | null): string | null {
-  if (referencia === null) {
+function validarReferenciaOpcional(valor: string | null): string | null {
+  if (valor === null) {
     return null;
   }
-  const limpia = referencia.trim();
-  if (!limpia) {
+  const limpio = valor.trim();
+  if (!limpio) {
     return null;
   }
-  if (limpia.length > LONGITUD_MAX_REFERENCIA) {
+  if (limpio.length > LONGITUD_MAX_REFERENCIA) {
     throw new ErrorValidacionDominio(
       `El campo referenciaReembolso no puede superar ${LONGITUD_MAX_REFERENCIA} caracteres.`
     );
   }
-  return limpia;
+  return limpio;
 }
 
 function validarValorCop(valorCop: number): void {
@@ -66,13 +66,14 @@ function validarValorCop(valorCop: number): void {
   }
 }
 
-function validarFecha(fecha: Date, nombreCampo: string): Date {
+function validarFecha(fecha: Date): Date {
   if (!(fecha instanceof Date) || Number.isNaN(fecha.getTime())) {
-    throw new ErrorValidacionDominio(`La fecha ${nombreCampo} no es válida.`);
+    throw new ErrorValidacionDominio('La fecha de solicitud del reembolso no es válida.');
   }
   return new Date(fecha.getTime());
 }
 
+/** Devolución electrónica asociada a un Pago aprobado (CU-06, CU-07, ADR-006). */
 export class Reembolso {
   public readonly id: string;
   public readonly pagoId: string;
@@ -120,7 +121,7 @@ export class Reembolso {
       throw new ErrorValidacionDominio(`Estado de reembolso inválido: ${String(datos.estado)}.`);
     }
 
-    const fechaSolicitud = validarFecha(datos.fechaSolicitud, 'fechaSolicitud');
+    const fechaSolicitud = validarFecha(datos.fechaSolicitud);
 
     return new Reembolso({
       id,

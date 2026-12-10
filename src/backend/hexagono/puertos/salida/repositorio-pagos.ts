@@ -24,6 +24,11 @@ export type OperacionConfirmacionTardia<T> = (
   contexto: ContextoCupoConfirmacionTardia
 ) => Promise<T>;
 
+export interface PagoAprobadoDeEvento {
+  readonly pago: Pago;
+  readonly compradorDocumento: string;
+  readonly compradorCorreo: string;
+}
 export interface RepositorioPagos {
   obtenerContextoReserva(reservaId: string): Promise<ContextoPagoReserva | null>;
   obtenerPorId(pagoId: string): Promise<Pago | null>;
@@ -32,6 +37,8 @@ export interface RepositorioPagos {
   existePagoPendienteOAprobado(reservaId: string): Promise<boolean>;
   guardar(pago: Pago): Promise<void>;
   actualizar(pago: Pago): Promise<void>;
+  listarAprobadosPorEvento(eventoId: string): Promise<PagoAprobadoDeEvento[]>;
+  registrarReembolsoYActualizarPago(reembolso: Reembolso, pagoActualizado?: Pago): Promise<void>;
 }
 
 export interface RepositorioPagosConReembolso extends RepositorioPagos {

@@ -22,6 +22,7 @@ import {
 } from './configuracion/fabrica-adaptadores';
 import { crearReloj } from './configuracion/fabrica-reloj';
 import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-autenticar-organizador';
+import { ServicioCancelarEvento } from './hexagono/aplicacion/servicio-cancelar-evento';
 import { ServicioConsultarCartelera } from './hexagono/aplicacion/servicio-consultar-cartelera';
 import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
 import { ServicioPagarReserva } from './hexagono/aplicacion/servicio-pagar-reserva';
@@ -58,6 +59,14 @@ function iniciarAplicacion(): void {
   const repositorioBoletas = new RepositorioBoletasPG(pool);
   const servicioMensajeria = crearServicioMensajeria(config.messagingProvider);
   const generadorQR = new AdaptadorGeneradorQR();
+
+  const cancelarEvento = new ServicioCancelarEvento({
+    repositorioEventos,
+    repositorioPagos,
+    registroPasarelas,
+    servicioMensajeria,
+    reloj,
+  });
 
   const servicioPagarReserva = new ServicioPagarReserva({
     repositorioPagos,
@@ -104,6 +113,7 @@ function iniciarAplicacion(): void {
         router: crearRutasOrganizadorEventos({
           gestionarEventoBorrador,
           publicarEvento,
+          cancelarEvento,
           requiereOrganizador,
         }),
       },

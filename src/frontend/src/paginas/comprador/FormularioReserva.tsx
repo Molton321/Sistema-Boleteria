@@ -90,7 +90,7 @@ function ResumenReserva({ reserva }: { reserva: ResultadoReservaApi }) {
         </li>
       </ul>
       <p style={{ marginBottom: 0 }}>
-        <Link to={`/pagar/${reserva.reservaId}`}>Continuar al pago de esta reserva →</Link>
+        <Link to={`/reservas/${reserva.reservaId}/pago`}>Continuar al pago de esta reserva →</Link>
       </p>
     </div>
   );

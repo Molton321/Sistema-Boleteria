@@ -24,6 +24,17 @@ interface FormularioEvento {
   localidades: LocalidadEvento[];
 }
 
+interface ResultadoCancelacionEvento {
+  eventoId: string;
+  estado: string;
+  fechaCancelacion: string;
+  reservasAnuladas: number;
+  reembolsosProcesados: number;
+  reembolsosFallidos: number;
+  notificados: number;
+  notificacionesFallidas: number;
+}
+
 const FORMULARIO_VACIO: FormularioEvento = {
   nombre: '',
   fechaHoraLocal: '',
@@ -59,6 +70,7 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [cancelandoId, setCancelandoId] = useState<string | null>(null);
 
   const cargarEventos = useCallback(() => {
     apiRequest<EventoOrganizador[]>('/organizador/eventos', { headers: cabeceras })
@@ -119,6 +131,37 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
       cargarEventos();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo publicar el evento.');
+    }
+  }
+
+  async function cancelar(evento: EventoOrganizador) {
+    const confirmado = window.confirm(
+      `¿Seguro que deseas cancelar "${evento.nombre}"? Se anularán las reservas vigentes, se solicitarán reembolsos por el mismo medio de pago y se notificará a los compradores.`
+    );
+    if (!confirmado) {
+      return;
+    }
+    setCancelandoId(evento.id);
+    setMensaje(null);
+    setError(null);
+    try {
+      const resumen = await apiRequest<ResultadoCancelacionEvento>(
+        `/organizador/eventos/${evento.id}/cancelar`,
+        { method: 'POST', headers: cabeceras }
+      );
+      setMensaje(
+        `"${evento.nombre}" fue cancelado. Reservas anuladas: ${resumen.reservasAnuladas} · ` +
+          `Reembolsos procesados: ${resumen.reembolsosProcesados}` +
+          (resumen.reembolsosFallidos > 0 ? ` (fallidos: ${resumen.reembolsosFallidos})` : '') +
+          ` · Notificados: ${resumen.notificados}` +
+          (resumen.notificacionesFallidas > 0 ? ` (fallidas: ${resumen.notificacionesFallidas})` : '') +
+          '.'
+      );
+      cargarEventos();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo cancelar el evento.');
+    } finally {
+      setCancelandoId(null);
     }
   }
 
@@ -255,8 +298,19 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
                           Publicar
                         </button>
                       </div>
+                    ) : evento.estado === 'PUBLICADO' ? (
+                      <div style={{ display: 'grid', gap: '0.25rem', justifyItems: 'start' }}>
+                        <small>Localidades bloqueadas</small>
+                        <button
+                          type="button"
+                          onClick={() => cancelar(evento)}
+                          disabled={cancelandoId === evento.id}
+                        >
+                          {cancelandoId === evento.id ? 'Cancelando...' : 'Cancelar evento'}
+                        </button>
+                      </div>
                     ) : (
-                      <small>Localidades bloqueadas</small>
+                      <small>Evento cancelado</small>
                     )}
                   </td>
                 </tr>
