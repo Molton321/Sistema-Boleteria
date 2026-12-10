@@ -1,5 +1,5 @@
 @startuml cu07-cancelar-evento
-title ESC-04: CU-07 Cancelar evento publicado con reembolsos por el mismo medio (EAC-01, EAC-03, EAC-05, ADR-006, ADR-007, ADR-009)
+title ESC-04: CU-07 Cancelar evento publicado con reembolsos por el mismo medio (EAC-01, EAC-03, EAC-05, ADR-010, ADR-011, ADR-007, ADR-009)
 
 skinparam shadowing false
 skinparam sequence {
@@ -51,10 +51,10 @@ deactivate DB
 
 loop [por cada Pago APROBADO del evento]
   note over API
-    ADR-006 / EAC-01:
+    ADR-010 / ADR-011 / EAC-01:
     Consulta RegistroPasarelasPago.obtenerPorProveedor(pago.proveedor)
     para reembolsar SIEMPRE por el mismo medio original
-    (ePayco o 2da pasarela), independientemente del valor actual en .env.
+    (Stripe Test Mode o Pasarela Simulada), independientemente del valor actual en .env.
   end note
   API -> PAY : Solicitar reembolso por pago.valorCOP\ncontra pasarela de pago.proveedor [HTTPS / API REST]
   activate PAY
@@ -83,7 +83,7 @@ deactivate WEB
 legend bottom
   Escenario arquitectónico ESC-04 (CU-07).
   Participantes tomados de Vista de procesos (02-procesos.md).
-  Evidencia EAC-05 (protección JWT del organizador), ADR-006 (reembolso por el mismo medio de pago original
+  Evidencia EAC-05 (protección JWT del organizador), ADR-010 / ADR-011 (reembolso por el mismo medio de pago original
   mediante RegistroPasarelasPago) y ADR-007 (notificación masiva desacoplada por ServicioMensajeria).
 endlegend
 @enduml

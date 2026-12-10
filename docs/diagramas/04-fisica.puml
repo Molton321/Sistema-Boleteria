@@ -38,12 +38,12 @@ node "Host de aplicación / Entorno reproducible\n[Estación local o servidor in
     artifact "Volumen persistente\n[boleteria_pgdata]" as VOL #E2E8F0
   }
 
-  node "Túnel HTTPS local (opcional)\n[cloudflared / ngrok]\nSolo para recibir webhooks Sandbox en local" as TUNNEL #FEF3C7
+  node "Túnel HTTPS local / Stripe CLI (opcional)\n[stripe listen / cloudflared / ngrok]\nSolo para webhooks Stripe en local (no requerido si simulada)" as TUNNEL #FEF3C7
 }
 
 cloud "Servicios externos en Internet" as CLOUD {
-  node "Pasarela de pago\n[ePayco Sandbox (Iter. 1) /\n2da pasarela Sandbox (Iter. 2)]" as EXT_PAY #E2E8F0
-  node "Servicio de mensajería\n[Resend API (Iter. 1) /\nSMTP o Consola-Archivo (Iter. 2)]" as EXT_MSG #E2E8F0
+  node "Pasarela de pago\n[Stripe Test Mode (ADR-010)]\n(Respaldo local: Pasarela Simulada — ADR-011)" as EXT_PAY #E2E8F0
+  node "Servicio de mensajería\n[Resend API /\nSMTP Nodemailer (ADR-007)]" as EXT_MSG #E2E8F0
 }
 
 CLIENT --> FE_NODE : Descarga aplicación web\n[HTTP / HTTPS :5173]
@@ -53,7 +53,7 @@ API_SRV --> PG_DB : Consultas y transacciones ACID\n[TCP / SQL :5432]
 CLI_SRV --> PG_DB : Migraciones y datos demo\n[TCP / SQL :5432]
 PG_DB ..> VOL : Persiste datos en disco
 
-API_SRV --> EXT_PAY : Inicia pagos, valida ref_payco\ny solicita reembolsos\n[HTTPS :443]
+API_SRV --> EXT_PAY : Inicia pagos, consulta estado\ny solicita reembolsos\n[HTTPS :443]
 EXT_PAY --> TUNNEL : Envía webhook de confirmación\n[HTTPS :443]
 TUNNEL --> API_SRV : Reenvía /api/webhooks/pagos/:proveedor\n[HTTP :3000]
 API_SRV --> EXT_MSG : Envía correos con boletas QR\ny avisos de reembolso/cancelación\n[HTTPS :443 / SMTP]

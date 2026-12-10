@@ -1,7 +1,7 @@
 # ADR-006: Aislar pasarelas de pago detrás del puerto PasarelaPago con ePayco Sandbox en Iteración 1 y segunda pasarela configurable en Iteración 2
 
 ## Estado
-**Aceptado** — 2026-12-01
+**Reemplazado por [ADR-010](ADR-010-reemplazo-pasarela-principal-stripe.md) y [ADR-011](ADR-011-segunda-pasarela-simulada-respaldo.md)** — 2026-12-09 *(Aceptado originalmente el 2026-12-01; el diseño de los puertos `PasarelaPago` y `RegistroPasarelasPago` permanece vigente sin cambios en `hexagono/`, reemplazándose los proveedores ePayco Sandbox y Wompi/MercadoPago por Stripe Test Mode y Pasarela Simulada)*
 
 ## Contexto
 El objetivo principal del sistema exige **cambiar o integrar una nueva pasarela de pago agregando adaptadores y editando solo `.env`, sin modificar ningún archivo del dominio ni de los casos de uso en Git** ([RT-02](../drivers.md#3-restricciones), [EAC-01](../drivers.md#eac-01-mantenibilidad-modularidad-y-modificabilidad)). Además, las reglas de negocio ([RN-02](../drivers.md#3-restricciones)) requieren soportar pagos en estado `APROBADO`, `RECHAZADO` y `PENDIENTE` (bloqueando reintentos mientras un pago esté pendiente), manejar **confirmaciones tardías** con reembolso automático si venció sin cupo o pasó la hora de inicio ([EAC-03](../drivers.md#eac-03-fiabilidad-tolerancia-a-fallos-en-confirmación-tardía-y-cancelaciones)) y reembolsar **por el mismo medio de pago** al cancelar un evento (`CU-07`). El equipo definió conectar **ePayco Sandbox** en Iteración 1 y agregar una segunda pasarela real en Sandbox en Iteración 2 ([RT-06](../drivers.md#3-restricciones)).

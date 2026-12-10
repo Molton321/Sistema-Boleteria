@@ -28,7 +28,7 @@ Especificados bajo el modelo **ISO/IEC 25010:2023** y las seis partes de Bass, C
 
 | Parte | Pregunta | Contenido |
 | :--- | :--- | :--- |
-| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | El equipo de desarrollo (o el docente en evaluación) solicita cambiar la pasarela de pago activa (ePayco → segunda pasarela Sandbox) o el servicio de mensajería activo (Resend → segundo adaptador). |
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | El equipo de desarrollo (o el docente en evaluación) solicita cambiar la pasarela de pago activa (`Stripe Test Mode` ↔ `Pasarela Simulada`) o el servicio de mensajería activo (`Resend` ↔ `SMTP / Nodemailer`). |
 | **2. Estímulo** | ¿Qué ocurre? | Se agrega el nuevo adaptador externo y se cambia la variable de entorno en `.env` para activar el nuevo proveedor. |
 | **3. Artefacto** | ¿Sobre qué parte? | El núcleo del sistema (`src/backend/hexagono/`), los adaptadores de salida y la configuración de arranque. |
 | **4. Entorno** | ¿En qué condiciones? | Tiempo de desarrollo y despliegue del sistema (Iteración 2 y demostración final). |
@@ -62,7 +62,7 @@ Especificados bajo el modelo **ISO/IEC 25010:2023** y las seis partes de Bass, C
 
 | Parte | Pregunta | Contenido |
 | :--- | :--- | :--- |
-| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | La pasarela de pago externa (`ePayco` o segunda pasarela). |
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | La pasarela de pago configurada (`Stripe Test Mode` o `Pasarela Simulada`). |
 | **2. Estímulo** | ¿Qué ocurre? | Envía una confirmación de pago `APROBADO` después de transcurridos los 10 minutos de vencimiento de la reserva (cuando ya no queda cupo disponible o cuando ya pasó la hora de inicio del evento). |
 | **3. Artefacto** | ¿Sobre qué parte? | El caso de uso `ProcesarConfirmacionPago` (`CU-06`), el puerto `Reloj`, el puerto `PasarelaPago` y `ServicioMensajeria`. |
 | **4. Entorno** | ¿En qué condiciones? | Operación normal o simulación con `RelojControlable` adelantado > 10 minutos o posterior a la hora de inicio del evento. |
@@ -116,11 +116,11 @@ Conservan exactamente los IDs definidos en [vision.md](vision.md#5-restricciones
 | ID | Restricción | Tipo | Origen | Impacto arquitectónico esperado |
 | :--- | :--- | :--- | :--- | :--- |
 | **RT-01** | Estilo arquitectónico justificado en ADR (Hexagonal vs. Clean); núcleo independiente de frameworks, BD y proveedores. | Técnica | Docente / Guía del proyecto | Obliga a separar `hexagono/` de `adaptadores/`, definir puertos en el núcleo y validar grafo de imports (`ADR-001`). |
-| **RT-02** | Intercambiar pasarela de pago y servicio de mensajería solo agregando adaptadores y editando `.env`, sin modificar el núcleo en Git. | Técnica | Docente / Guía del proyecto | Obliga a puertos `PasarelaPago` y `ServicioMensajeria` + fábrica de composición dirigida por variables de entorno (`ADR-006`, `ADR-007`). |
+| **RT-02** | Intercambiar pasarela de pago y servicio de mensajería solo agregando adaptadores y editando `.env`, sin modificar el núcleo en Git. | Técnica | Docente / Guía del proyecto | Obliga a puertos `PasarelaPago` y `ServicioMensajeria` + fábrica de composición dirigida por variables de entorno (`ADR-006`, `ADR-010`, `ADR-011`, `ADR-007`). |
 | **RT-03** | Persistencia en base de datos relacional justificada en ADR. | Técnica | Docente / Guía del proyecto | Descarta bases documentales NoSQL; obliga a esquema relacional con integridad referencial y transacciones ACID (`ADR-005`). |
 | **RT-04** | El tiempo es un puerto con `RelojSistema` y `RelojControlable`. | Técnica | Docente / Guía del proyecto | Prohíbe `new Date()`/`Date.now()` directos dentro del núcleo; obliga a inyectar puerto `Reloj` en todos los casos de uso temporales (`ADR-008`). |
 | **RT-05** | Interfaz web funcional (organizador y comprador) conectada al mismo núcleo + script demo (con SIA simulado) + `README.md` desde cero. | Técnica | Docente / Guía del proyecto | Obliga a separar cliente web SPA desacoplado de la API REST, adaptador CLI para seed y contenedor reproducible (`ADR-004`, `ADR-009`). |
-| **RT-06** | ePayco Sandbox y Resend en Iteración 1; segunda pasarela Sandbox y segundo adaptador de mensajería en Iteración 2. | Técnica | Equipo de desarrollo | Obliga a contemplar webhooks/validación por referencia de ePayco, registro del proveedor en cada pago y límites de Resend (`ADR-006`, `ADR-007`). |
+| **RT-06** | Integrar **Stripe (Test Mode)** como pasarela principal y **Pasarela Simulada** como segunda pasarela configurable y respaldo operativo (`ADR-010`, `ADR-011`), y **Resend** + **SMTP / Nodemailer** en mensajería (`ADR-007`), intercambiables por `.env`. *(Actualizada el 09/12/2026 desde ePayco/Wompi por requisitos de datos de negocio no disponibles.)* | Técnica | Equipo de desarrollo | Obliga a soportar webhooks/validación por referencia externa (Stripe) y simulación determinista local (respaldo), registro del proveedor original en cada pago y límites de Resend (`ADR-010`, `ADR-011`, `ADR-007`). |
 | **RN-01** | Equipo de 3 integrantes en 2 iteraciones de 1 semana (54 h netas totales; 27 h/iteración), roles TSPi con dobles asignaciones explícitas. | Negocio | Curso / Equipo | Descarta microservicios y complejidad distribuida; obliga a monolito modular y lenguaje unificado TypeScript (`ADR-002`, `ADR-003`, `ADR-004`). |
 | **RN-02** | Cumplimiento estricto de las 10 reglas de negocio de boletería cultural. | Negocio | Universidad / Guía | Modela invariantes ricas en el dominio (`Evento`, `Reserva`, `Pago`, `PoliticaTarifa`) y transacciones atómicas de cupo. |
 | **RN-03** | Desarrollo SDD (*spec-anchored*), 4 archivos/CU, 1 commit/tarea y GitHub Projects con sub-issues <= 4 h. | Negocio | Docente / Guía | Obliga a estructura `AGENTS.md`, `prompts/`, `specs/NNN-nombre/` y trazabilidad estricta de IDs. |

@@ -16,14 +16,14 @@ Reglas permanentes del proyecto. Se entregan al agente al inicio de cada sesión
   - `hexagono/puertos/entrada/` define interfaces de casos de uso y DTOs con tipos simples.
   - `hexagono/puertos/salida/` define contratos de persistencia, pasarelas, mensajería, SIA, reloj, QR y autenticación usando únicamente entidades de `dominio/` o DTOs simples (jamás objetos HTTP ni filas SQL).
   - `hexagono/aplicacion/` solo importa `hexagono/dominio/` y `hexagono/puertos/`. Los módulos (`ModuloEventos`, `ModuloReservas`, `ModuloPagosYBoletas`, `ModuloAutenticacion`) **no tienen dependencias cíclicas entre sí**.
-  - **PROHIBIDO:** ningún archivo dentro de `src/backend/hexagono/` puede importar nada de `src/backend/adaptadores/`, `express`, `pg`, SDKs de pasarelas (`epayco`, `wompi`, `mercadopago`), `resend`, `jsonwebtoken`, `bcrypt` ni `qrcode`.
+  - **PROHIBIDO:** ningún archivo dentro de `src/backend/hexagono/` puede importar nada de `src/backend/adaptadores/`, `express`, `pg`, SDKs de pasarelas (`stripe`, `epayco`, `wompi`, `mercadopago`), `resend`, `nodemailer`, `jsonwebtoken`, `bcrypt` ni `qrcode`.
 - **El tiempo es un puerto (`ADR-008`):** prohibido invocar `new Date()` o `Date.now()` para obtener la hora actual dentro de `hexagono/`, y prohibido usar `NOW()` de PostgreSQL para reglas de vigencia o cierre de venta. Todo instante actual entra por el puerto `Reloj`.
-- **Configuración externa (`ADR-006`, `ADR-007`, `ADR-008`):** `src/backend/main.ts` y `src/backend/configuracion/` son el único lugar que conoce núcleo y adaptadores, leyendo `.env` (`PAYMENT_GATEWAY`, `MESSAGING_PROVIDER`, `CLOCK_MODE`, `DATABASE_URL`, `JWT_SECRET`). Cambiar de pasarela o mensajería jamás modifica archivos de `hexagono/`.
+- **Configuración externa (`ADR-006`, `ADR-010`, `ADR-011`, `ADR-007`, `ADR-008`):** `src/backend/main.ts` y `src/backend/configuracion/` son el único lugar que conoce núcleo y adaptadores, leyendo `.env` (`PAYMENT_GATEWAY`, `MESSAGING_PROVIDER`, `CLOCK_MODE`, `DATABASE_URL`, `JWT_SECRET`). Cambiar de pasarela o mensajería jamás modifica archivos de `hexagono/`.
 - **Pila tecnológica aceptada (`ADR-003` a `ADR-005` en estado `Aceptado`):**
   - Backend: TypeScript (`strict: true`), Node.js, Express solo en `adaptadores/entrada/http/`, verificación de fronteras con `dependency-cruiser`.
   - Base de datos relacional: PostgreSQL 16 en Docker Compose accedido con `pg` y transacciones `SELECT ... FOR UPDATE` aisladas en `adaptadores/salida/persistencia/`.
   - Frontend: React + Vite + TypeScript en `src/frontend/` como cliente SPA externo que consume exclusivamente la API REST (sin duplicar reglas de negocio).
-  - Integraciones: ePayco Sandbox + Resend (Iteración 1); segunda pasarela Sandbox + segunda mensajería en PRs dedicados de Iteración 2 con 0 cambios en `hexagono/`; SIA simulado (`AdaptadorSIASimulado`).
+  - Integraciones: **Stripe (Test Mode)** como pasarela principal (`ADR-010`) + **Pasarela Simulada** como segunda pasarela configurable y respaldo operativo (`ADR-011`, reemplazan a ePayco/Wompi con 0 cambios en `hexagono/`); **Resend** + **SMTP / Nodemailer** (`ADR-007`); SIA simulado (`AdaptadorSIASimulado`, `ADR-009`).
 
 ## 3. Convenciones de código y alcance MVP
 - **Clean Code y SOLID:** nombres reveladores de intención, funciones pequeñas (<= 30 líneas idealmente), pocos parámetros (usar DTOs/objetos), alta cohesión, bajo acoplamiento, sin duplicación (DRY).
