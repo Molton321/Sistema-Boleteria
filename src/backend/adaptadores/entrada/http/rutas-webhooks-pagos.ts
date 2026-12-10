@@ -4,7 +4,7 @@ import {
   ErrorValidacionDominio,
 } from '../../../hexagono/dominio/errores-dominio';
 import { EstadoInicialPago } from '../../../hexagono/dominio/pago';
-import { PagarReserva } from '../../../hexagono/puertos/entrada/pagar-reserva';
+import { ProcesarConfirmacionPago } from '../../../hexagono/puertos/entrada/procesar-confirmacion-pago';
 import { PasarelaPago, RegistroPasarelasPago } from '../../../hexagono/puertos/salida/pasarela-pago';
 import { traducirCodigoEpayco } from '../../salida/pasarelas/adaptador-epayco-sandbox';
 import { traducirEstadoWompi } from '../../salida/pasarelas/adaptador-wompi-sandbox';
@@ -76,7 +76,7 @@ function extraerEstadoFirmado(
 }
 
 export function crearRutasWebhooksPagos(
-  pagarReserva: PagarReserva,
+  procesarConfirmacionPago: ProcesarConfirmacionPago,
   registroPasarelas: RegistroPasarelasPago
 ): Router {
   const router = Router();
@@ -103,12 +103,12 @@ export function crearRutasWebhooksPagos(
 
       const referenciaExterna = extraerReferencia(cuerpo);
       // Solo se confía en el estado del payload si pasó verificación criptográfica;
-      // en caso contrario ServicioPagarReserva consultará el estado real al proveedor.
+      // en caso contrario ServicioProcesarConfirmacionPago consultará el estado real al proveedor.
       const estadoReportado = firmaVerificada
         ? extraerEstadoFirmado(proveedor, cuerpo)
         : undefined;
 
-      const resultado = await pagarReserva.confirmarResultado({
+      const resultado = await procesarConfirmacionPago.procesar({
         proveedor,
         referenciaExterna,
         estadoReportado,

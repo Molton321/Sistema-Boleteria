@@ -25,6 +25,7 @@ import { ServicioAutenticarOrganizador } from './hexagono/aplicacion/servicio-au
 import { ServicioConsultarCartelera } from './hexagono/aplicacion/servicio-consultar-cartelera';
 import { ServicioGestionarEventoBorrador } from './hexagono/aplicacion/servicio-gestionar-evento-borrador';
 import { ServicioPagarReserva } from './hexagono/aplicacion/servicio-pagar-reserva';
+import { ServicioProcesarConfirmacionPago } from './hexagono/aplicacion/servicio-procesar-confirmacion-pago';
 import { ServicioPublicarEvento } from './hexagono/aplicacion/servicio-publicar-evento';
 import { ServicioReservarBoletas } from './hexagono/aplicacion/servicio-reservar-boletas';
 
@@ -53,13 +54,28 @@ function iniciarAplicacion(): void {
   });
 
   const registroPasarelas = crearRegistroPasarelas(config.paymentGateway);
+  const repositorioPagos = new RepositorioPagosPG(pool);
+  const repositorioBoletas = new RepositorioBoletasPG(pool);
+  const servicioMensajeria = crearServicioMensajeria(config.messagingProvider);
+  const generadorQR = new AdaptadorGeneradorQR();
+
   const servicioPagarReserva = new ServicioPagarReserva({
-    repositorioPagos: new RepositorioPagosPG(pool),
+    repositorioPagos,
     repositorioReservas,
-    repositorioBoletas: new RepositorioBoletasPG(pool),
+    repositorioBoletas,
     registroPasarelas,
-    servicioMensajeria: crearServicioMensajeria(config.messagingProvider),
-    generadorQR: new AdaptadorGeneradorQR(),
+    servicioMensajeria,
+    generadorQR,
+    reloj,
+  });
+
+  const servicioProcesarConfirmacionPago = new ServicioProcesarConfirmacionPago({
+    repositorioPagos,
+    repositorioReservas,
+    repositorioBoletas,
+    registroPasarelas,
+    servicioMensajeria,
+    generadorQR,
     reloj,
   });
 
@@ -99,7 +115,7 @@ function iniciarAplicacion(): void {
       { prefijo: '/api', router: crearRutasPublicasPagos(servicioPagarReserva) },
       {
         prefijo: '/api/webhooks/pagos',
-        router: crearRutasWebhooksPagos(servicioPagarReserva, registroPasarelas),
+        router: crearRutasWebhooksPagos(servicioProcesarConfirmacionPago, registroPasarelas),
       },
     ],
   });

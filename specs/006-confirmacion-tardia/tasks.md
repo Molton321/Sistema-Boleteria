@@ -22,7 +22,7 @@
   - **Escenarios:** Recuperación tardía con cupo atómico, persistencia en tabla `reembolsos` e idempotencia
   - **Depende de:** `T-02`
 
-- [ ] **T-05:** Conectar `rutas-webhooks-pagos.ts` al puerto `ProcesarConfirmacionPago` (validación de payload/firma) y cablear `ServicioProcesarConfirmacionPago` en `main.ts` (`0.4 h`)
+- [x] **T-05:** Conectar `rutas-webhooks-pagos.ts` al puerto `ProcesarConfirmacionPago` (validación de payload/firma) y cablear `ServicioProcesarConfirmacionPago` en `main.ts` (`0.4 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-webhooks-pagos.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios de `CU-06` vía HTTP webhook
   - **Depende de:** `T-03`, `T-04`
