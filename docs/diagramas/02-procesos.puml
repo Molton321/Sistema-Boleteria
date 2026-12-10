@@ -31,8 +31,8 @@ package "Sistema de Boletería Cultural [límite del sistema]" as BOUNDARY #F8FA
 }
 
 rectangle "SIA\n[Sistema externo]\nConsulta tipo de público\n(simulado en MVP sobre sia_personas)" as SIA #E2E8F0
-rectangle "Pasarela de pago\n[Sistema externo]\nePayco Sandbox (Iter. 1) /\n2da pasarela Sandbox (Iter. 2)" as PAY #E2E8F0
-rectangle "Servicio de mensajería\n[Sistema externo]\nResend (Iter. 1) /\n2do adaptador (Iter. 2)" as MSG #E2E8F0
+rectangle "Pasarela de pago\n[Sistema externo]\nStripe Test Mode (ADR-010) /\nPasarela Simulada respaldo (ADR-011)" as PAY #E2E8F0
+rectangle "Servicio de mensajería\n[Sistema externo]\nResend (Iter. 1) /\nSMTP Nodemailer (Iter. 2)" as MSG #E2E8F0
 
 COMP --> WEB : Usa pantallas de cartelera,\nreserva, pago y boletas QR\n[HTTPS]
 ORG --> WEB : Administra eventos y controla\nreloj en modo demostración\n[HTTPS]
@@ -43,7 +43,7 @@ API --> DB : Lee y persiste datos en\ntransacciones ACID (SELECT FOR UPDATE)\n[S
 SEED --> DB : Carga esquema y datos demo\n(idempotente)\n[SQL / TCP (pg)]
 
 API --> SIA : Consulta categoría académica\n(vía puerto ConsultaSIA)\n[Puerto / SQL en MVP]
-API --> PAY : Inicia cobros, valida ref_payco\ny solicita reembolsos según .env\n[HTTPS / API REST]
+API --> PAY : Inicia cobros, valida referencia\ny solicita reembolsos según .env\n[HTTPS / API REST o local]
 PAY --> API : Envía confirmación asíncrona\n(/api/webhooks/pagos/:proveedor)\n[HTTPS / Webhook]
 API --> MSG : Envía boletas QR y avisos de\nreembolso/cancelación según .env\n[HTTPS / API REST o SMTP]
 

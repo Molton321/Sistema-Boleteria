@@ -1,7 +1,10 @@
 import { AdaptadorNodemailer } from '../adaptadores/salida/mensajeria/adaptador-nodemailer';
 import { AdaptadorResend } from '../adaptadores/salida/mensajeria/adaptador-resend';
-import { AdaptadorEpaycoSandbox } from '../adaptadores/salida/pasarelas/adaptador-epayco-sandbox';
-import { AdaptadorWompiSandbox } from '../adaptadores/salida/pasarelas/adaptador-wompi-sandbox';
+import {
+  AdaptadorPasarelaSimulada,
+  normalizarEstadoInicialSimulada,
+} from '../adaptadores/salida/pasarelas/adaptador-pasarela-simulada';
+import { AdaptadorStripeSandbox } from '../adaptadores/salida/pasarelas/adaptador-stripe-sandbox';
 import { ErrorServicioExterno } from '../hexagono/dominio/errores-dominio';
 import { PasarelaPago, RegistroPasarelasPago } from '../hexagono/puertos/salida/pasarela-pago';
 import { ServicioMensajeria } from '../hexagono/puertos/salida/servicio-mensajeria';
@@ -10,36 +13,33 @@ function leerTextoEnv(nombre: string, valorPorDefecto = ''): string {
   return process.env[nombre]?.trim() || valorPorDefecto;
 }
 
-function crearAdaptadorEpaycoDesdeEnv(): AdaptadorEpaycoSandbox {
-  return new AdaptadorEpaycoSandbox({
-    publicKey: leerTextoEnv('EPAYCO_PUBLIC_KEY'),
-    privateKey: leerTextoEnv('EPAYCO_PRIVATE_KEY'),
-    pCustIdCliente: leerTextoEnv('EPAYCO_P_CUST_ID_CLIENTE'),
-    pKey: leerTextoEnv('EPAYCO_P_KEY'),
-    testMode: leerTextoEnv('EPAYCO_TEST_MODE', 'true').toLowerCase() !== 'false',
-    appPublicUrl: leerTextoEnv('APP_PUBLIC_URL', 'http://localhost:3000'),
+function crearAdaptadorStripeDesdeEnv(): AdaptadorStripeSandbox {
+  return new AdaptadorStripeSandbox({
+    secretKey: leerTextoEnv('STRIPE_SECRET_KEY'),
+    publishableKey: leerTextoEnv('STRIPE_PUBLISHABLE_KEY'),
+    webhookSecret: leerTextoEnv('STRIPE_WEBHOOK_SECRET'),
+    currency: leerTextoEnv('STRIPE_CURRENCY', 'cop'),
+    apiBaseUrl: leerTextoEnv('STRIPE_API_URL', 'https://api.stripe.com/v1'),
     frontendUrl: leerTextoEnv('FRONTEND_URL', 'http://localhost:5173'),
   });
 }
 
-function crearAdaptadorWompiDesdeEnv(): AdaptadorWompiSandbox {
-  return new AdaptadorWompiSandbox({
-    publicKey: leerTextoEnv('WOMPI_PUBLIC_KEY'),
-    privateKey: leerTextoEnv('WOMPI_PRIVATE_KEY'),
-    integritySecret: leerTextoEnv('WOMPI_INTEGRITY_SECRET'),
-    eventsSecret: leerTextoEnv('WOMPI_EVENTS_SECRET'),
-    apiBaseUrl: leerTextoEnv('WOMPI_API_URL', 'https://sandbox.wompi.co/v1'),
-    checkoutUrl: leerTextoEnv('WOMPI_CHECKOUT_URL', 'https://checkout.wompi.co/p/'),
+function crearAdaptadorSimuladaDesdeEnv(): AdaptadorPasarelaSimulada {
+  return new AdaptadorPasarelaSimulada({
+    defaultStatus: normalizarEstadoInicialSimulada(
+      leerTextoEnv('SIMULATED_GATEWAY_DEFAULT_STATUS', 'PENDIENTE')
+    ),
+    webhookSecret: leerTextoEnv('SIMULATED_GATEWAY_WEBHOOK_SECRET', 'simulada_webhook_secret_dev'),
     frontendUrl: leerTextoEnv('FRONTEND_URL', 'http://localhost:5173'),
   });
 }
 
 function construirMapaPasarelas(): Map<string, PasarelaPago> {
   const pasarelas = new Map<string, PasarelaPago>();
-  const epayco = crearAdaptadorEpaycoDesdeEnv();
-  const wompi = crearAdaptadorWompiDesdeEnv();
-  pasarelas.set(epayco.nombreProveedor, epayco);
-  pasarelas.set(wompi.nombreProveedor, wompi);
+  const stripe = crearAdaptadorStripeDesdeEnv();
+  const simulada = crearAdaptadorSimuladaDesdeEnv();
+  pasarelas.set(stripe.nombreProveedor, stripe);
+  pasarelas.set(simulada.nombreProveedor, simulada);
   return pasarelas;
 }
 

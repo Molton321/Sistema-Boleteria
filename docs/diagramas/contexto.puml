@@ -18,8 +18,8 @@ actor "Organizador\n[Persona]\nPersonal cultural de la universidad\n(autenticado
 rectangle "Sistema de Boletería Cultural\n[Sistema de software]\nGestiona eventos culturales, aplica tarifas SIA,\ncontrola cupos sin sobreventa, procesa pagos\ny emite boletas digitales con código QR" as SYS #BFDBFE
 
 rectangle "SIA\n[Sistema externo]\nSistema de Información Académica\n(simulado en MVP vía puerto ConsultaSIA)" as SIA #E2E8F0
-rectangle "Pasarela de pago\n[Sistema externo]\nePayco Sandbox (Iter. 1) /\n2da pasarela Sandbox (Iter. 2)" as PAY #E2E8F0
-rectangle "Servicio de mensajería\n[Sistema externo]\nResend (Iter. 1) /\n2do adaptador (Iter. 2)" as MSG #E2E8F0
+rectangle "Pasarela de pago\n[Sistema externo]\nStripe Test Mode (ADR-010) /\nPasarela Simulada respaldo (ADR-011)" as PAY #E2E8F0
+rectangle "Servicio de mensajería\n[Sistema externo]\nResend (Iter. 1) /\nSMTP Nodemailer (Iter. 2)" as MSG #E2E8F0
 
 COMP --> SYS : Consulta cartelera, reserva (1-4),\npaga y consulta boletas QR\n[HTTPS / Web]
 ORG --> SYS : Inicia sesión, crea, edita,\npublica y cancela eventos\n[HTTPS / Web]
@@ -34,6 +34,6 @@ legend bottom
   Notación C4 Nivel 1 (Contexto — caja negra, sin contenedores internos).
   - Actores: Personas (Comprador sin contraseña y Organizador con JWT).
   - Azul: Sistema en alcance (Sistema de Boletería Cultural).
-  - Gris: Sistemas externos aislados detrás de puertos (ADR-001, ADR-006, ADR-007, ADR-009).
+  - Gris: Sistemas externos aislados detrás de puertos (ADR-001, ADR-010, ADR-011, ADR-007, ADR-009).
 endlegend
 @enduml

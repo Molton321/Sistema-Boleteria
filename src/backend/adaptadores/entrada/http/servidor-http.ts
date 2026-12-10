@@ -26,7 +26,13 @@ export function crearServidorHttp(opciones: OpcionesServidorHttp): Express {
   const app = express();
 
   app.use(cors({ origin: opciones.corsOrigin }));
-  app.use(express.json());
+  app.use(
+    express.json({
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: string }).rawBody = buf.toString('utf8');
+      },
+    })
+  );
 
   app.get('/api/salud', async (_req, res, next) => {
     try {

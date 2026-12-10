@@ -1,5 +1,5 @@
 @startuml cu05-pagar-reserva-boletas
-title ESC-02: CU-05 Pagar reserva con pasarela intercambiable y emitir boletas QR (EAC-01, EAC-05, ADR-006, ADR-007, ADR-008)
+title ESC-02: CU-05 Pagar reserva con pasarela intercambiable y emitir boletas QR (EAC-01, EAC-05, ADR-010, ADR-011, ADR-007, ADR-008)
 
 skinparam shadowing false
 skinparam sequence {
@@ -24,7 +24,7 @@ activate API
 
 note over API
   ADR-008: obtiene ahora = reloj.ahora().
-  ADR-006 / ADR-007 (EAC-01): usa adaptadores
+  ADR-010 / ADR-011 / ADR-007 (EAC-01): usa adaptadores
   activos seleccionados por .env (PAYMENT_GATEWAY,
   MESSAGING_PROVIDER) detrás de puertos.
 end note
@@ -45,7 +45,7 @@ break [existe Pago PENDIENTE o APROBADO para esta reserva]
   WEB --> COMP : Bloquea nuevo intento hasta recibir respuesta
 end
 
-API -> PAY : Iniciar cobro por valorTotalCOP\n(ePayco Sandbox / 2da pasarela según .env) [HTTPS / API REST]
+API -> PAY : Iniciar cobro por valorTotalCOP\n(Stripe Test Mode / Pasarela Simulada según .env) [HTTPS / API REST o local]
 activate PAY
 PAY --> API : { referenciaExterna, estadoInicial: APROBADO | RECHAZADO | PENDIENTE }
 deactivate PAY
@@ -67,7 +67,7 @@ alt [estado == APROBADO]
   DB --> API : Boletas persistidas
   deactivate DB
 
-  API -> MSG : Enviar correo con boletas y códigos QR\n(Resend / 2do adaptador según .env) [HTTPS / API REST o SMTP]
+  API -> MSG : Enviar correo con boletas y códigos QR\n(Resend / SMTP Nodemailer según .env) [HTTPS / API REST o SMTP]
   activate MSG
   MSG --> API : Envío aceptado (o error registrado en log — DT-01)
   deactivate MSG
@@ -91,6 +91,6 @@ legend bottom
   Escenario arquitectónico ESC-02 (CU-05).
   Participantes tomados de Vista de procesos (02-procesos.md).
   Evidencia EAC-01 (cambio de pasarela/mensajería por .env con 0 cambios en hexagono/),
-  EAC-05 (códigos aleatorios >= 128 bits + QR) y control de pago PENDIENTE sin doble cobro (ADR-006).
+  EAC-05 (códigos aleatorios >= 128 bits + QR) y control de pago PENDIENTE sin doble cobro (ADR-010, ADR-011).
 endlegend
 @enduml

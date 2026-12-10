@@ -1,6 +1,6 @@
 # Documento de arquitectura: Sistema de Boletería para Eventos Culturales de la Universidad
 
-> Versión 0.2 | Estado: Iteración 1 (ADRs aceptados y vistas `4+1` completas)  
+> Versión 0.3 | Estado: Iteración 2 (actualización de pasarelas de pago: `ADR-010` y `ADR-011`)  
 > Adaptado de la plantilla **arc42**. Este documento organiza, resume y enlaza los artefactos de `docs/` sin duplicar su contenido.
 
 ---
@@ -30,7 +30,7 @@ El marco general del sistema como caja negra, sus actores humanos y sus sistemas
 
 Resumen de fronteras externas:
 - **Actores humanos:** `Comprador` (estudiante, egresado o público general, sin contraseña) y `Organizador` (autenticado con JWT).
-- **Sistemas externos:** `Pasarela de pago` (ePayco Sandbox en Iteración 1; **Wompi Sandbox** en Iteración 2), `SIA` (simulado vía `ConsultaSIA`) y `Servicio de mensajería` (Resend en Iteración 1; **SMTP / Nodemailer** en Iteración 2).
+- **Sistemas externos:** `Pasarela de pago` (**Stripe Test Mode** como pasarela principal — `ADR-010` — y **Pasarela Simulada** como segunda pasarela configurable y respaldo operativo — `ADR-011`), `SIA` (simulado vía `ConsultaSIA`) y `Servicio de mensajería` (Resend en Iteración 1; **SMTP / Nodemailer** en Iteración 2).
 
 ---
 
@@ -42,7 +42,7 @@ Resumen de fronteras externas:
 | `RN-01`, `RN-04`, `EAC-02` | Estructurar el backend como monolito modular con 4 módulos acíclicos y transacciones locales ACID. | [ADR-002](adr/ADR-002-estructura-monolito-modular.md) |
 | `RN-01`, `RT-01`, `EAC-04` | Unificar backend y frontend en TypeScript (Node.js + Express en adaptador HTTP; React + Vite en SPA cliente) con `dependency-cruiser`. | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md), [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) |
 | `RT-03`, `EAC-02`, `RT-05` | Persistir en PostgreSQL (Docker Compose) usando bloqueo pesimista `SELECT ... FOR UPDATE` en reservas. | [ADR-005](adr/ADR-005-persistencia-postgresql.md) |
-| `RT-02`, `RT-06`, `EAC-03` | Puerto `PasarelaPago` + `RegistroPasarelasPago` guardando el proveedor original en cada `Pago` para reembolsos por el mismo medio. | [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) |
+| `RT-02`, `RT-06`, `RN-04`, `EAC-03` | Puerto `PasarelaPago` + `RegistroPasarelasPago` guardando el proveedor original en cada `Pago` para reembolsos por el mismo medio; **Stripe Test Mode** como principal y **Pasarela Simulada** como segunda pasarela y respaldo. | [ADR-010](adr/ADR-010-reemplazo-pasarela-principal-stripe.md), [ADR-011](adr/ADR-011-segunda-pasarela-simulada-respaldo.md) *(reemplazan [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md))* |
 | `RT-02`, `RT-06`, `EAC-01` | Puerto `ServicioMensajeria` desacoplado de `GeneradorQR`, iniciando con Resend y extendiendo con **SMTP / Nodemailer** en Iteración 2. | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) |
 | `RT-04`, `EAC-03`, `PA-04` | Puerto `Reloj` con `RelojSistema` y `RelojControlable` elegidos por `CLOCK_MODE`, más barra de control en la UI. | [ADR-008](adr/ADR-008-reloj-como-puerto.md) |
 | `RN-02`, `EAC-05`, `PA-02` | Comprador sin contraseña, Organizador con login simple JWT y puerto `ConsultaSIA` con adaptador simulado. | [ADR-009](adr/ADR-009-acceso-actores-y-sia-simulado.md) |
@@ -64,7 +64,7 @@ Resumen de fronteras externas:
 
 ### Matriz de cobertura (drivers y ADRs por vista)
 
-Ninguna fila está vacía: cada driver relevante y cada ADR (`ADR-001` a `ADR-009`) se refleja en al menos una vista documentada.
+Ninguna fila está vacía: cada driver relevante y cada ADR (`ADR-001` a `ADR-011`) se refleja en al menos una vista documentada.
 
 | Driver o ADR | Contexto (marco) | Lógica | Procesos | Desarrollo | Física | Secuencias (+1) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -77,17 +77,19 @@ Ninguna fila está vacía: cada driver relevante y cada ADR (`ADR-001` a `ADR-00
 | `RT-01` y `RT-02` (Hexagonal y `.env`) | ✓ | | ✓ | ✓ | ✓ | ✓ (`ESC-02`, `04`) |
 | `RT-03` (PostgreSQL relacional) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
 | `RT-04` (Reloj como puerto) | | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
-| `RT-05` y `RT-06` (Web, Demo, ePayco, Resend) | ✓ | | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
+| `RT-05` y `RT-06` (Web, Demo, Stripe/Simulada, Resend/SMTP) | ✓ | | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
 | `RN-01` a `RN-04` (equipo, reglas, SDD, MVP) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
 | `ADR-001` (Arquitectura Hexagonal) | ✓ | | ✓ | ✓ | | ✓ (`ESC-01`–`04`) |
 | `ADR-002` (Monolito modular) | | | ✓ | ✓ | ✓ | |
 | `ADR-003` (Backend TypeScript + Express) | | | ✓ | ✓ | ✓ | |
 | `ADR-004` (Frontend React + Vite + TS) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`, `02`, `04`) |
 | `ADR-005` (PostgreSQL 16 Docker + `FOR UPDATE`) | | | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
-| `ADR-006` (Pasarelas de pago + `RegistroPasarelasPago`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
+| `ADR-006` *(Reemplazado por `ADR-010` y `ADR-011`)* — Puertos `PasarelaPago` + `RegistroPasarelasPago` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
 | `ADR-007` (`ServicioMensajeria` + `GeneradorQR`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
 | `ADR-008` (Puerto `Reloj` + barra UI) | | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`–`04`) |
 | `ADR-009` (Acceso por actor + `ConsultaSIA` simulado) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-01`, `04`) |
+| `ADR-010` (Stripe Test Mode como pasarela principal) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
+| `ADR-011` (Pasarela Simulada como 2.ª pasarela y respaldo) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (`ESC-02`–`04`) |
 
 ### Recorrido de validación de los escenarios (+1)
 
@@ -97,7 +99,7 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **ESC-01** (`CU-04`) | `Comprador` → `Sistema` → `SIA` | `Evento`, `Localidad`, `Comprador`, `PoliticaTarifa`, `Reserva` | `Interfaz Web` → `API de Boletería` → `SIA` + `Base de datos PostgreSQL` | `AdaptadorHttp` → `ReservarBoletas` → `ModuloReservas` → `ConsultaSIA`, `Reloj`, `AdaptadorPostgreSQL` (`FOR UPDATE`) | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
 | **ESC-02** (`CU-05`) | `Comprador` → `Sistema` → `Pasarela de pago` + `Servicio de mensajería` | `Reserva`, `Pago`, `Boleta` | `Interfaz Web` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorHttp` → `PagarReserva` → `ModuloPagosYBoletas` → `PasarelaPago`, `GeneradorQR`, `ServicioMensajeria` (por `.env`) | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` + `Internet (HTTPS :443)` |
-| **ESC-03** (`CU-06`) | `Pasarela de pago` → `Sistema` → `Servicio de mensajería` → `Comprador` | `Pago`, `Reserva`, `Localidad`, `Boleta` / `Reembolso` | `Pasarela de pago` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorWebhooks` → `ProcesarConfirmacionPago` → `ModuloPagosYBoletas` → `Reloj`, `RegistroPasarelasPago`, `ServicioMensajeria` | `Internet (HTTPS :443)` → `Túnel HTTPS local` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
+| **ESC-03** (`CU-06`) | `Pasarela de pago` → `Sistema` → `Servicio de mensajería` → `Comprador` | `Pago`, `Reserva`, `Localidad`, `Boleta` / `Reembolso` | `Pasarela de pago` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorWebhooks` → `ProcesarConfirmacionPago` → `ModuloPagosYBoletas` → `Reloj`, `RegistroPasarelasPago`, `ServicioMensajeria` | `Internet (HTTPS :443)` → `Túnel HTTPS local / Stripe CLI` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` |
 | **ESC-04** (`CU-07`) | `Organizador` → `Sistema` → `Pasarela de pago` + `Servicio de mensajería` → `Comprador` | `Organizador`, `Evento`, `Reserva`, `Pago`, `Reembolso` | `Interfaz Web` → `API de Boletería` → `Base de datos PostgreSQL` + `Pasarela de pago` + `Servicio de mensajería` | `AdaptadorHttp` (JWT) → `CancelarEvento` → `ModuloEventos` → `RegistroPasarelasPago`, `ServicioMensajeria`, `AdaptadorPostgreSQL` | `Navegador` → `Entorno Node.js 22 (:3000)` → `boleteria-postgres (:5432)` + `Internet (HTTPS :443)` |
 
 ---
@@ -110,7 +112,7 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 | **PA-02** Acceso por actor | Comprador sin contraseña; Organizador con login + JWT verificado por middleware HTTP y puerto `ServicioAutenticacion`. | `ADR-009`, `CU-09`, `AdaptadorHttp` |
 | **PA-03** Manejo de errores | Jerarquía `ErrorDominio` en `hexagono/dominio/errores` traducida centralmente por middleware en `AdaptadorHttp` (400/401/404/409/422/502). | [03-desarrollo.md](vistas/03-desarrollo.md), `AGENTS.md` |
 | **PA-04** Tiempo determinista | Todo cálculo temporal usa `reloj.ahora()` del puerto `Reloj`; nunca `new Date()` ni `NOW()` en lógica de negocio. | `ADR-008`, `RelojSistema`, `RelojControlable` |
-| **PA-05** Configuración externa | Lectura centralizada de `.env` en `src/backend/configuracion/` para seleccionar pasarela, mensajería y modo de reloj sin editar código. | `ADR-006`, `ADR-007`, `ADR-008`, `main.ts` |
+| **PA-05** Configuración externa | Lectura centralizada de `.env` en `src/backend/configuracion/` para seleccionar pasarela, mensajería y modo de reloj sin editar código. | `ADR-006`, `ADR-010`, `ADR-011`, `ADR-007`, `ADR-008`, `main.ts` |
 | **PA-06** Datos demo y trazabilidad | Script CLI (`ScriptDatosDemo`) idempotente y logs estructurados de eventos críticos (reservas, pagos, webhooks, reembolsos y envíos). | `RT-05`, `README.md`, `AdaptadorHttp` |
 
 ---
@@ -124,10 +126,12 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 | [ADR-003](adr/ADR-003-tecnologia-backend-typescript.md) | Backend en TypeScript + Node.js + Express + `dependency-cruiser` | Aceptado | `RN-01`, `RT-01`, `EAC-01`, `EAC-04`, `RT-06` |
 | [ADR-004](adr/ADR-004-tecnologia-frontend-react-vite.md) | Frontend SPA en React + Vite + TypeScript | Aceptado | `RT-01`, `RT-05`, `RN-01`, `RN-04` |
 | [ADR-005](adr/ADR-005-persistencia-postgresql.md) | Persistencia relacional en PostgreSQL 16 (Docker Compose) + `pg` | Aceptado | `RT-03`, `EAC-02`, `EAC-04`, `RT-05`, `RN-04` |
-| [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) | Puerto `PasarelaPago` + `RegistroPasarelasPago`; ePayco Sandbox (Iter. 1) y 2da pasarela: **Wompi Sandbox** (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
+| [ADR-006](adr/ADR-006-integracion-pasarelas-pago.md) | Puerto `PasarelaPago` + `RegistroPasarelasPago`; ePayco Sandbox (Iter. 1) y 2da pasarela: Wompi Sandbox (Iter. 2) | Reemplazado por `ADR-010` y `ADR-011` | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
 | [ADR-007](adr/ADR-007-servicio-mensajeria-notificaciones.md) | Puerto `ServicioMensajeria` + `GeneradorQR`; Resend (Iter. 1) y 2do adaptador: **SMTP / Nodemailer** (Iter. 2) | Aceptado | `RT-02`, `RT-06`, `EAC-01`, `EAC-03`, `PA-05` |
 | [ADR-008](adr/ADR-008-reloj-como-puerto.md) | Puerto `Reloj` con `RelojSistema` y `RelojControlable` + barra UI | Aceptado | `RT-04`, `EAC-03`, `PA-04`, `PA-05` |
 | [ADR-009](adr/ADR-009-acceso-actores-y-sia-simulado.md) | Comprador sin contraseña, Organizador JWT y puerto `ConsultaSIA` simulado | Aceptado | `RN-02`, `RT-01`, `RT-05`, `EAC-05`, `PA-02` |
+| [ADR-010](adr/ADR-010-reemplazo-pasarela-principal-stripe.md) | Adoptar **Stripe (Test Mode)** (`PAYMENT_GATEWAY=stripe`) como pasarela principal por bloqueo de datos de negocio en ePayco/Wompi | Aceptado | `RT-02`, `RT-06`, `RN-04`, `EAC-01`, `EAC-03`, `PA-05` |
+| [ADR-011](adr/ADR-011-segunda-pasarela-simulada-respaldo.md) | Adoptar **Pasarela Simulada** (`PAYMENT_GATEWAY=simulada`, implementada por Milton) como 2.ª pasarela configurable y respaldo operativo | Aceptado | `RT-02`, `RT-06`, `RN-04`, `EAC-01`, `EAC-03`, `PA-05` |
 
 ---
 
@@ -135,9 +139,9 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 
 | EAC | Atributo (ISO/IEC 25010:2023) | Prioridad | ADR | Se verifica en |
 | :--- | :--- | :--- | :--- | :--- |
-| **EAC-01** | Mantenibilidad (modularidad y modificabilidad) | Alta *(Atender primero)* | `ADR-001`, `ADR-006`, `ADR-007` | [specs/005](../specs/005-pagar-reserva-boletas/spec.md) + `IT-04`/`IT-05` (Iteración 2) |
+| **EAC-01** | Mantenibilidad (modularidad y modificabilidad) | Alta *(Atender primero)* | `ADR-001`, `ADR-010`, `ADR-011`, `ADR-007` | [specs/005](../specs/005-pagar-reserva-boletas/spec.md) + `IT-04`/`IT-05` (Iteración 2) |
 | **EAC-02** | Fiabilidad y Seguridad (integridad de cupos) | Alta *(Atender primero)* | `ADR-002`, `ADR-005` | [specs/004](../specs/004-reservar-boletas/spec.md) (escenario de cupo concurrente) |
-| **EAC-03** | Fiabilidad (tolerancia a fallos en confirmación tardía) | Alta *(Atender primero)* | `ADR-006`, `ADR-007`, `ADR-008` | `specs/006-confirmacion-tardia` *(Iteración 2)* |
+| **EAC-03** | Fiabilidad (tolerancia a fallos en confirmación tardía) | Alta *(Atender primero)* | `ADR-010`, `ADR-011`, `ADR-007`, `ADR-008` | `specs/006-confirmacion-tardia` *(Iteración 2)* |
 | **EAC-04** | Eficiencia de desempeño (comportamiento temporal) | Alta *(Hacer ya)* | `ADR-003`, `ADR-005` | [specs/003](../specs/003-consultar-cartelera/spec.md) y [specs/004](../specs/004-reservar-boletas/spec.md) |
 | **EAC-05** | Seguridad (autenticidad e integridad) | Alta *(Hacer ya)* | `ADR-009`, `ADR-003` | [specs/009](../specs/009-autenticar-organizador/spec.md) y [specs/005](../specs/005-pagar-reserva-boletas/spec.md) |
 
@@ -148,7 +152,7 @@ Cada escenario arquitectónico recorre de extremo a extremo las cuatro vistas y 
 | ID | Riesgo o deuda técnica | Origen | Impacto | Respuesta / Mitigación |
 | :--- | :--- | :--- | :--- | :--- |
 | **R-01** | Desbordamiento de alcance en equipo de 3 personas en 2 semanas. | `RN-01`, `vision.md` | Entregas incompletas en Iteración 1 o 2. | Control estricto de alcance MVP, matriz de priorización y sub-issues <= 4 h. |
-| **R-02** | Webhooks de ePayco Sandbox / **Wompi Sandbox** en entorno local o límites de reembolso en sandbox. | `ADR-006`, `RT-06` | Fallo en demostración de pago pendiente, intercambio por `.env` (`IT-04`) o reembolso. | **Decisión confirmada:** 2.ª pasarela = **Wompi Sandbox** (`PAYMENT_GATEWAY=wompi`). Usar túnel HTTPS local + consulta activa por referencia externa (`ref_payco` / transacción Wompi) y validar credenciales y reembolsos sandbox antes del cierre de `IT-04`. |
+| **R-02** | Bloqueo comercial en pasarelas locales (ePayco/Wompi por falta de datos de negocio) o falla de red/webhooks en **Stripe Test Mode** durante la sustentación. | `ADR-010`, `ADR-011`, `RT-06`, `RN-04` | Imposibilidad de operar cuentas sandbox reales o fallo en demostración en vivo de pagos/reembolsos. | **Decisión actualizada (09/12/2026):** Se reemplazan ePayco/Wompi por **Stripe Test Mode** (`PAYMENT_GATEWAY=stripe`, `ADR-010`, sin barreras de datos comerciales) y **Pasarela Simulada** (`PAYMENT_GATEWAY=simulada`, `ADR-011`, implementada por Milton) como 2.ª pasarela intercambiable y respaldo operativo offline inmediato (`< 2 min` vía `.env`), manteniendo `0` cambios en `hexagono/`. |
 | **R-03** | Restricción de destinatarios en cuenta gratuita de Resend sin dominio propio. | `ADR-007`, `RN-04` | Correos rechazados hacia direcciones no autorizadas en demostración. | **Decisión confirmada:** 2.º proveedor = **SMTP / Nodemailer** (`MESSAGING_PROVIDER=nodemailer`). Usar correos autorizados en el script demo para Resend y habilitar `AdaptadorNodemailer` (`IT-05`) en Iteración 2 para envío SMTP sin bloqueo de dominio propio. |
 | **R-04** | Violación accidental de la regla de dependencia por generación asistida con IA. | `RT-01`, `ADR-001` | Penalización directa del 30 % de arquitectura en código. | Verificación automática con `dependency-cruiser` y revisión obligatoria en cada PR. |
 | **DT-01** | Sin cola de mensajes ni worker asíncrono dedicado para reintentos de notificaciones Resend. | Alcance MVP (`RN-01`, `RN-04`) | Si el servicio de correo falla momentáneamente, la notificación queda registrada en log para reenvío manual. | Aceptada conscientemente para el MVP; el puerto `ServicioMensajeria` permite introducir una cola sin tocar el núcleo. |
