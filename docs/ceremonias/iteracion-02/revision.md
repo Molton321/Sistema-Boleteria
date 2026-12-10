@@ -22,7 +22,7 @@ Comparación directa frente a los 9 ítems comprometidos en [planeacion.md](plan
 | `#9` | `CU-05` | Pagar reserva y emitir boletas con código QR | `SUB-10` (`#24`, PR `#39`) · `SUB-11` (`#25`, PR `#40`, fix `bc84bec`) | **Terminado** | Estados `APROBADO`/`RECHAZADO`/`PENDIENTE` sin doble cobro, códigos aleatorios de 128 bits + PNG QR (`AdaptadorGeneradorQR`) y notificación por mensajería. |
 | `#13` | `IT-04` | Integrar segunda pasarela Sandbox (**Wompi Sandbox**) vía `.env` | `SUB-12` · PR `#47` | **Terminado** *(luego sustituida en `IT-06`)* | Integrada en `main` con **`0` cambios en `src/backend/hexagono/`**, demostrando `EAC-01` antes del cambio por bloqueo comercial (`ADR-010`/`ADR-011`). |
 | `#14` | `IT-05` | Integrar segundo servicio de mensajería (**SMTP / Nodemailer**) vía `.env` | `SUB-13` · PR `#48` | **Terminado** | `AdaptadorNodemailer` (`MESSAGING_PROVIDER=nodemailer` ↔ `resend`) integrado con **`0` cambios en `src/backend/hexagono/`** (`RT-02`, `EAC-01`). |
-| `#10` | `CU-06` | Procesar confirmación tardía de pago con reembolso automático (`EAC-03`) | `SUB-14` / `SUB-23` (`#64`) · PR `#72` | **Terminado** | `ServicioProcesarConfirmacionPago`, `Reembolso` unificado con `CU-07`, bloqueo `FOR UPDATE`, reembolso por proveedor original y 8/8 escenarios en `validacion.md`. |
+| `#10` | `CU-06` | Procesar confirmación tardía de pago con reembolso automático (`EAC-03`) | `SUB-14` / `SUB-23` (`#64`) · PR `#72`, PR `#77` | **Terminado** | `ServicioProcesarConfirmacionPago`, `Reembolso` unificado con `CU-07`, bloqueo `FOR NO KEY UPDATE`, confirmación activa (`POST /api/pagos/confirmar`) y webhooks por `CU-06`, reembolso por proveedor original y 8/8 escenarios en `validacion.md`. |
 
 ### B. Ítems adicionales promovidos e incorporados durante la Iteración 2
 
@@ -51,7 +51,7 @@ La planeación base comprometió **`25.5 h`** sobre una capacidad estándar de `
 | Integrante | Planeado base Iter. 2 | Horas reales *(estimadas por trazabilidad de PRs/commits)* | Commits en Iter. 2 *(desde `v0.1`)* | Aporte verificable principal |
 | :--- | :---: | :---: | :---: | :--- |
 | **Alejandro** (`@AlejoPress4`)<br>*Líder / Desarrollo* | `9.0 h` | **`~12.5 h`** | `45` | `CU-05` (PRs `#39`, `#40`, fix seguridad `bc84bec`), `CU-06` (`specs/006` + `T-01`–`T-07`, PR `#72`), actas Iter. 1 (PR `#41`), `ADR-010`/`ADR-011` + `cambio-pasarelas.md` (PR `#52`), historial de roles (PR `#53`), cierre documental `SUB-24` (PR `#78`) y `SUB-25` (`revision.md`). |
-| **Juan Manuel** (`@Aguirre1124`)<br>*Planeación / Calidad* | `8.5 h` | **`~12.5 h`** | `42` | `CU-09` (PR `#32`), `CU-01`–`CU-03` (PR `#45`), fix flujo comprador (PR `#51`), `IT-07` tema visual y checkout `/pasarela-simulada` (PRs `#70`, `#76`), `retrospectiva.md` (PR `#75`), revisión/auditoría de PRs (hallazgo de firma en `#40`, resolución de conflicto `aea5556` en `#72`) y tablero GitHub Projects. |
+| **Juan Manuel** (`@Aguirre1124`)<br>*Planeación / Calidad* | `8.5 h` | **`~12.5 h`** | `42` | `CU-09` (PR `#32`), `CU-01`–`CU-03` (PR `#45`), fix flujo comprador (PR `#51`), `IT-07` tema visual y checkout `/pasarela-simulada` (PRs `#70`, `#76`), fix `CU-06` + `FOR NO KEY UPDATE` (PR `#77`), `retrospectiva.md` (PR `#75`), revisión/auditoría de PRs (hallazgo de firma en `#40`, resolución de conflicto `aea5556` en `#72`) y tablero GitHub Projects. |
 | **Milton** (`@Molton321`)<br>*Soporte / Desarrollo* | `8.0 h` | **`~13.0 h`** | `23` | `CU-04` `SUB-09` `FOR UPDATE` + `FormularioReserva` (PR `#46`), `IT-04` Wompi (PR `#47`), `IT-05` Nodemailer (PR `#48`), `CU-07` cancelar evento (PR `#50`), `IT-06` Stripe Test Mode + Pasarela Simulada (PR `#74`), soporte CI/Docker y cierre `SUB-27` / etiqueta `v1.0`. |
 | **Total equipo** | **`25.5 h`** *(base)* | **`~38.0 h`** *(con `CU-07` + `IT-06` + `IT-07` + `IT-08`)* | **`110`** | **`9 / 9` ítems planeados + `CU-07` + `IT-06` + `IT-07` entregados (`8 / 9` casos de uso del catálogo; `4 / 4` primarios).** |
 
@@ -89,6 +89,6 @@ Durante la validación final de credenciales externas se materializó el riesgo 
   - *Trazabilidad del cambio de roles:* resuelta en [docs/equipo/roles.md §4](../../equipo/roles.md#4-historial-de-rotaciones) (PR `#53`).
   - *Avance funcional integrado:* cerrados todos los arrastres de Iteración 1 más `CU-06`, `CU-07`, `IT-04`, `IT-05`, `IT-06` e `IT-07` en `main`, con sus 8 carpetas `specs/` completas (`spec.md`, `plan.md`, `tasks.md`, `validacion.md`).
 - **Acciones finales de cierre (`IT-08`):**
-  1. Integrar **PR `#78` (`SUB-24` / `#66`)** y este PR (**`SUB-25` / `#67`**) en `main`.
+  1. Aprobar e integrar **PR `#77`** (`fix/confirmar-cu06`), **PR `#78` (`SUB-24` / `#66`)** y este PR (**`SUB-25` / `#67`**) en `main`.
   2. Cerrar en GitHub los issues ya cubiertos en `main` (`#58`, `#59`, `#64`) y los issues `mejora` evaluados en [retrospectiva.md](retrospectiva.md) (`#33`, `#34`, `#35`).
   3. Ejecutar **`SUB-27` (`#69`, Milton)**: validar `README.md` y `.env.example` finales con instalación limpia desde cero, depurar ramas remotas obsoletas y publicar la etiqueta **`v1.0`** un día antes de la sustentación.
