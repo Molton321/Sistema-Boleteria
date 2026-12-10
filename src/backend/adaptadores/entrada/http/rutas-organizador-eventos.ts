@@ -1,6 +1,7 @@
 import { RequestHandler, Router } from 'express';
 import { z } from 'zod';
 import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores-dominio';
+import { CancelarEvento } from '../../../hexagono/puertos/entrada/cancelar-evento';
 import {
   DatosEventoBorradorDTO,
   GestionarEventoBorrador,
@@ -35,10 +36,11 @@ function leerEvento(cuerpo: unknown): DatosEventoBorradorDTO {
 export interface DependenciasRutasOrganizadorEventos {
   readonly gestionarEventoBorrador: GestionarEventoBorrador;
   readonly publicarEvento: PublicarEvento;
+  readonly cancelarEvento: CancelarEvento;
   readonly requiereOrganizador: RequestHandler;
 }
 
-/** Rutas administrativas de CU-01 y CU-02, montadas en /api/organizador/eventos y protegidas con JWT (EAC-05). */
+/** Rutas administrativas de CU-01, CU-02 y CU-07, montadas en /api/organizador/eventos y protegidas con JWT (EAC-05). */
 export function crearRutasOrganizadorEventos(deps: DependenciasRutasOrganizadorEventos): Router {
   const router = Router();
   router.use(deps.requiereOrganizador);
@@ -83,6 +85,15 @@ export function crearRutasOrganizadorEventos(deps: DependenciasRutasOrganizadorE
     try {
       const { organizadorId } = obtenerOrganizadorAutenticado(res);
       res.json(await deps.publicarEvento.publicar({ eventoId: req.params.id, organizadorId }));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post('/:id/cancelar', async (req, res, next) => {
+    try {
+      const { organizadorId } = obtenerOrganizadorAutenticado(res);
+      res.json(await deps.cancelarEvento.cancelar({ eventoId: req.params.id, organizadorId }));
     } catch (error) {
       next(error);
     }
