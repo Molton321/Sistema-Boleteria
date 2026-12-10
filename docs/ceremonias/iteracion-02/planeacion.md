@@ -75,7 +75,7 @@ Completar el producto MVP funcional de principio a fin (administración de event
 | Riesgo | Responsable de seguimiento | Acción preventiva |
 | :--- | :--- | :--- |
 | Acumulación de arrastres funcionales de Iteración 1 (`R-01`). | Juan Manuel (Planeación) y Alejandro (Líder) | Aplicar cortes diarios con PRs pequeños e integrados desde el día 1; punto de control obligatorio el día 3 para reasignar `SUB-07` si hace falta. |
-| Credenciales o webhooks locales de ePayco Sandbox y **Wompi Sandbox** (`R-02`). | Alejandro y Milton (Desarrollo) | **Decisión confirmada: Wompi Sandbox (`IT-04`).** Validar credenciales Sandbox de ePayco y Wompi, túnel HTTPS local y flujo de reembolso antes del cierre de `IT-04`. |
+| Credenciales o webhooks locales de pasarelas de pago (`R-02`). | Alejandro y Milton (Desarrollo) | **Decisión actualizada el 09/12/2026 ([cambio-pasarelas.md](cambio-pasarelas.md), `ADR-010`, `ADR-011`):** por falta de datos comerciales de negocio requeridos por ePayco y Wompi, se migra a **Stripe Test Mode** (`PAYMENT_GATEWAY=stripe`) + **Pasarela Simulada** (`PAYMENT_GATEWAY=simulada`, respaldo offline implementada por Milton) con `0` cambios en `hexagono/`. |
 | Restricción de destinatarios en Resend gratuito (`R-03`). | Milton (Soporte) | **Decisión confirmada: SMTP / Nodemailer (`IT-05`).** Mantener correos autorizados en `ScriptDatosDemo` para Resend y habilitar `AdaptadorNodemailer` (`MESSAGING_PROVIDER=nodemailer`) para envío SMTP sin bloqueo de dominio propio. |
 | Contaminación del núcleo al integrar `IT-04` e `IT-05` (`R-04`). | Juan Manuel (Calidad y proceso) | Verificar `git diff --stat` (`0` archivos en `src/backend/hexagono/`) y `npm run arch:check` (`0 violations`) antes de aprobar los PRs de `IT-04` e `IT-05`. |
 
@@ -89,3 +89,12 @@ El equipo se compromete a:
 3. Entregar cada caso de uso construido con sus **4 archivos SDD completos** (`spec.md`, `plan.md`, `tasks.md`, `validacion.md`), actualizar `docs/arquitectura.md` y `docs/USO_IA.md`, y crear la etiqueta **`v1.0` un día antes de la sustentación**.
 
 **Firman:** Alejandro (Líder / Desarrollo) · Juan Manuel (Planeación / Calidad y proceso) · Milton (Soporte / Desarrollo)
+
+---
+
+## 7. Actualización de alcance técnico — Reunión extraordinaria del 09/12/2026
+
+En reunión extraordinaria convocada por el Líder (**Alejandro**, `@AlejoPress4`), el equipo revisó el bloqueo comercial para habilitar cuentas sandbox de **ePayco** y **Wompi** (exigencia de datos legales/comerciales de negocio de los cuales el equipo estudiantil no dispone) y acordó reemplazar ambas pasarelas manteniendo **0 cambios en `src/backend/hexagono/`**:
+- **Pasarela principal:** **Stripe (Test Mode)** (`PAYMENT_GATEWAY=stripe`, [ADR-010](../../adr/ADR-010-reemplazo-pasarela-principal-stripe.md)).
+- **Segunda pasarela y respaldo operativo:** **Pasarela Simulada** (`PAYMENT_GATEWAY=simulada`, [ADR-011](../../adr/ADR-011-segunda-pasarela-simulada-respaldo.md)).
+- **Implementación de código:** asignada a **Milton (`@Molton321`)** en PR dedicado. Detalle completo en [cambio-pasarelas.md](cambio-pasarelas.md).

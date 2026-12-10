@@ -3,7 +3,7 @@
 Proyecto final del curso **Arquitectura de Soluciones de Software** (Universidad de Caldas).  
 Aplicación web MVP para la gestión y venta en línea de boletas de eventos culturales universitarios (conciertos, obras de teatro y conferencias), diseñada para permitir el **intercambio de pasarela de pago y servicio de mensajería solo por configuración (`.env`) sin modificar el núcleo del negocio**, con persistencia relacional y manejo del tiempo mediante puerto `Reloj`.
 
-> **Estado actual:** Etapa 2 — Iteración 2 (cierre `v1.0`). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con puerto `Reloj`, SIA simulado, pasarelas intercambiables (`epayco` / `wompi`) y mensajería intercambiable (`resend` / `nodemailer`) vía `.env`.
+> **Estado actual:** Etapa 2 — Iteración 2 (cierre `v1.0`). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con puerto `Reloj`, SIA simulado, pasarelas intercambiables (decisión vigente en [`ADR-010`](docs/adr/ADR-010-reemplazo-pasarela-principal-stripe.md) y [`ADR-011`](docs/adr/ADR-011-segunda-pasarela-simulada-respaldo.md): `stripe` / `simulada`, implementación en curso por `@Molton321` reemplazando `epayco` / `wompi`) y mensajería intercambiable (`resend` / `nodemailer`) vía `.env`.
 
 ---
 
@@ -30,7 +30,7 @@ Detalle de responsabilidades y acuerdos en [docs/equipo/roles.md](docs/equipo/ro
 │   ├── vision.md                    # Visión, objetivos de negocio, alcance MVP y stakeholders
 │   ├── drivers.md                   # Casos de uso, escenarios ISO/IEC 25010, restricciones y matriz
 │   ├── USO_IA.md                    # Declaración de uso de IA y revisiones humanas
-│   ├── adr/                         # Registros de Decisiones Arquitectónicas (ADR-001 a ADR-009)
+│   ├── adr/                         # Registros de Decisiones Arquitectónicas (ADR-001 a ADR-011)
 │   ├── vistas/                      # Vistas 4+1 completas (01-logica, 02-procesos, 03-desarrollo, 04-fisica)
 │   ├── diagramas/                   # Diagramas PlantUML (.puml) versionados como texto
 │   ├── equipo/                      # Normas, roles TSPi, checklist PR y alineación inicial
@@ -48,6 +48,7 @@ Detalle de responsabilidades y acuerdos en [docs/equipo/roles.md](docs/equipo/ro
 - **Drivers y priorización:** [docs/drivers.md](docs/drivers.md)
 - **Registro de decisiones iniciales (`/grill-me`):** [docs/equipo/alineacion-inicial.md](docs/equipo/alineacion-inicial.md)
 - **Acta de planeación — Iteración 1:** [docs/ceremonias/iteracion-01/planeacion.md](docs/ceremonias/iteracion-01/planeacion.md)
+- **Acta de reunión extraordinaria — Cambio de pasarelas (`ADR-010` / `ADR-011`):** [docs/ceremonias/iteracion-02/cambio-pasarelas.md](docs/ceremonias/iteracion-02/cambio-pasarelas.md)
 - **Checklist de Pull Requests y tablero GitHub Projects:** [docs/equipo/checklist-pr.md](docs/equipo/checklist-pr.md)
 
 ---
@@ -67,7 +68,7 @@ cp .env.example .env
 
 Variables clave para cambiar adaptadores **sin editar código fuente** (`RT-02`, `RT-04`):
 - `CLOCK_MODE`: `controllable` (habilita `/api/reloj` y la barra superior en la UI para demostración) o `system` (hora real, bloquea modificaciones con HTTP 403).
-- `PAYMENT_GATEWAY`: `epayco` (ePayco Sandbox) o `wompi` (Wompi Sandbox).
+- `PAYMENT_GATEWAY`: decisión arquitectónica vigente (`ADR-010` y `ADR-011`): `stripe` (Stripe Test Mode) o `simulada` (Pasarela Simulada de respaldo, implementación asignada a `@Molton321`; mientras se integra ese PR de código, `.env.example` conserva temporalmente `epayco` / `wompi`).
 - `MESSAGING_PROVIDER`: `resend` (Resend API) o `nodemailer` (SMTP / Nodemailer).
 
 ### 2. Levantar PostgreSQL 16

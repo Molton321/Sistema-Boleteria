@@ -16,7 +16,7 @@ Ningún Pull Request se aprueba ni se integra a `main` sin que un integrante **d
 - [ ] Si cambió o se agregó una decisión arquitectónica, se creó el ADR correspondiente en `docs/adr/` (sin editar ADRs ya aceptados).
 
 ### Regla de dependencia y arquitectura (30% de la evaluación)
-- [ ] **Regla de dependencia limpia:** Ningún archivo dentro del núcleo (`src/backend/hexagono/`) importa archivos de `adaptadores/`, frameworks HTTP (`express`/`fastify`), drivers SQL (`pg`), ni SDKs externos (`epayco`, `resend`, etc.).
+- [ ] **Regla de dependencia limpia:** Ningún archivo dentro del núcleo (`src/backend/hexagono/`) importa archivos de `adaptadores/`, frameworks HTTP (`express`/`fastify`), drivers SQL (`pg`), ni SDKs externos (`stripe`, `epayco`, `wompi`, `resend`, `nodemailer`, etc.).
 - [ ] Se ejecutó la verificación de arquitectura (`npx depcruise` y/o `grep`) con **0 violaciones**.
 - [ ] Los puertos utilizan únicamente entidades del dominio o DTOs simples (sin objetos `req`/`res` HTTP ni filas crudas de BD).
 - [ ] Ninguna clase del núcleo lee la fecha del sistema directamente (`new Date()` / `Date.now()`); todo acceso al tiempo pasa por el puerto `Reloj`.

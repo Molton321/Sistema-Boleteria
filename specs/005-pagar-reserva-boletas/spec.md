@@ -1,5 +1,5 @@
 # language: es
-# Traza: CU-05, EAC-01, EAC-05, RT-02, RT-04, RT-06, RN-02, ADR-001, ADR-006, ADR-007, ADR-008
+# Traza: CU-05, EAC-01, EAC-05, RT-02, RT-04, RT-06, RN-02, ADR-001, ADR-006, ADR-010, ADR-011, ADR-007, ADR-008
 
 Característica: Pagar reserva y emitir boletas con código QR
   Como Comprador con una reserva vigente
@@ -34,7 +34,7 @@ Característica: Pagar reserva y emitir boletas con código QR
     Y no inicia ninguna transacción con la Pasarela de pago
 
   Escenario: Intercambio de pasarela de pago y servicio de mensajería sin modificar el núcleo (EAC-01)
-    Dado el sistema funcionando con ePayco Sandbox y Resend configurados mediante variables de entorno
+    Dado el sistema funcionando con Stripe Test Mode (o Pasarela Simulada) y Resend (o SMTP / Nodemailer) configurados mediante variables de entorno
     Cuando se configura otra implementación de PasarelaPago o ServicioMensajeria en `.env` y se reinicia el sistema
     Entonces el caso de uso PagarReserva ejecuta el cobro y envío con los nuevos proveedores en menos de 2 minutos
     Y el núcleo del sistema (`src/backend/hexagono/`) tiene 0 archivos modificados en Git
