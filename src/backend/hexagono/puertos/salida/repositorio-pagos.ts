@@ -1,4 +1,5 @@
 import type { Pago } from '../../dominio/pago';
+import type { Reembolso } from '../../dominio/reembolso';
 import type { Reserva } from '../../dominio/reserva';
 
 export type EstadoEventoParaPago = 'BORRADOR' | 'PUBLICADO' | 'CANCELADO';
@@ -11,6 +12,18 @@ export interface ContextoPagoReserva {
   readonly localidadNombre: string;
 }
 
+export interface ContextoCupoConfirmacionTardia {
+  readonly localidadId: string;
+  readonly localidadAforo: number;
+  readonly boletasPagadasLocalidad: number;
+  readonly boletasReservadasVigentesLocalidad: number;
+  readonly cupoDisponible: number;
+}
+
+export type OperacionConfirmacionTardia<T> = (
+  contexto: ContextoCupoConfirmacionTardia
+) => Promise<T>;
+
 export interface RepositorioPagos {
   obtenerContextoReserva(reservaId: string): Promise<ContextoPagoReserva | null>;
   obtenerPorId(pagoId: string): Promise<Pago | null>;
@@ -19,4 +32,18 @@ export interface RepositorioPagos {
   existePagoPendienteOAprobado(reservaId: string): Promise<boolean>;
   guardar(pago: Pago): Promise<void>;
   actualizar(pago: Pago): Promise<void>;
+}
+
+export interface RepositorioPagosConReembolso extends RepositorioPagos {
+  guardarReembolso(reembolso: Reembolso): Promise<void>;
+  obtenerReembolsoPorPago(pagoId: string): Promise<Reembolso | null>;
+  /**
+   * Bloquea la localidad en PostgreSQL (SELECT ... FOR UPDATE) y evalúa el cupo disponible
+   * real usando exclusivamente el instante `ahora` provisto por el puerto Reloj.
+   */
+  ejecutarConBloqueoCupoConfirmacionTardia<T>(
+    localidadId: string,
+    ahora: Date,
+    operacion: OperacionConfirmacionTardia<T>
+  ): Promise<T>;
 }

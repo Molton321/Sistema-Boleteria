@@ -7,7 +7,7 @@
   - **Escenarios:** Registro de reembolso automático (`CONFIRMACION_TARDIA`), idempotencia en estado `REEMBOLSADO`
   - **Depende de:** `CU-05` (`T-01`)
 
-- [ ] **T-02:** Definir puerto de entrada `ProcesarConfirmacionPago` y extender puerto de salida `RepositorioPagos` con persistencia de reembolsos y bloqueo de cupo para confirmación tardía (`0.5 h`)
+- [x] **T-02:** Definir puerto de entrada `ProcesarConfirmacionPago` y extender puerto de salida `RepositorioPagos` con persistencia de reembolsos y bloqueo de cupo para confirmación tardía (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/procesar-confirmacion-pago.ts`, `src/backend/hexagono/puertos/salida/repositorio-pagos.ts`
   - **Escenarios:** Todos los escenarios de `CU-06`
   - **Depende de:** `T-01`
