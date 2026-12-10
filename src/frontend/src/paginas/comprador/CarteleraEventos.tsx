@@ -33,6 +33,12 @@ function textoCupo(localidad: LocalidadCartelera): string {
   return localidad.cupoDisponible > 0 ? `${localidad.cupoDisponible} disponibles` : 'Agotada';
 }
 
+/** Solo para dibujar la barra: el cupo real lo calcula el backend (CU-03). */
+function porcentajeCupo(localidad: LocalidadCartelera): number {
+  if (localidad.aforo <= 0) return 0;
+  return Math.round((localidad.cupoDisponible / localidad.aforo) * 100);
+}
+
 export function CarteleraEventos() {
   const [eventos, setEventos] = useState<EventoCartelera[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,47 +77,50 @@ export function CarteleraEventos() {
   return (
     <>
       <h2>Cartelera de eventos culturales</h2>
-      {eventos.map((evento) => (
-        <section key={evento.id} className="tarjeta" data-evento={evento.nombre}>
-          <h3 style={{ marginTop: 0 }}>{evento.nombre}</h3>
-          <p style={{ margin: '0 0 0.5rem' }}>
-            {formatearFecha(evento.fechaHoraInicio)} · {evento.lugar}
-          </p>
-          {!evento.ventaAbierta && (
-            <p style={{ color: '#b00020', fontWeight: 600, margin: '0 0 0.5rem' }}>
-              Venta cerrada: el evento ya comenzó.
+      <div className="cartelera">
+        {eventos.map((evento) => (
+          <section key={evento.id} className="tarjeta evento" data-evento={evento.nombre}>
+            <header className="evento__cabecera">
+              <h3 className="evento__nombre">{evento.nombre}</h3>
+              <span className={evento.ventaAbierta ? 'etiqueta etiqueta--exito' : 'etiqueta etiqueta--error'}>
+                {evento.ventaAbierta ? 'Venta abierta' : 'Venta cerrada'}
+              </span>
+            </header>
+            <p className="evento__detalle">
+              {formatearFecha(evento.fechaHoraInicio)} · {evento.lugar}
             </p>
-          )}
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ textAlign: 'left' }}>
-                <th>Localidad</th>
-                <th>Precio</th>
-                <th>Cupo</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+            {!evento.ventaAbierta && (
+              <p className="aviso aviso--error">Venta cerrada: el evento ya comenzó.</p>
+            )}
+            <ul className="localidades">
               {evento.localidades.map((localidad) => (
-                <tr key={localidad.id} style={{ borderTop: '1px solid #e2e8f0' }}>
-                  <td>{localidad.nombre}</td>
-                  <td>{formatoCop.format(localidad.precioCop)}</td>
-                  <td>{textoCupo(localidad)}</td>
-                  <td>
-                    {evento.ventaAbierta && localidad.cupoDisponible > 0 && (
-                      <Link
-                        to={`/reservar?eventoId=${evento.id}&localidadId=${localidad.id}`}
-                      >
-                        Reservar
-                      </Link>
-                    )}
-                  </td>
-                </tr>
+                <li key={localidad.id} className="localidad">
+                  <div className="localidad__info">
+                    <span className="localidad__nombre">{localidad.nombre}</span>
+                    <span className="localidad__precio">{formatoCop.format(localidad.precioCop)}</span>
+                  </div>
+                  <div className="localidad__cupo">
+                    <div
+                      className="localidad__barra"
+                      role="presentation"
+                      style={{ width: `${porcentajeCupo(localidad)}%` }}
+                    />
+                  </div>
+                  <span className="localidad__texto-cupo">{textoCupo(localidad)}</span>
+                  {evento.ventaAbierta && localidad.cupoDisponible > 0 && (
+                    <Link
+                      className="btn"
+                      to={`/reservar?eventoId=${evento.id}&localidadId=${localidad.id}`}
+                    >
+                      Reservar
+                    </Link>
+                  )}
+                </li>
               ))}
-            </tbody>
-          </table>
-        </section>
-      ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </>
   );
 }

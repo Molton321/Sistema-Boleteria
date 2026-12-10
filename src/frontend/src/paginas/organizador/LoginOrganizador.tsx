@@ -76,7 +76,7 @@ export function LoginOrganizador() {
           <p>
             Sesión iniciada como <strong>{sesion.correo}</strong>.
           </p>
-          <button type="button" onClick={cerrarSesion}>
+          <button type="button" className="btn--secundario" onClick={cerrarSesion}>
             Cerrar sesión
           </button>
         </section>
@@ -115,7 +115,7 @@ export function LoginOrganizador() {
           {cargando ? 'Verificando...' : 'Ingresar'}
         </button>
         {error && (
-          <p role="alert" style={{ color: '#b00020', margin: 0 }}>
+          <p role="alert" style={{ color: 'var(--error)', margin: 0 }}>
             {error}
           </p>
         )}

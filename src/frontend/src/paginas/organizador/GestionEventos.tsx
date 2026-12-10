@@ -63,6 +63,13 @@ function formatearFecha(iso: string): string {
 
 const formatoCop = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
+/** Color de la etiqueta según el estado del evento (solo presentación). */
+function claseEstado(estado: string): string {
+  if (estado === 'PUBLICADO') return 'etiqueta etiqueta--exito';
+  if (estado === 'CANCELADO') return 'etiqueta etiqueta--error';
+  return 'etiqueta etiqueta--neutra';
+}
+
 export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string> }) {
   const [eventos, setEventos] = useState<EventoOrganizador[]>([]);
   const [formulario, setFormulario] = useState<FormularioEvento>(FORMULARIO_VACIO);
@@ -227,12 +234,17 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
                   Precio (COP)
                   <input type="number" value={localidad.precioCop} onChange={(e) => cambiarLocalidad(indice, { precioCop: Number(e.target.value) })} style={{ display: 'block', width: '9rem' }} />
                 </label>
-                <button type="button" onClick={() => quitarLocalidad(indice)}>
+                <button type="button" className="btn--peligro" onClick={() => quitarLocalidad(indice)}>
                   Quitar
                 </button>
               </div>
             ))}
-            <button type="button" onClick={agregarLocalidad} style={{ justifySelf: 'start' }}>
+            <button
+              type="button"
+              className="btn--secundario"
+              onClick={agregarLocalidad}
+              style={{ justifySelf: 'start' }}
+            >
               Agregar localidad
             </button>
           </fieldset>
@@ -242,14 +254,14 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
               {guardando ? 'Guardando...' : 'Guardar borrador'}
             </button>
             {eventoEditadoId && (
-              <button type="button" onClick={limpiarFormulario}>
+              <button type="button" className="btn--secundario" onClick={limpiarFormulario}>
                 Cancelar edición
               </button>
             )}
           </div>
-          {mensaje && <p style={{ color: '#1b5e20', margin: 0 }}>{mensaje}</p>}
+          {mensaje && <p style={{ color: 'var(--exito)', margin: 0 }}>{mensaje}</p>}
           {error && (
-            <p role="alert" style={{ color: '#b00020', margin: 0 }}>
+            <p role="alert" style={{ color: 'var(--error)', margin: 0 }}>
               {error}
             </p>
           )}
@@ -273,14 +285,16 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
             </thead>
             <tbody>
               {eventos.map((evento) => (
-                <tr key={evento.id} style={{ borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }}>
+                <tr key={evento.id} style={{ borderTop: '1px solid var(--borde-suave)', verticalAlign: 'top' }}>
                   <td>
                     <strong>{evento.nombre}</strong>
                     <br />
                     {evento.lugar}
                   </td>
                   <td>{formatearFecha(evento.fechaHoraInicio)}</td>
-                  <td>{evento.estado}</td>
+                  <td>
+                    <span className={claseEstado(evento.estado)}>{evento.estado}</span>
+                  </td>
                   <td>
                     {evento.localidades.map((localidad) => (
                       <div key={localidad.id}>
@@ -291,7 +305,7 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
                   <td>
                     {evento.estado === 'BORRADOR' ? (
                       <div style={{ display: 'flex', gap: '0.25rem' }}>
-                        <button type="button" onClick={() => editar(evento)}>
+                        <button type="button" className="btn--secundario" onClick={() => editar(evento)}>
                           Editar
                         </button>
                         <button type="button" onClick={() => publicar(evento)}>
@@ -303,6 +317,7 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
                         <small>Localidades bloqueadas</small>
                         <button
                           type="button"
+                          className="btn--peligro"
                           onClick={() => cancelar(evento)}
                           disabled={cancelandoId === evento.id}
                         >

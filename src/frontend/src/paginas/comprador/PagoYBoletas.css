@@ -1,3 +1,6 @@
+/* Pantalla de pago y boletas (CU-05) con el tema "Teatro de noche" (IT-07).
+   Usa las variables definidas en src/index.css. */
+
 .pago-seccion {
   display: flex;
   flex-direction: column;
@@ -6,13 +9,13 @@
 
 .pago-encabezado h2 {
   margin: 0 0 0.35rem;
-  font-size: 1.35rem;
-  color: #0f172a;
+  font-size: 1.6rem;
+  color: var(--texto);
 }
 
 .pago-subtitulo {
   margin: 0;
-  color: #475569;
+  color: var(--texto-suave);
   font-size: 0.95rem;
 }
 
@@ -34,27 +37,18 @@
 .pago-campo label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--texto-suave);
 }
 
 .pago-campo input {
   padding: 0.6rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
   font-size: 0.95rem;
-  color: #0f172a;
-}
-
-.pago-campo input:focus {
-  outline: 2px solid #2563eb;
-  outline-offset: 1px;
-  border-color: #2563eb;
 }
 
 .pago-btn {
-  padding: 0.65rem 1.15rem;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--dorado);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -66,66 +60,57 @@
 }
 
 .pago-btn--primario {
-  background-color: #1d4ed8;
-  color: #ffffff;
-}
-
-.pago-btn--primario:hover:not(:disabled) {
-  background-color: #1e40af;
+  background: linear-gradient(180deg, var(--dorado-claro), var(--dorado));
+  color: #1a1208;
 }
 
 .pago-btn--secundario {
-  background-color: #ffffff;
-  color: #1e293b;
-  border-color: #cbd5e1;
+  background: transparent;
+  color: var(--dorado-claro);
 }
 
 .pago-btn--secundario:hover:not(:disabled) {
-  background-color: #f1f5f9;
+  background: var(--dorado-tenue);
+  color: var(--dorado-claro);
 }
 
 .pago-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .pago-alerta {
   padding: 0.9rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radio-chico);
   border: 1px solid transparent;
   font-size: 0.925rem;
   line-height: 1.45;
 }
 
-.pago-alerta--error {
-  background-color: #fef2f2;
-  border-color: #fca5a5;
-  color: #991b1b;
+.pago-alerta--error,
+.pago-alerta--rechazado {
+  background: var(--error-fondo);
+  border-color: rgba(255, 138, 128, 0.35);
+  color: var(--error);
 }
 
 .pago-alerta--pendiente {
-  background-color: #fffbeb;
-  border-color: #fcd34d;
-  color: #92400e;
+  background: var(--aviso-fondo);
+  border-color: rgba(240, 192, 96, 0.35);
+  color: var(--aviso);
 }
 
 .pago-alerta--aprobado {
-  background-color: #ecfdf5;
-  border-color: #6ee7b7;
-  color: #065f46;
-}
-
-.pago-alerta--rechazado {
-  background-color: #fef2f2;
-  border-color: #fca5a5;
-  color: #991b1b;
+  background: var(--exito-fondo);
+  border-color: rgba(111, 211, 160, 0.35);
+  color: var(--exito);
 }
 
 .pago-resumen {
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
   padding: 1.15rem;
-  background-color: #f8fafc;
+  background: var(--superficie-campo);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -147,46 +132,52 @@
 }
 
 .pago-resumen__item dt {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #64748b;
+  letter-spacing: 0.08em;
+  color: var(--texto-tenue);
   margin-bottom: 0.2rem;
 }
 
 .pago-resumen__item dd {
   margin: 0;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--texto);
   word-break: break-word;
 }
 
 .pago-badge {
   display: inline-block;
-  padding: 0.25rem 0.65rem;
+  padding: 0.2rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
 }
 
 .pago-badge--PENDIENTE {
-  background-color: #fef3c7;
-  color: #92400e;
+  background: var(--aviso-fondo);
+  border-color: rgba(240, 192, 96, 0.35);
+  color: var(--aviso);
 }
 
 .pago-badge--APROBADO {
-  background-color: #d1fae5;
-  color: #065f46;
+  background: var(--exito-fondo);
+  border-color: rgba(111, 211, 160, 0.35);
+  color: var(--exito);
 }
 
 .pago-badge--RECHAZADO {
-  background-color: #fee2e2;
-  color: #991b1b;
+  background: var(--error-fondo);
+  border-color: rgba(255, 138, 128, 0.35);
+  color: var(--error);
 }
 
 .pago-badge--REEMBOLSADO {
-  background-color: #e0e7ff;
-  color: #3730a3;
+  background: var(--info-fondo);
+  border-color: rgba(158, 197, 255, 0.35);
+  color: var(--info);
 }
 
 .pago-acciones {
@@ -197,8 +188,8 @@
 
 .boletas-bloque h3 {
   margin: 0 0 0.75rem;
-  font-size: 1.1rem;
-  color: #0f172a;
+  font-size: 1.2rem;
+  color: var(--texto);
 }
 
 .boletas-grid {
@@ -207,11 +198,12 @@
   gap: 1rem;
 }
 
+/* Cada boleta se ve como una entrada de teatro: borde dorado punteado. */
 .boleta-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 1rem;
+  background: linear-gradient(180deg, var(--superficie-alta), var(--superficie));
+  border: 1px dashed var(--dorado);
+  border-radius: var(--radio);
+  padding: 1.1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -221,24 +213,25 @@
 
 .boleta-card__titulo {
   margin: 0;
-  font-weight: 700;
-  color: #1e293b;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  color: var(--dorado-claro);
 }
 
+/* El QR se deja sobre fondo blanco para que se pueda escanear. */
 .boleta-card__qr {
   width: 190px;
   height: 190px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 0.25rem;
+  border-radius: var(--radio-chico);
+  padding: 0.4rem;
   background: #ffffff;
 }
 
 .boleta-card__codigo {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--superficie-campo);
+  color: var(--texto-suave);
   padding: 0.3rem 0.5rem;
   border-radius: 4px;
   word-break: break-all;
@@ -247,5 +240,5 @@
 .boleta-card__fecha {
   margin: 0;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--texto-tenue);
 }

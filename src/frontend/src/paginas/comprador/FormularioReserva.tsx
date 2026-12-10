@@ -57,12 +57,12 @@ function ResumenReserva({ reserva }: { reserva: ResultadoReservaApi }) {
       style={{
         marginTop: '1.25rem',
         padding: '1rem',
-        border: '1px solid #16a34a',
+        border: '1px solid var(--exito)',
         borderRadius: '8px',
-        backgroundColor: '#f0fdf4',
+        backgroundColor: 'var(--exito-fondo)',
       }}
     >
-      <h3 style={{ marginTop: 0, color: '#166534' }}>Reserva creada ({reserva.estado})</h3>
+      <h3 style={{ marginTop: 0, color: 'var(--exito)' }}>Reserva creada ({reserva.estado})</h3>
       <ul style={{ margin: '0.5rem 0', paddingLeft: '1.25rem', lineHeight: 1.7 }}>
         <li>
           <strong>ID de reserva:</strong> <code>{reserva.reservaId}</code>
@@ -246,10 +246,6 @@ export function FormularioReserva() {
             disabled={cargando}
             style={{
               padding: '0.6rem 1.25rem',
-              backgroundColor: '#1d4ed8',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '6px',
               cursor: cargando ? 'not-allowed' : 'pointer',
               fontWeight: 600,
             }}
@@ -260,7 +256,7 @@ export function FormularioReserva() {
       </form>
 
       {error && (
-        <p style={{ color: '#b91c1c', fontWeight: 600, marginTop: '1rem' }} role="alert">
+        <p style={{ color: 'var(--error)', fontWeight: 600, marginTop: '1rem' }} role="alert">
           {error}
         </p>
       )}
