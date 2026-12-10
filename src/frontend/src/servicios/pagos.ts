@@ -44,3 +44,16 @@ export function confirmarPagoPorReferencia(datos: {
     body: JSON.stringify(datos),
   });
 }
+
+export type DecisionPagoSimulado = 'APROBADO' | 'RECHAZADO' | 'PENDIENTE';
+
+/** SUB-20: registra en la Pasarela Simulada la decisión tomada en su pantalla de checkout. */
+export function decidirPagoSimulado(
+  referenciaExterna: string,
+  estado: DecisionPagoSimulado
+): Promise<{ referenciaExterna: string; estado: DecisionPagoSimulado }> {
+  return apiRequest(`/pasarela-simulada/${encodeURIComponent(referenciaExterna)}/decision`, {
+    method: 'POST',
+    body: JSON.stringify({ estado }),
+  });
+}
