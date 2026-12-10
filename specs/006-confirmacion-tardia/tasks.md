@@ -12,7 +12,7 @@
   - **Escenarios:** Todos los escenarios de `CU-06`
   - **Depende de:** `T-01`
 
-- [ ] **T-03:** Implementar caso de uso `ServicioProcesarConfirmacionPago` (idempotencia, confirmación en plazo, recuperación tardía con cupo, reembolso automático por proveedor original y notificación con protección `DT-01`) (`1.0 h`)
+- [x] **T-03:** Implementar caso de uso `ServicioProcesarConfirmacionPago` (idempotencia, confirmación en plazo, recuperación tardía con cupo, reembolso automático por proveedor original y notificación con protección `DT-01`) (`1.0 h`)
   - **Archivos:** `src/backend/hexagono/aplicacion/servicio-procesar-confirmacion-pago.ts`
   - **Escenarios:** Todos los escenarios de negocio de `CU-06` y `EAC-03`
   - **Depende de:** `T-02`
