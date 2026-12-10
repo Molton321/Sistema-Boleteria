@@ -1,5 +1,5 @@
 @startuml cu06-confirmacion-tardia
-title ESC-03: CU-06 Procesar confirmación tardía de pago tras vencimiento (EAC-03, ADR-006, ADR-007, ADR-008)
+title ESC-03: CU-06 Procesar confirmación tardía de pago tras vencimiento (EAC-03, ADR-010, ADR-011, ADR-007, ADR-008)
 
 skinparam shadowing false
 skinparam sequence {
@@ -20,9 +20,9 @@ PAY -> API : POST /api/webhooks/pagos/:proveedor\n{ referenciaExterna, estado: A
 activate API
 
 note over API
-  AdaptadorWebhooks valida firma o verifica
-  estado real consultando ref_payco contra la pasarela
-  antes de invocar ProcesarConfirmacionPago.
+  AdaptadorWebhooks valida firma (Stripe-Signature o local)
+  o verifica estado real consultando la referencia externa contra
+  la pasarela antes de invocar ProcesarConfirmacionPago.
   ADR-008: obtiene ahora = reloj.ahora().
 end note
 
@@ -63,7 +63,7 @@ alt [confirmación tardía: ahora >= reserva.fechaVencimiento]
   else [cupoDisponible < reserva.cantidad OR ahora >= evento.fechaHoraInicio]
     API -> DB : ROLLBACK bloqueo de cupo (SQL)
     note over API
-      EAC-03 / ADR-006 (rama reembolso automático):
+      EAC-03 / ADR-010 / ADR-011 (rama reembolso automático):
       Resuelve la pasarela original usando pago.proveedor
       mediante RegistroPasarelasPago (incluso si .env
       cambió de pasarela activa).

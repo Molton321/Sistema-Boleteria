@@ -44,10 +44,10 @@ Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independie
 | Componente | Puerto que implementa | Responsabilidad | Tecnología |
 | :--- | :--- | :--- | :--- |
 | **`AdaptadorPostgreSQL`** | Repositorios (`Eventos`, `Reservas`, `Pagos`, `Boletas`, `Organizadores`) | Persistencia relacional, migraciones SQL y transacciones ACID con `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`). | PostgreSQL 16 + `pg` (`ADR-005`). |
-| **`AdaptadorEpaycoSandbox`** | `PasarelaPago` | Crea cobros, consulta referencias (`ref_payco`), interpreta webhooks y solicita reembolsos en **ePayco Sandbox** (Iteración 1). | API/SDK ePayco Sandbox (`ADR-006`). |
-| **`AdaptadorSegundaPasarela`** | `PasarelaPago` | Segunda pasarela real en Sandbox (Wompi o MercadoPago), agregada en Iteración 2 sin modificar `hexagono/`. | API Sandbox 2da pasarela (`ADR-006`). |
-| **`AdaptadorResend`** | `ServicioMensajeria` | Envía correos con boletas QR, reembolsos y cancelaciones mediante **Resend** (Iteración 1). | SDK Resend (`ADR-007`). |
-| **`AdaptadorSegundaMensajeria`** | `ServicioMensajeria` | Segundo adaptador de notificaciones (SMTP o Consola/Archivo HTML), agregado en Iteración 2 sin modificar `hexagono/`. | Nodemailer / FS (`ADR-007`). |
+| **`AdaptadorStripeSandbox`** | `PasarelaPago` | Crea sesiones/intenciones de cobro en COP, consulta estado por referencia, valida webhooks `Stripe-Signature` y solicita reembolsos en **Stripe (Test Mode)** (`PAYMENT_GATEWAY=stripe`). *(Reemplaza a `AdaptadorEpaycoSandbox`; implementación asignada a Milton.)* | API / SDK Stripe Test Mode (`ADR-010`). |
+| **`AdaptadorPasarelaSimulada`** | `PasarelaPago` | Segunda pasarela configurable (`PAYMENT_GATEWAY=simulada`) y mecanismo de respaldo operativo offline para pruebas deterministas (`APROBADO`, `RECHAZADO`, `PENDIENTE`, confirmación tardía y reembolso) sin modificar `hexagono/`. *(Reemplaza a `AdaptadorWompiSandbox`; implementación asignada a Milton.)* | Adaptador local en TypeScript (`ADR-011`). |
+| **`AdaptadorResend`** | `ServicioMensajeria` | Envía correos con boletas QR, reembolsos y cancelaciones mediante **Resend** (`MESSAGING_PROVIDER=resend`). | SDK Resend (`ADR-007`). |
+| **`AdaptadorNodemailer`** | `ServicioMensajeria` | Segundo adaptador de notificaciones vía **SMTP / Nodemailer** (`MESSAGING_PROVIDER=nodemailer`), agregado en Iteración 2 (`IT-05`) sin modificar `hexagono/`. | Nodemailer / SMTP (`ADR-007`). |
 | **`AdaptadorSIASimulado`** | `ConsultaSIA` | Consulta documento de comprador en catálogo simulado de estudiantes y egresados cargados por el script demo. | Tabla/JSON local (`ADR-009`). |
 | **`RelojSistema` / `RelojControlable`** | `Reloj` | Provee la hora real o la hora simulada ajustable según `CLOCK_MODE`. | JS `Date` encapsulado (`ADR-008`). |
 | **`AdaptadorGeneradorQR`** | `GeneradorQR` | Genera la imagen QR a partir del código único aleatorio de cada boleta. | Librería `qrcode` (`ADR-007`). |
@@ -63,7 +63,7 @@ Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independie
 
 ## 3. Justificación (Drivers y ADRs)
 
-- **`RT-01`, `RT-02`, `EAC-01` y `ADR-001`:** la separación explícita entre `hexagono/` y `adaptadores/{entrada,salida}` garantiza que agregar `AdaptadorSegundaPasarela` (`IT-04`) y `AdaptadorSegundaMensajeria` (`IT-05`) no modifique ni una línea del núcleo.
+- **`RT-01`, `RT-02`, `EAC-01`, `ADR-001`, `ADR-010` y `ADR-011`:** la separación explícita entre `hexagono/` y `adaptadores/{entrada,salida}` garantiza que reemplazar las pasarelas previas por `AdaptadorStripeSandbox` + `AdaptadorPasarelaSimulada` e integrar `AdaptadorNodemailer` (`IT-05`) no modifique ni una línea del núcleo.
 - **`RN-01` y `ADR-002`:** monolito modular con 4 módulos acíclicos, abarcable por 3 desarrolladores en 2 semanas.
 - **`EAC-02` y `ADR-005`:** PostgreSQL queda encapsulado en `AdaptadorPostgreSQL`, aplicando `SELECT ... FOR UPDATE` en reservas sin filtrar SQL al dominio.
 - **`RT-04` y `ADR-008`:** el puerto `Reloj` aísla el tiempo para demostrar vencimiento y cierre de venta sin esperar.
