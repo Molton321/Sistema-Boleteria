@@ -1,6 +1,10 @@
 import { AdaptadorNodemailer } from '../adaptadores/salida/mensajeria/adaptador-nodemailer';
 import { AdaptadorResend } from '../adaptadores/salida/mensajeria/adaptador-resend';
 import { AdaptadorEpaycoSandbox } from '../adaptadores/salida/pasarelas/adaptador-epayco-sandbox';
+import {
+  AdaptadorPasarelaSimulada,
+  normalizarEstadoInicialSimulada,
+} from '../adaptadores/salida/pasarelas/adaptador-pasarela-simulada';
 import { AdaptadorWompiSandbox } from '../adaptadores/salida/pasarelas/adaptador-wompi-sandbox';
 import { ErrorServicioExterno } from '../hexagono/dominio/errores-dominio';
 import { PasarelaPago, RegistroPasarelasPago } from '../hexagono/puertos/salida/pasarela-pago';
@@ -34,12 +38,24 @@ function crearAdaptadorWompiDesdeEnv(): AdaptadorWompiSandbox {
   });
 }
 
+function crearAdaptadorSimuladaDesdeEnv(): AdaptadorPasarelaSimulada {
+  return new AdaptadorPasarelaSimulada({
+    defaultStatus: normalizarEstadoInicialSimulada(
+      leerTextoEnv('SIMULATED_GATEWAY_DEFAULT_STATUS', 'PENDIENTE')
+    ),
+    webhookSecret: leerTextoEnv('SIMULATED_GATEWAY_WEBHOOK_SECRET', 'simulada_webhook_secret_dev'),
+    frontendUrl: leerTextoEnv('FRONTEND_URL', 'http://localhost:5173'),
+  });
+}
+
 function construirMapaPasarelas(): Map<string, PasarelaPago> {
   const pasarelas = new Map<string, PasarelaPago>();
   const epayco = crearAdaptadorEpaycoDesdeEnv();
   const wompi = crearAdaptadorWompiDesdeEnv();
+  const simulada = crearAdaptadorSimuladaDesdeEnv();
   pasarelas.set(epayco.nombreProveedor, epayco);
   pasarelas.set(wompi.nombreProveedor, wompi);
+  pasarelas.set(simulada.nombreProveedor, simulada);
   return pasarelas;
 }
 
