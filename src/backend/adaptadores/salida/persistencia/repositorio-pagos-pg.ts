@@ -1,14 +1,22 @@
 import { Pool } from 'pg';
 import { Comprador, TipoPublico } from '../../../hexagono/dominio/comprador';
-import { ErrorConflictoDominio } from '../../../hexagono/dominio/errores-dominio';
+import {
+  ErrorConflictoDominio,
+  ErrorNoEncontrado,
+} from '../../../hexagono/dominio/errores-dominio';
 import { EstadoPago, Pago } from '../../../hexagono/dominio/pago';
-import { Reembolso } from '../../../hexagono/dominio/reembolso';
+import {
+  EstadoReembolso,
+  MotivoReembolso,
+  Reembolso,
+} from '../../../hexagono/dominio/reembolso';
 import { EstadoReserva, Reserva } from '../../../hexagono/dominio/reserva';
 import {
   ContextoPagoReserva,
   EstadoEventoParaPago,
+  OperacionConfirmacionTardia,
   PagoAprobadoDeEvento,
-  RepositorioPagos,
+  RepositorioPagosConReembolso,
 } from '../../../hexagono/puertos/salida/repositorio-pagos';
 
 interface FilaPago {
@@ -92,7 +100,40 @@ function mapearFilaAContexto(fila: FilaContextoReserva): ContextoPagoReserva {
   };
 }
 
-export class RepositorioPagosPG implements RepositorioPagos {
+interface FilaReembolso {
+  id: string;
+  pago_id: string;
+  proveedor: string;
+  referencia_reembolso: string | null;
+  valor_cop: number;
+  motivo: MotivoReembolso;
+  estado: EstadoReembolso;
+  fecha_solicitud: Date;
+}
+
+interface FilaLocalidadBloqueada {
+  id: string;
+  aforo: number;
+}
+
+interface FilaConteo {
+  total: number;
+}
+
+function mapearFilaAReembolso(fila: FilaReembolso): Reembolso {
+  return Reembolso.reconstituir({
+    id: fila.id,
+    pagoId: fila.pago_id,
+    proveedor: fila.proveedor,
+    referenciaReembolso: fila.referencia_reembolso,
+    valorCop: Number(fila.valor_cop),
+    motivo: fila.motivo,
+    estado: fila.estado,
+    fechaSolicitud: new Date(fila.fecha_solicitud),
+  });
+}
+
+export class RepositorioPagosPG implements RepositorioPagosConReembolso {
   constructor(private readonly pool: Pool) {}
 
   public async obtenerContextoReserva(reservaId: string): Promise<ContextoPagoReserva | null> {
@@ -226,6 +267,101 @@ export class RepositorioPagosPG implements RepositorioPagos {
        WHERE id = $1`,
       [pago.id, pago.estado, pago.fechaActualizacion]
     );
+  }
+
+  public async guardarReembolso(reembolso: Reembolso): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO reembolsos (
+         id, pago_id, proveedor, referencia_reembolso, valor_cop,
+         motivo, estado, fecha_solicitud
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        reembolso.id,
+        reembolso.pagoId,
+        reembolso.proveedor,
+        reembolso.referenciaReembolso,
+        reembolso.valorCop,
+        reembolso.motivo,
+        reembolso.estado,
+        reembolso.fechaSolicitud,
+      ]
+    );
+  }
+
+  public async obtenerReembolsoPorPago(pagoId: string): Promise<Reembolso | null> {
+    const resultado = await this.pool.query<FilaReembolso>(
+      `SELECT id, pago_id, proveedor, referencia_reembolso, valor_cop,
+              motivo, estado, fecha_solicitud
+       FROM reembolsos
+       WHERE pago_id = $1
+       ORDER BY fecha_solicitud DESC
+       LIMIT 1`,
+      [pagoId]
+    );
+    return resultado.rows[0] ? mapearFilaAReembolso(resultado.rows[0]) : null;
+  }
+
+  public async ejecutarConBloqueoCupoConfirmacionTardia<T>(
+    localidadId: string,
+    ahora: Date,
+    operacion: OperacionConfirmacionTardia<T>
+  ): Promise<T> {
+    const cliente = await this.pool.connect();
+    try {
+      await cliente.query('BEGIN');
+
+      const resLocalidad = await cliente.query<FilaLocalidadBloqueada>(
+        `SELECT id, aforo
+         FROM localidades
+         WHERE id = $1
+         FOR UPDATE`,
+        [localidadId]
+      );
+      const filaLocalidad = resLocalidad.rows[0];
+      if (!filaLocalidad) {
+        throw new ErrorNoEncontrado(`No existe la localidad ${localidadId}.`);
+      }
+
+      const resPagadas = await cliente.query<FilaConteo>(
+        `SELECT COUNT(*)::int AS total
+         FROM boletas
+         WHERE localidad_id = $1`,
+        [localidadId]
+      );
+      const resVigentes = await cliente.query<FilaConteo>(
+        `SELECT COALESCE(SUM(cantidad), 0)::int AS total
+         FROM reservas
+         WHERE localidad_id = $1
+           AND estado = 'VIGENTE'
+           AND fecha_vencimiento > $2`,
+        [localidadId, ahora]
+      );
+
+      const localidadAforo = Number(filaLocalidad.aforo);
+      const boletasPagadasLocalidad = Number(resPagadas.rows[0]?.total ?? 0);
+      const boletasReservadasVigentesLocalidad = Number(resVigentes.rows[0]?.total ?? 0);
+      const cupoDisponible = Math.max(
+        0,
+        localidadAforo - boletasPagadasLocalidad - boletasReservadasVigentesLocalidad
+      );
+
+      const resultado = await operacion({
+        localidadId,
+        localidadAforo,
+        boletasPagadasLocalidad,
+        boletasReservadasVigentesLocalidad,
+        cupoDisponible,
+      });
+
+      await cliente.query('COMMIT');
+      return resultado;
+    } catch (error) {
+      await cliente.query('ROLLBACK');
+      throw error;
+    } finally {
+      cliente.release();
+    }
   }
 
   public async listarAprobadosPorEvento(eventoId: string): Promise<PagoAprobadoDeEvento[]> {

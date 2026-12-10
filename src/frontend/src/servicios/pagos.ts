@@ -9,6 +9,16 @@ export interface BoletaEmitida {
   readonly fechaEmision: string;
 }
 
+export interface ReembolsoRegistradoApi {
+  readonly reembolsoId: string;
+  readonly proveedor: string;
+  readonly referenciaReembolso: string | null;
+  readonly valorCop: number;
+  readonly motivo: 'CONFIRMACION_TARDIA' | 'CANCELACION_EVENTO';
+  readonly estado: 'SOLICITADO' | 'COMPLETADO' | 'FALLIDO';
+  readonly fechaSolicitud: string;
+}
+
 export interface ResultadoPagoApi {
   readonly pagoId: string;
   readonly reservaId: string;
@@ -16,9 +26,11 @@ export interface ResultadoPagoApi {
   readonly referenciaExterna: string;
   readonly valorCop: number;
   readonly estado: EstadoPago;
+  readonly confirmacionTardia?: boolean;
   readonly urlCheckout?: string;
   readonly mensaje?: string;
   readonly boletas: readonly BoletaEmitida[];
+  readonly reembolso?: ReembolsoRegistradoApi;
 }
 
 export function iniciarPagoReserva(

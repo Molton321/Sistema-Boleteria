@@ -4,7 +4,7 @@ import {
   ErrorValidacionDominio,
 } from '../../../hexagono/dominio/errores-dominio';
 import { EstadoInicialPago } from '../../../hexagono/dominio/pago';
-import { PagarReserva } from '../../../hexagono/puertos/entrada/pagar-reserva';
+import { ProcesarConfirmacionPago } from '../../../hexagono/puertos/entrada/procesar-confirmacion-pago';
 import { PasarelaPago, RegistroPasarelasPago } from '../../../hexagono/puertos/salida/pasarela-pago';
 import {
   AdaptadorPasarelaSimulada,
@@ -76,7 +76,7 @@ function extraerEstadoFirmado(
 
 /** Expone POST /api/webhooks/pagos/:proveedor (stripe y simulada) validando firma criptográfica. */
 export function crearRutasWebhooksPagos(
-  pagarReserva: PagarReserva,
+  procesarConfirmacionPago: ProcesarConfirmacionPago,
   registroPasarelas: RegistroPasarelasPago
 ): Router {
   const router = Router();
@@ -102,6 +102,8 @@ export function crearRutasWebhooksPagos(
       }
 
       const referenciaExterna = extraerReferencia(proveedor, cuerpo);
+      // Solo se confía en el estado del payload si pasó verificación criptográfica;
+      // en caso contrario ServicioProcesarConfirmacionPago consultará el estado real al proveedor.
       const estadoReportado = firmaVerificada
         ? extraerEstadoFirmado(proveedor, cuerpo)
         : undefined;
@@ -110,7 +112,7 @@ export function crearRutasWebhooksPagos(
         pasarela.actualizarEstadoTransaccion(referenciaExterna, estadoReportado);
       }
 
-      const resultado = await pagarReserva.confirmarResultado({
+      const resultado = await procesarConfirmacionPago.procesar({
         proveedor,
         referenciaExterna,
         estadoReportado,

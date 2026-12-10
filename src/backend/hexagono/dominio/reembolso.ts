@@ -4,6 +4,11 @@ export type EstadoReembolso = 'SOLICITADO' | 'COMPLETADO' | 'FALLIDO';
 
 export type MotivoReembolso = 'CANCELACION_EVENTO' | 'CONFIRMACION_TARDIA';
 
+export const MOTIVOS_REEMBOLSO_VALIDOS: readonly MotivoReembolso[] = [
+  'CANCELACION_EVENTO',
+  'CONFIRMACION_TARDIA',
+];
+
 export const ESTADOS_REEMBOLSO_VALIDOS: readonly EstadoReembolso[] = [
   'SOLICITADO',
   'COMPLETADO',
@@ -12,7 +17,6 @@ export const ESTADOS_REEMBOLSO_VALIDOS: readonly EstadoReembolso[] = [
 
 const LONGITUD_MAX_PROVEEDOR = 60;
 const LONGITUD_MAX_REFERENCIA = 150;
-const LONGITUD_MAX_MOTIVO = 120;
 
 export interface DatosReembolso {
   readonly id: string;
@@ -109,8 +113,10 @@ export class Reembolso {
     ).toLowerCase();
     const referenciaReembolso = validarReferenciaOpcional(datos.referenciaReembolso);
     validarValorCop(datos.valorCop);
-    validarTextoObligatorio(datos.motivo, 'motivo', LONGITUD_MAX_MOTIVO);
 
+    if (!MOTIVOS_REEMBOLSO_VALIDOS.includes(datos.motivo)) {
+      throw new ErrorValidacionDominio(`Motivo de reembolso inválido: ${String(datos.motivo)}.`);
+    }
     if (!ESTADOS_REEMBOLSO_VALIDOS.includes(datos.estado)) {
       throw new ErrorValidacionDominio(`Estado de reembolso inválido: ${String(datos.estado)}.`);
     }

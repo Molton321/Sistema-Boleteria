@@ -25,6 +25,7 @@ export function PagoYBoletas() {
 
   const estaPendiente = resultado?.estado === 'PENDIENTE';
   const estaAprobado = resultado?.estado === 'APROBADO';
+  const estaReembolsado = resultado?.estado === 'REEMBOLSADO';
   const bloqueoNuevoIntento = cargando || estaPendiente || estaAprobado;
 
   async function manejarInicioPago(evento: FormEvent): Promise<void> {
@@ -161,8 +162,33 @@ export function PagoYBoletas() {
 
           {estaAprobado && (
             <div className="pago-alerta pago-alerta--aprobado" role="status">
-              <strong>¡Pago aprobado!</strong> Tu reserva fue confirmada, tus boletas fueron
-              emitidas con código único y enviadas a tu correo electrónico.
+              <strong>
+                {resultado.confirmacionTardia
+                  ? '¡Pago aprobado por confirmación tardía!'
+                  : '¡Pago aprobado!'}
+              </strong>{' '}
+              {resultado.confirmacionTardia
+                ? 'Aunque venció el plazo de 10 minutos, aún había cupo antes del inicio del evento: tu reserva fue confirmada y tus boletas QR fueron emitidas y enviadas a tu correo.'
+                : 'Tu reserva fue confirmada, tus boletas fueron emitidas con código único y enviadas a tu correo electrónico.'}
+            </div>
+          )}
+
+          {estaReembolsado && (
+            <div className="pago-alerta pago-alerta--rechazado" role="status">
+              <strong>Reembolso automático tramitado:</strong>{' '}
+              {resultado.mensaje ??
+                'La confirmación llegó fuera de vigencia sin cupo disponible o tras la hora de inicio del evento. El pago fue reembolsado automáticamente por el mismo medio original y se envió notificación a tu correo.'}
+              {resultado.reembolso && (
+                <p>
+                  Proveedor: <strong>{resultado.reembolso.proveedor}</strong> · Valor:{' '}
+                  <strong>{formatearCop(resultado.reembolso.valorCop)}</strong> · Motivo:{' '}
+                  <code>{resultado.reembolso.motivo}</code> · Estado:{' '}
+                  <strong>{resultado.reembolso.estado}</strong>
+                  {resultado.reembolso.referenciaReembolso
+                    ? ` · Ref.: ${resultado.reembolso.referenciaReembolso}`
+                    : ''}
+                </p>
+              )}
             </div>
           )}
 

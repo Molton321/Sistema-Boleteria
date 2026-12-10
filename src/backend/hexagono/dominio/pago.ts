@@ -164,6 +164,10 @@ export class Pago {
     return this._estado === 'APROBADO';
   }
 
+  public estaReembolsado(): boolean {
+    return this._estado === 'REEMBOLSADO';
+  }
+
   public bloqueaNuevoIntento(): boolean {
     return this._estado === 'PENDIENTE' || this._estado === 'APROBADO';
   }
