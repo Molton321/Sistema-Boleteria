@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Request, Router } from 'express';
 import {
   ErrorNoAutorizado,
   ErrorValidacionDominio,
@@ -6,31 +6,31 @@ import {
 import { EstadoInicialPago } from '../../../hexagono/dominio/pago';
 import { PagarReserva } from '../../../hexagono/puertos/entrada/pagar-reserva';
 import { PasarelaPago, RegistroPasarelasPago } from '../../../hexagono/puertos/salida/pasarela-pago';
-import { traducirCodigoEpayco } from '../../salida/pasarelas/adaptador-epayco-sandbox';
-import { traducirEstadoWompi } from '../../salida/pasarelas/adaptador-wompi-sandbox';
+import {
+  AdaptadorPasarelaSimulada,
+  traducirEstadoSimulada,
+} from '../../salida/pasarelas/adaptador-pasarela-simulada';
+import { traducirEventoWebhookStripe } from '../../salida/pasarelas/adaptador-stripe-sandbox';
 
-interface TransaccionWebhookWompi {
-  reference?: unknown;
-  id?: unknown;
-  status?: unknown;
-}
-
-interface CuerpoWebhookGenerico {
+interface CuerpoWebhookPago {
   referenciaExterna?: unknown;
   estado?: unknown;
-  x_id_invoice?: unknown;
-  x_ref_payco?: unknown;
-  x_cod_response?: unknown;
+  type?: unknown;
   data?: {
-    transaction?: TransaccionWebhookWompi;
+    object?: Record<string, unknown>;
   };
   [clave: string]: unknown;
+}
+
+interface RequestConRawBody extends Request {
+  rawBody?: string;
 }
 
 interface PasarelaConVerificacionWebhook extends PasarelaPago {
   verificarFirmaWebhook(
     payload: Record<string, unknown>,
-    headers?: Record<string, string | string[] | undefined>
+    headers?: Record<string, string | string[] | undefined>,
+    cuerpoCrudo?: string
   ): boolean;
 }
 
@@ -43,20 +43,19 @@ function soportaVerificacionFirma(
   );
 }
 
-function extraerReferencia(cuerpo: CuerpoWebhookGenerico): string {
+function extraerReferencia(proveedor: string, cuerpo: CuerpoWebhookPago): string {
+  const objetoStripe = cuerpo.data?.object;
   const candidata =
-    cuerpo.referenciaExterna ??
-    cuerpo.x_id_invoice ??
-    cuerpo.x_ref_payco ??
-    cuerpo.data?.transaction?.reference ??
-    cuerpo.data?.transaction?.id;
+    proveedor === 'stripe'
+      ? objetoStripe?.id ?? objetoStripe?.payment_intent ?? cuerpo.referenciaExterna
+      : cuerpo.referenciaExterna;
   const texto =
     typeof candidata === 'string' || typeof candidata === 'number'
       ? String(candidata).trim()
       : '';
   if (!texto) {
     throw new ErrorValidacionDominio(
-      'El webhook de pago requiere referenciaExterna, x_id_invoice, x_ref_payco o data.transaction.reference.'
+      'El webhook de pago requiere referenciaExterna (o data.object.id para Stripe).'
     );
   }
   return texto;
@@ -64,36 +63,37 @@ function extraerReferencia(cuerpo: CuerpoWebhookGenerico): string {
 
 function extraerEstadoFirmado(
   proveedor: string,
-  cuerpo: CuerpoWebhookGenerico
+  cuerpo: CuerpoWebhookPago
 ): EstadoInicialPago | undefined {
-  if (proveedor === 'epayco' && cuerpo.x_cod_response !== undefined) {
-    return traducirCodigoEpayco(String(cuerpo.x_cod_response));
+  if (proveedor === 'stripe' && typeof cuerpo.type === 'string') {
+    return traducirEventoWebhookStripe(cuerpo.type, cuerpo.data?.object);
   }
-  if (proveedor === 'wompi' && typeof cuerpo.data?.transaction?.status === 'string') {
-    return traducirEstadoWompi(cuerpo.data.transaction.status);
+  if (proveedor === 'simulada' && typeof cuerpo.estado === 'string') {
+    return traducirEstadoSimulada(cuerpo.estado);
   }
   return undefined;
 }
 
+/** Expone POST /api/webhooks/pagos/:proveedor (stripe y simulada) validando firma criptográfica. */
 export function crearRutasWebhooksPagos(
   pagarReserva: PagarReserva,
   registroPasarelas: RegistroPasarelasPago
 ): Router {
   const router = Router();
 
-  router.post('/:proveedor', async (req, res, next) => {
+  router.post('/:proveedor', async (req: RequestConRawBody, res, next) => {
     try {
       const proveedor = String(req.params.proveedor ?? '').trim().toLowerCase();
       if (!proveedor) {
         throw new ErrorValidacionDominio('El parámetro proveedor es obligatorio en el webhook.');
       }
 
-      const cuerpo = (req.body ?? {}) as CuerpoWebhookGenerico;
+      const cuerpo = (req.body ?? {}) as CuerpoWebhookPago;
       const pasarela = registroPasarelas.obtenerPorProveedor(proveedor);
       let firmaVerificada = false;
 
       if (soportaVerificacionFirma(pasarela)) {
-        firmaVerificada = pasarela.verificarFirmaWebhook(cuerpo, req.headers);
+        firmaVerificada = pasarela.verificarFirmaWebhook(cuerpo, req.headers, req.rawBody);
         if (!firmaVerificada) {
           throw new ErrorNoAutorizado(
             `Firma de webhook inválida o ausente para el proveedor ${proveedor}.`
@@ -101,12 +101,14 @@ export function crearRutasWebhooksPagos(
         }
       }
 
-      const referenciaExterna = extraerReferencia(cuerpo);
-      // Solo se confía en el estado del payload si pasó verificación criptográfica;
-      // en caso contrario ServicioPagarReserva consultará el estado real al proveedor.
+      const referenciaExterna = extraerReferencia(proveedor, cuerpo);
       const estadoReportado = firmaVerificada
         ? extraerEstadoFirmado(proveedor, cuerpo)
         : undefined;
+
+      if (pasarela instanceof AdaptadorPasarelaSimulada && estadoReportado) {
+        pasarela.actualizarEstadoTransaccion(referenciaExterna, estadoReportado);
+      }
 
       const resultado = await pagarReserva.confirmarResultado({
         proveedor,
