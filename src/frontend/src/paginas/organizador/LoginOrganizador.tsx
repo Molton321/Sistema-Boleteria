@@ -76,7 +76,7 @@ export function LoginOrganizador() {
           <p>
             Sesión iniciada como <strong>{sesion.correo}</strong>.
           </p>
-          <button type="button" onClick={cerrarSesion}>
+          <button type="button" className="btn--secundario" onClick={cerrarSesion}>
             Cerrar sesión
           </button>
         </section>
