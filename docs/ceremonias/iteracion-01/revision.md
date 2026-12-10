@@ -51,6 +51,7 @@ Comparación directa frente a lo comprometido en [planeacion.md](planeacion.md) 
 | :--- | :--- | :--- | :---: |
 | La documentación arquitectónica (`ADR-001`..`ADR-009`, vistas `4+1`, `specs/`) está muy bien estructurada y no requiere ajustes. | Docente | Mantener el estándar documental y SDD durante la Iteración 2, actualizando `docs/arquitectura.md` y `docs/USO_IA.md` al cierre `v1.0`. | — |
 | Faltó mayor avance de código funcional integrado en `v0.1` (arrastre de casos de uso a Iteración 2). | Docente | Priorizar inmediatamente la integración de PRs (`#31`, `#32`, `CU-01`..`CU-03`, `#39`, `#40`), destrabar `SUB-09`, implementar `CU-06`, **Wompi Sandbox** (`IT-04`) y **SMTP / Nodemailer** (`IT-05`) para la entrega final del **10/12/2026** (`v1.0`). | `#10`, `#13`, `#14`, `#18`–`#25` |
+| El cambio de roles respecto a la asignación inicial debe quedar trazado explícitamente en el formato oficial de roles (análogo al registro de decisiones en los ADRs). | Docente | Actualizar la sección `## 4. Historial de rotaciones` en [docs/equipo/roles.md](../../equipo/roles.md) registrando la asignación inicial (`01/12/2026 13:47`) y el reajuste completo de los 5 roles TSPi (`01/12/2026 19:11`) con responsables anteriores, nuevos responsables y motivo mediante PR dedicado. | — |
 
 ---
 
