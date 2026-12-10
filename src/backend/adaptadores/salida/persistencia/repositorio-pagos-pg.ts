@@ -315,7 +315,7 @@ export class RepositorioPagosPG implements RepositorioPagosConReembolso {
         `SELECT id, aforo
          FROM localidades
          WHERE id = $1
-         FOR UPDATE`,
+         FOR NO KEY UPDATE`,
         [localidadId]
       );
       const filaLocalidad = resLocalidad.rows[0];
