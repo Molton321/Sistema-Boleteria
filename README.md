@@ -3,7 +3,7 @@
 Proyecto final del curso **Arquitectura de Soluciones de Software** (Universidad de Caldas).  
 Aplicación web MVP para la gestión y venta en línea de boletas de eventos culturales universitarios (conciertos, obras de teatro y conferencias), diseñada para permitir el **intercambio de pasarela de pago y servicio de mensajería solo por configuración (`.env`) sin modificar el núcleo del negocio**, con persistencia relacional y manejo del tiempo mediante puerto `Reloj`.
 
-> **Estado actual:** Etapa 2 — Iteración 2 (cierre `v1.0`). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con puerto `Reloj`, SIA simulado, pasarelas intercambiables (`stripe` / `simulada` según [`ADR-010`](docs/adr/ADR-010-reemplazo-pasarela-principal-stripe.md) y [`ADR-011`](docs/adr/ADR-011-segunda-pasarela-simulada-respaldo.md)) y mensajería intercambiable (`resend` / `nodemailer`) vía `.env`.
+> **Estado actual:** Entrega final **`v1.0`** (Iteración 2 cerrada). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con `CU-01`–`CU-07` y `CU-09` funcionales de extremo a extremo, puerto `Reloj`, SIA simulado, pasarelas intercambiables (`stripe` / `simulada` según [`ADR-010`](docs/adr/ADR-010-reemplazo-pasarela-principal-stripe.md) y [`ADR-011`](docs/adr/ADR-011-segunda-pasarela-simulada-respaldo.md)) y mensajería intercambiable (`resend` / `nodemailer` según [`ADR-007`](docs/adr/ADR-007-servicio-mensajeria-notificaciones.md)) vía `.env`.
 
 ---
 
@@ -47,8 +47,8 @@ Detalle de responsabilidades y acuerdos en [docs/equipo/roles.md](docs/equipo/ro
 - **Visión del producto (MVP):** [docs/vision.md](docs/vision.md)
 - **Drivers y priorización:** [docs/drivers.md](docs/drivers.md)
 - **Registro de decisiones iniciales (`/grill-me`):** [docs/equipo/alineacion-inicial.md](docs/equipo/alineacion-inicial.md)
-- **Acta de planeación — Iteración 1:** [docs/ceremonias/iteracion-01/planeacion.md](docs/ceremonias/iteracion-01/planeacion.md)
-- **Acta de reunión extraordinaria — Cambio de pasarelas (`ADR-010` / `ADR-011`):** [docs/ceremonias/iteracion-02/cambio-pasarelas.md](docs/ceremonias/iteracion-02/cambio-pasarelas.md)
+- **Actas de Iteración 1:** [planeacion.md](docs/ceremonias/iteracion-01/planeacion.md) · [revision.md](docs/ceremonias/iteracion-01/revision.md) · [retrospectiva.md](docs/ceremonias/iteracion-01/retrospectiva.md)
+- **Actas de Iteración 2 (`v1.0`):** [planeacion.md](docs/ceremonias/iteracion-02/planeacion.md) · [cambio-pasarelas.md](docs/ceremonias/iteracion-02/cambio-pasarelas.md) · [revision.md](docs/ceremonias/iteracion-02/revision.md) · [retrospectiva.md](docs/ceremonias/iteracion-02/retrospectiva.md)
 - **Checklist de Pull Requests y tablero GitHub Projects:** [docs/equipo/checklist-pr.md](docs/equipo/checklist-pr.md)
 
 ---
@@ -110,20 +110,23 @@ npm install
   - `1003003003` → **Estudiante y Egresado** (aplica el mayor descuento: 50 %)
   - `1004004004` (o cualquier otro documento no registrado) → **Público general** (0 %)
 
-### 6. Intercambio de pasarela y pruebas de webhooks (`RT-02`, `EAC-01`)
+### 6. Intercambio de pasarela, mensajería y pruebas de webhooks (`RT-02`, `EAC-01`)
 - **Cambiar pasarela en `< 2 min` sin tocar el núcleo:** edita `PAYMENT_GATEWAY=stripe` o `PAYMENT_GATEWAY=simulada` en `.env` y reinicia el backend (`npm run dev`). Verifica en `GET /api/salud` el campo `paymentGateway`.
-- **Webhook de Stripe (`POST /api/webhooks/pagos/stripe`):**
-  1. Configura `STRIPE_SECRET_KEY=sk_test_...` y `STRIPE_WEBHOOK_SECRET=whsec_...` en `.env`.
-  2. Reenvía eventos locales con Stripe CLI (`stripe listen --forward-to localhost:3000/api/webhooks/pagos/stripe`) o un túnel HTTPS (`cloudflared`/`ngrok`).
-  3. Toda petición sin cabecera `Stripe-Signature` válida es rechazada con **HTTP 401**.
-- **Webhook de Pasarela Simulada (`POST /api/webhooks/pagos/simulada`):**
-  1. Configura `PAYMENT_GATEWAY=simulada`, `SIMULATED_GATEWAY_DEFAULT_STATUS=PENDIENTE` y `SIMULATED_GATEWAY_WEBHOOK_SECRET` en `.env`.
-  2. Envía `{"referenciaExterna":"SIM-...","estado":"APROBADO"}` con cabecera `x-simulada-signature` (HMAC-SHA256 de `referenciaExterna|ESTADO` usando `SIMULATED_GATEWAY_WEBHOOK_SECRET`). Sin firma válida responde **HTTP 401**.
+  - **Con `PAYMENT_GATEWAY=stripe` (Stripe Test Mode):** configura `STRIPE_SECRET_KEY=sk_test_...`, `STRIPE_PUBLISHABLE_KEY=pk_test_...` y `STRIPE_CURRENCY=cop`. Para webhooks (`POST /api/webhooks/pagos/stripe`), define `STRIPE_WEBHOOK_SECRET=whsec_...` y reenvía eventos con Stripe CLI (`stripe listen --forward-to localhost:3000/api/webhooks/pagos/stripe`) o un túnel HTTPS (`cloudflared`/`ngrok`). Toda petición sin cabecera `Stripe-Signature` válida responde **HTTP 401**.
+  - **Con `PAYMENT_GATEWAY=simulada` (respaldo offline `R-02`):** configura `SIMULATED_GATEWAY_DEFAULT_STATUS=PENDIENTE` y `SIMULATED_GATEWAY_WEBHOOK_SECRET`. El enlace de pago redirige a `/pasarela-simulada` en el frontend (botones **Aprobar**, **Rechazar**, **Dejar pendiente**), o puedes enviar un webhook firmado a `POST /api/webhooks/pagos/simulada` con cabecera `x-simulada-signature` (HMAC-SHA256 de `referenciaExterna|ESTADO`). Sin firma válida responde **HTTP 401**.
+- **Cambiar servicio de mensajería en `< 2 min` sin tocar el núcleo:** edita `MESSAGING_PROVIDER=resend` o `MESSAGING_PROVIDER=nodemailer` en `.env` y reinicia el backend (`npm run dev`). Verifica en `GET /api/salud` el campo `messagingProvider`.
+  - **Con `MESSAGING_PROVIDER=resend`:** configura `RESEND_API_KEY` y `MAIL_FROM` (usa `onboarding@resend.dev` en cuenta gratuita hacia el correo titular, o un remitente de dominio propio verificado en Resend para enviar a cualquier destinatario).
+  - **Con `MESSAGING_PROVIDER=nodemailer`:** configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` (contraseña de aplicación en Gmail) y `SMTP_FROM`.
 
-### 7. Verificación de la regla de dependencia (obligatoria en cada PR)
+### 7. Verificación de compilación y regla de dependencia (obligatoria en cada PR)
 ```bash
+# Backend: tipos + arquitectura hexagonal (0 violaciones)
 cd src/backend
 npm run typecheck
 npm run arch:check
+
+# Frontend: compilación TypeScript + bundle Vite
+cd ../frontend
+npm run build
 ```
-Debe reportar **`0 violations`** en `src/backend/hexagono/`.
+`npm run arch:check` debe reportar **`0 violations`** en `src/backend/hexagono/`.
