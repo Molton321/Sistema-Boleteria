@@ -32,7 +32,7 @@
   - **Escenarios:** Todos los escenarios HTTP de `CU-07` y rechazo `401` sin JWT válido (`EAC-05`)
   - **Depende de:** `T-03`, `T-04`, `T-05`
 
-- [ ] **T-07:** Agregar acción "Cancelar evento" con confirmación y resumen en `GestionEventos.tsx` (`0.5 h`)
+- [x] **T-07:** Agregar acción "Cancelar evento" con confirmación y resumen en `GestionEventos.tsx` (`0.5 h`)
   - **Archivos:** `src/frontend/src/paginas/organizador/GestionEventos.tsx`
   - **Escenarios:** Flujo web completo del Organizador para cancelar un evento publicado y ver el resumen de reservas anuladas, reembolsos y notificaciones
   - **Depende de:** `T-06`
