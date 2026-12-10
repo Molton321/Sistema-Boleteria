@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../../servicios/api';
 
 interface LocalidadCartelera {
@@ -87,6 +88,7 @@ export function CarteleraEventos() {
                 <th>Localidad</th>
                 <th>Precio</th>
                 <th>Cupo</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -95,6 +97,15 @@ export function CarteleraEventos() {
                   <td>{localidad.nombre}</td>
                   <td>{formatoCop.format(localidad.precioCop)}</td>
                   <td>{textoCupo(localidad)}</td>
+                  <td>
+                    {evento.ventaAbierta && localidad.cupoDisponible > 0 && (
+                      <Link
+                        to={`/reservar?eventoId=${evento.id}&localidadId=${localidad.id}`}
+                      >
+                        Reservar
+                      </Link>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
