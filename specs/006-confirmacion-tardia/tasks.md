@@ -27,7 +27,7 @@
   - **Escenarios:** Todos los escenarios de `CU-06` vía HTTP webhook
   - **Depende de:** `T-03`, `T-04`
 
-- [ ] **T-06:** Actualizar `PagoYBoletas.tsx` y `src/frontend/src/servicios/pagos.ts` para visualizar confirmación tardía aprobada y aviso detallado de `REEMBOLSADO` (`0.3 h`)
+- [x] **T-06:** Actualizar `PagoYBoletas.tsx` y `src/frontend/src/servicios/pagos.ts` para visualizar confirmación tardía aprobada y aviso detallado de `REEMBOLSADO` (`0.3 h`)
   - **Archivos:** `src/frontend/src/servicios/pagos.ts`, `src/frontend/src/paginas/comprador/PagoYBoletas.tsx`
   - **Escenarios:** Visualización web de confirmación tardía y reembolso automático
   - **Depende de:** `T-05`
