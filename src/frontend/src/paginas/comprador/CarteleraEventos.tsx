@@ -78,7 +78,7 @@ export function CarteleraEventos() {
             {formatearFecha(evento.fechaHoraInicio)} · {evento.lugar}
           </p>
           {!evento.ventaAbierta && (
-            <p style={{ color: '#b00020', fontWeight: 600, margin: '0 0 0.5rem' }}>
+            <p style={{ color: 'var(--error)', fontWeight: 600, margin: '0 0 0.5rem' }}>
               Venta cerrada: el evento ya comenzó.
             </p>
           )}
@@ -93,7 +93,7 @@ export function CarteleraEventos() {
             </thead>
             <tbody>
               {evento.localidades.map((localidad) => (
-                <tr key={localidad.id} style={{ borderTop: '1px solid #e2e8f0' }}>
+                <tr key={localidad.id} style={{ borderTop: '1px solid var(--borde-suave)' }}>
                   <td>{localidad.nombre}</td>
                   <td>{formatoCop.format(localidad.precioCop)}</td>
                   <td>{textoCupo(localidad)}</td>

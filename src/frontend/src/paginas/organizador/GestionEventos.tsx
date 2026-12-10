@@ -247,9 +247,9 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
               </button>
             )}
           </div>
-          {mensaje && <p style={{ color: '#1b5e20', margin: 0 }}>{mensaje}</p>}
+          {mensaje && <p style={{ color: 'var(--exito)', margin: 0 }}>{mensaje}</p>}
           {error && (
-            <p role="alert" style={{ color: '#b00020', margin: 0 }}>
+            <p role="alert" style={{ color: 'var(--error)', margin: 0 }}>
               {error}
             </p>
           )}
@@ -273,7 +273,7 @@ export function GestionEventos({ cabeceras }: { cabeceras: Record<string, string
             </thead>
             <tbody>
               {eventos.map((evento) => (
-                <tr key={evento.id} style={{ borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }}>
+                <tr key={evento.id} style={{ borderTop: '1px solid var(--borde-suave)', verticalAlign: 'top' }}>
                   <td>
                     <strong>{evento.nombre}</strong>
                     <br />
