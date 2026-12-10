@@ -44,7 +44,7 @@ export function cargarConfiguracion(): ConfiguracionAplicacion {
     jwtSecret: leerObligatoria('JWT_SECRET', 'dev_jwt_secret_cambiar_en_env'),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || '8h',
     clockMode: leerModoReloj(),
-    paymentGateway: (process.env.PAYMENT_GATEWAY ?? 'epayco').trim().toLowerCase(),
+    paymentGateway: (process.env.PAYMENT_GATEWAY ?? 'stripe').trim().toLowerCase(),
     messagingProvider: (process.env.MESSAGING_PROVIDER ?? 'resend').trim().toLowerCase(),
   };
 }

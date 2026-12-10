@@ -3,7 +3,7 @@
 Proyecto final del curso **Arquitectura de Soluciones de Software** (Universidad de Caldas).  
 Aplicación web MVP para la gestión y venta en línea de boletas de eventos culturales universitarios (conciertos, obras de teatro y conferencias), diseñada para permitir el **intercambio de pasarela de pago y servicio de mensajería solo por configuración (`.env`) sin modificar el núcleo del negocio**, con persistencia relacional y manejo del tiempo mediante puerto `Reloj`.
 
-> **Estado actual:** Etapa 2 — Iteración 2 (cierre `v1.0`). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con puerto `Reloj`, SIA simulado, pasarelas intercambiables (decisión vigente en [`ADR-010`](docs/adr/ADR-010-reemplazo-pasarela-principal-stripe.md) y [`ADR-011`](docs/adr/ADR-011-segunda-pasarela-simulada-respaldo.md): `stripe` / `simulada`, implementación en curso por `@Molton321` reemplazando `epayco` / `wompi`) y mensajería intercambiable (`resend` / `nodemailer`) vía `.env`.
+> **Estado actual:** Etapa 2 — Iteración 2 (cierre `v1.0`). Arquitectura hexagonal en TypeScript/React/PostgreSQL 16 con puerto `Reloj`, SIA simulado, pasarelas intercambiables (`stripe` / `simulada` según [`ADR-010`](docs/adr/ADR-010-reemplazo-pasarela-principal-stripe.md) y [`ADR-011`](docs/adr/ADR-011-segunda-pasarela-simulada-respaldo.md)) y mensajería intercambiable (`resend` / `nodemailer`) vía `.env`.
 
 ---
 
@@ -68,7 +68,7 @@ cp .env.example .env
 
 Variables clave para cambiar adaptadores **sin editar código fuente** (`RT-02`, `RT-04`):
 - `CLOCK_MODE`: `controllable` (habilita `/api/reloj` y la barra superior en la UI para demostración) o `system` (hora real, bloquea modificaciones con HTTP 403).
-- `PAYMENT_GATEWAY`: decisión arquitectónica vigente (`ADR-010` y `ADR-011`): `stripe` (Stripe Test Mode) o `simulada` (Pasarela Simulada de respaldo, implementación asignada a `@Molton321`; mientras se integra ese PR de código, `.env.example` conserva temporalmente `epayco` / `wompi`).
+- `PAYMENT_GATEWAY`: `stripe` (Stripe Test Mode, `ADR-010`) o `simulada` (Pasarela Simulada offline de respaldo, `ADR-011`). Cambiar entre `stripe` y `simulada` solo requiere editar `.env` y reiniciar el backend (`< 2 min`, `0` cambios en `src/backend/hexagono/`).
 - `MESSAGING_PROVIDER`: `resend` (Resend API) o `nodemailer` (SMTP / Nodemailer).
 
 ### 2. Levantar PostgreSQL 16
@@ -110,7 +110,17 @@ npm install
   - `1003003003` → **Estudiante y Egresado** (aplica el mayor descuento: 50 %)
   - `1004004004` (o cualquier otro documento no registrado) → **Público general** (0 %)
 
-### 6. Verificación de la regla de dependencia (obligatoria en cada PR)
+### 6. Intercambio de pasarela y pruebas de webhooks (`RT-02`, `EAC-01`)
+- **Cambiar pasarela en `< 2 min` sin tocar el núcleo:** edita `PAYMENT_GATEWAY=stripe` o `PAYMENT_GATEWAY=simulada` en `.env` y reinicia el backend (`npm run dev`). Verifica en `GET /api/salud` el campo `paymentGateway`.
+- **Webhook de Stripe (`POST /api/webhooks/pagos/stripe`):**
+  1. Configura `STRIPE_SECRET_KEY=sk_test_...` y `STRIPE_WEBHOOK_SECRET=whsec_...` en `.env`.
+  2. Reenvía eventos locales con Stripe CLI (`stripe listen --forward-to localhost:3000/api/webhooks/pagos/stripe`) o un túnel HTTPS (`cloudflared`/`ngrok`).
+  3. Toda petición sin cabecera `Stripe-Signature` válida es rechazada con **HTTP 401**.
+- **Webhook de Pasarela Simulada (`POST /api/webhooks/pagos/simulada`):**
+  1. Configura `PAYMENT_GATEWAY=simulada`, `SIMULATED_GATEWAY_DEFAULT_STATUS=PENDIENTE` y `SIMULATED_GATEWAY_WEBHOOK_SECRET` en `.env`.
+  2. Envía `{"referenciaExterna":"SIM-...","estado":"APROBADO"}` con cabecera `x-simulada-signature` (HMAC-SHA256 de `referenciaExterna|ESTADO` usando `SIMULATED_GATEWAY_WEBHOOK_SECRET`). Sin firma válida responde **HTTP 401**.
+
+### 7. Verificación de la regla de dependencia (obligatoria en cada PR)
 ```bash
 cd src/backend
 npm run typecheck
