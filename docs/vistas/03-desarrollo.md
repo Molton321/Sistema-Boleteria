@@ -27,7 +27,7 @@ Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independie
 | **`puertos/salida/`** | Puertos conducidos | Define `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagos`, `RepositorioBoletas`, `RepositorioOrganizadores`, `PasarelaPago`, `RegistroPasarelasPago`, `ServicioMensajeria`, `ConsultaSIA`, `Reloj`, `GeneradorQR` y `ServicioAutenticacion`. | Solo `dominio/`. |
 | **`ModuloEventos`** | Aplicación | Implementa `GestionarEventoBorrador` (`CU-01`), `PublicarEvento` (`CU-02`), `ConsultarCartelera` (`CU-03`) y `CancelarEvento` (`CU-07`). | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
 | **`ModuloReservas`** | Aplicación | Implementa `ReservarBoletas` (`CU-04`): verifica límite 4 boletas, aplica descuento SIA en máx. 1 boleta/evento, aparta cupo atómicamente por 10 min y respeta cierre de venta. | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
-| **`ModuloPagosYBoletas`** | Aplicación | Implementa `PagarReserva` (`CU-05`), `ProcesarConfirmacionPago` (`CU-06`) y `ConsultarMisBoletas` (`CU-08`): estados de pago sin doble cobro, confirmación tardía con reembolso automático, emisión de boletas con QR y envío de notificación. | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
+| **`ModuloPagosYBoletas`** | Aplicación | Implementa `PagarReserva` (`CU-05`) y `ProcesarConfirmacionPago` (`CU-06`): estados de pago sin doble cobro, confirmación tardía con reembolso automático, emisión de boletas con QR y envío de notificación. *(Nota: `ConsultarMisBoletas` `CU-08` queda diferido en el backlog `#12`.)* | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
 | **`ModuloAutenticacion`** | Aplicación | Implementa `AutenticarOrganizador` (`CU-09`). | `dominio/`, `puertos/entrada/`, `puertos/salida/`. |
 
 ### B. Adaptadores de entrada (`src/backend/adaptadores/entrada/` — Lado Conductor)
@@ -37,6 +37,7 @@ Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independie
 | **`AdaptadorHttp`** | Adaptador entrada | Expone endpoints REST en Express, valida esquemas HTTP, verifica JWT en rutas administrativas y traduce `ErroresDominio` a códigos HTTP (`PA-03`). | `puertos/entrada/`, `ServicioAutenticacion`, Express. |
 | **`AdaptadorWebhooks`** | Adaptador entrada | Recibe confirmaciones asíncronas de pasarelas (`/api/webhooks/pagos/:proveedor`), valida firma/referencia e invoca `ProcesarConfirmacionPago`. | `puertos/entrada/`, Express. |
 | **`AdaptadorRelojHttp`** | Adaptador entrada | Expone `/api/reloj` para consultar/adelantar la hora **solo cuando `CLOCK_MODE=controllable`** (`ADR-008`). | `RelojControlable`, Express. |
+| **`AdaptadorPasarelaSimuladaHttp`** | Adaptador entrada | Expone `POST /api/pasarela-simulada/:referencia/decision` (`rutas-pasarela-simulada.ts`) para que la pantalla de checkout `/pasarela-simulada` registre la decisión del comprador en `AdaptadorPasarelaSimulada` sin alterar directamente el dominio (`ADR-011`, `SUB-20`). | `AdaptadorPasarelaSimulada`, Express. |
 | **`ScriptDatosDemo`** | Adaptador entrada (CLI) | Carga organizador de prueba, eventos con localidades, compradores y catálogo SIA simulado (estudiantes y egresados) usando los puertos y repositorios (`RT-05`). | `puertos/entrada/`, `composicion/`. |
 
 ### C. Adaptadores de salida (`src/backend/adaptadores/salida/` — Lado Conducido)
@@ -44,14 +45,14 @@ Dentro de `hexagono/aplicacion/`, los cuatro módulos funcionales son independie
 | Componente | Puerto que implementa | Responsabilidad | Tecnología |
 | :--- | :--- | :--- | :--- |
 | **`AdaptadorPostgreSQL`** | Repositorios (`Eventos`, `Reservas`, `Pagos`, `Boletas`, `Organizadores`) | Persistencia relacional, migraciones SQL y transacciones ACID con `SELECT ... FOR UPDATE` para garantizar 0 sobreventas (`EAC-02`). | PostgreSQL 16 + `pg` (`ADR-005`). |
-| **`AdaptadorStripeSandbox`** | `PasarelaPago` | Crea sesiones/intenciones de cobro en COP, consulta estado por referencia, valida webhooks `Stripe-Signature` y solicita reembolsos en **Stripe (Test Mode)** (`PAYMENT_GATEWAY=stripe`). *(Reemplaza a `AdaptadorEpaycoSandbox`; implementación asignada a Milton.)* | API / SDK Stripe Test Mode (`ADR-010`). |
-| **`AdaptadorPasarelaSimulada`** | `PasarelaPago` | Segunda pasarela configurable (`PAYMENT_GATEWAY=simulada`) y mecanismo de respaldo operativo offline para pruebas deterministas (`APROBADO`, `RECHAZADO`, `PENDIENTE`, confirmación tardía y reembolso) sin modificar `hexagono/`. *(Reemplaza a `AdaptadorWompiSandbox`; implementación asignada a Milton.)* | Adaptador local en TypeScript (`ADR-011`). |
-| **`AdaptadorResend`** | `ServicioMensajeria` | Envía correos con boletas QR, reembolsos y cancelaciones mediante **Resend** (`MESSAGING_PROVIDER=resend`). | SDK Resend (`ADR-007`). |
-| **`AdaptadorNodemailer`** | `ServicioMensajeria` | Segundo adaptador de notificaciones vía **SMTP / Nodemailer** (`MESSAGING_PROVIDER=nodemailer`), agregado en Iteración 2 (`IT-05`) sin modificar `hexagono/`. | Nodemailer / SMTP (`ADR-007`). |
-| **`AdaptadorSIASimulado`** | `ConsultaSIA` | Consulta documento de comprador en catálogo simulado de estudiantes y egresados cargados por el script demo. | Tabla/JSON local (`ADR-009`). |
+| **`AdaptadorStripeSandbox`** | `PasarelaPago` | Crea sesiones de Checkout en COP (`POST /v1/checkout/sessions`), consulta estado por referencia, valida webhooks `Stripe-Signature` (HMAC-SHA256 sobre `rawBody`) y solicita reembolsos en **Stripe (Test Mode)** (`PAYMENT_GATEWAY=stripe`). Integrado en `IT-06` (`PR #74`) con `0` cambios en `hexagono/`. | API REST Stripe Test Mode + `node:crypto` (`ADR-010`). |
+| **`AdaptadorPasarelaSimulada`** | `PasarelaPago` | Segunda pasarela configurable (`PAYMENT_GATEWAY=simulada`) y respaldo operativo offline para pruebas deterministas (`APROBADO`, `RECHAZADO`, `PENDIENTE`, confirmación tardía y reembolso) con webhooks firmados (`x-simulada-signature`). Integrado en `IT-06` (`PR #74`) con `0` cambios en `hexagono/`. | Adaptador local en TypeScript + `node:crypto` (`ADR-011`). |
+| **`AdaptadorResend`** | `ServicioMensajeria` | Envía correos con boletas QR, reembolsos y cancelaciones mediante **Resend** (`MESSAGING_PROVIDER=resend`). | API HTTP Resend (`ADR-007`). |
+| **`AdaptadorNodemailer`** | `ServicioMensajeria` | Segundo adaptador de notificaciones vía **SMTP / Nodemailer** (`MESSAGING_PROVIDER=nodemailer`), agregado en Iteración 2 (`IT-05`, `PR #48`) con `0` cambios en `hexagono/`. | Nodemailer / SMTP (`ADR-007`). |
+| **`AdaptadorSIASimulado`** | `ConsultaSIA` | Consulta documento de comprador en catálogo simulado de estudiantes y egresados cargados por el script demo. | Tabla `sia_personas` en PostgreSQL (`ADR-009`). |
 | **`RelojSistema` / `RelojControlable`** | `Reloj` | Provee la hora real o la hora simulada ajustable según `CLOCK_MODE`. | JS `Date` encapsulado (`ADR-008`). |
-| **`AdaptadorGeneradorQR`** | `GeneradorQR` | Genera la imagen QR a partir del código único aleatorio de cada boleta. | Librería `qrcode` (`ADR-007`). |
-| **`AdaptadorJWT`** | `ServicioAutenticacion` | Verifica contraseñas hasheadas y firma/valida tokens JWT para el organizador. | `bcrypt`/`crypto` + `jsonwebtoken` (`ADR-009`). |
+| **`AdaptadorGeneradorQR`** | `GeneradorQR` | Genera códigos únicos aleatorios (128 bits criptográficos) y la imagen QR PNG (Data URL) de cada boleta. | `node:crypto` + librería `qrcode` (`ADR-007`, `EAC-05`). |
+| **`AdaptadorJWT`** | `ServicioAutenticacion` | Verifica contraseñas hasheadas (`scrypt:<salt>:<hash>` con `timingSafeEqual`) y firma/valida tokens JWT (`HS256`) para el organizador. | `node:crypto` nativo (`ADR-009`, ver `specs/009/validacion.md`). |
 
 ### D. Composición (`src/backend/configuracion/` y `src/backend/main.ts`)
 
