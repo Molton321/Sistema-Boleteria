@@ -37,7 +37,7 @@
   - **Escenarios:** Flujo web completo del Organizador para cancelar un evento publicado y ver el resumen de reservas anuladas, reembolsos y notificaciones
   - **Depende de:** `T-06`
 
-- [ ] **T-08:** Validar escenario por escenario (API, BD, múltiples pasarelas, JWT y regla de dependencia) y generar `validacion.md` (`0.5 h`)
+- [x] **T-08:** Validar escenario por escenario (API, BD, múltiples pasarelas, JWT y regla de dependencia) y generar `validacion.md` (`0.5 h`)
   - **Archivos:** `specs/007-cancelar-evento/validacion.md`
   - **Escenarios:** Todos los 10 escenarios de `spec.md` + `EAC-01`, `EAC-03`, `EAC-05` + `npm run arch:check` con 0 violaciones
   - **Depende de:** `T-07`
