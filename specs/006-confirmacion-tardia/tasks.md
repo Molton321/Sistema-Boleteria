@@ -17,7 +17,7 @@
   - **Escenarios:** Todos los escenarios de negocio de `CU-06` y `EAC-03`
   - **Depende de:** `T-02`
 
-- [ ] **T-04:** Implementar `guardarReembolso`, `obtenerReembolsoPorPago` y bloqueo pesimista `SELECT ... FOR UPDATE` en `RepositorioPagosPG` sin `NOW()` (`0.5 h`)
+- [x] **T-04:** Implementar `guardarReembolso`, `obtenerReembolsoPorPago` y bloqueo pesimista `SELECT ... FOR UPDATE` en `RepositorioPagosPG` sin `NOW()` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-pagos-pg.ts`
   - **Escenarios:** Recuperación tardía con cupo atómico, persistencia en tabla `reembolsos` e idempotencia
   - **Depende de:** `T-02`
