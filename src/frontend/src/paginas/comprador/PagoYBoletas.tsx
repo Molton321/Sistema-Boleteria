@@ -75,7 +75,7 @@ export function PagoYBoletas() {
     try {
       const confirmado = await confirmarPagoPorReferencia({
         proveedor: resultado.proveedor,
-        referenciaExterna: searchParams.get('ref_payco') ?? resultado.referenciaExterna,
+        referenciaExterna: resultado.referenciaExterna,
       });
       setResultado(confirmado);
     } catch (err: unknown) {

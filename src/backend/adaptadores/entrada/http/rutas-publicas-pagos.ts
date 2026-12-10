@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ErrorValidacionDominio } from '../../../hexagono/dominio/errores-dominio';
 import { PagarReserva } from '../../../hexagono/puertos/entrada/pagar-reserva';
+import { ProcesarConfirmacionPago } from '../../../hexagono/puertos/entrada/procesar-confirmacion-pago';
 
 const esquemaInicioPago = z
   .object({
@@ -15,7 +16,10 @@ const esquemaConfirmacionActiva = z.object({
   referenciaExterna: z.string().trim().min(1),
 });
 
-export function crearRutasPublicasPagos(pagarReserva: PagarReserva): Router {
+export function crearRutasPublicasPagos(
+  pagarReserva: PagarReserva,
+  procesarConfirmacionPago: ProcesarConfirmacionPago
+): Router {
   const router = Router();
 
   router.post('/reservas/:id/pagar', async (req, res, next) => {
@@ -55,7 +59,13 @@ export function crearRutasPublicasPagos(pagarReserva: PagarReserva): Router {
         );
       }
 
-      const resultado = await pagarReserva.confirmarResultado(parsed.data);
+      // CU-05 y CU-06 en un solo flujo: si la confirmación llega tarde, ProcesarConfirmacionPago
+      // decide con el Reloj si hay cupo o si reembolsa. Nunca se recibe el estado desde el cliente:
+      // el servicio lo consulta a la pasarela.
+      const resultado = await procesarConfirmacionPago.procesar({
+        proveedor: parsed.data.proveedor,
+        referenciaExterna: parsed.data.referenciaExterna,
+      });
       res.status(200).json(resultado);
     } catch (error) {
       next(error);

@@ -135,7 +135,10 @@ function iniciarAplicacion(): void {
         prefijo: '/api/reservas',
         router: crearRutasPublicasReservas(servicioReservarBoletas),
       },
-      { prefijo: '/api', router: crearRutasPublicasPagos(servicioPagarReserva) },
+      {
+        prefijo: '/api',
+        router: crearRutasPublicasPagos(servicioPagarReserva, servicioProcesarConfirmacionPago),
+      },
       {
         prefijo: '/api/webhooks/pagos',
         router: crearRutasWebhooksPagos(servicioProcesarConfirmacionPago, registroPasarelas),
