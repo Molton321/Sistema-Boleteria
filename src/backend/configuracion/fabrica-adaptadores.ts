@@ -1,6 +1,7 @@
 import { AdaptadorNodemailer } from '../adaptadores/salida/mensajeria/adaptador-nodemailer';
 import { AdaptadorResend } from '../adaptadores/salida/mensajeria/adaptador-resend';
 import { AdaptadorEpaycoSandbox } from '../adaptadores/salida/pasarelas/adaptador-epayco-sandbox';
+import { AdaptadorStripeSandbox } from '../adaptadores/salida/pasarelas/adaptador-stripe-sandbox';
 import { AdaptadorWompiSandbox } from '../adaptadores/salida/pasarelas/adaptador-wompi-sandbox';
 import { ErrorServicioExterno } from '../hexagono/dominio/errores-dominio';
 import { PasarelaPago, RegistroPasarelasPago } from '../hexagono/puertos/salida/pasarela-pago';
@@ -34,12 +35,25 @@ function crearAdaptadorWompiDesdeEnv(): AdaptadorWompiSandbox {
   });
 }
 
+function crearAdaptadorStripeDesdeEnv(): AdaptadorStripeSandbox {
+  return new AdaptadorStripeSandbox({
+    secretKey: leerTextoEnv('STRIPE_SECRET_KEY'),
+    publishableKey: leerTextoEnv('STRIPE_PUBLISHABLE_KEY'),
+    webhookSecret: leerTextoEnv('STRIPE_WEBHOOK_SECRET'),
+    currency: leerTextoEnv('STRIPE_CURRENCY', 'cop'),
+    apiBaseUrl: leerTextoEnv('STRIPE_API_URL', 'https://api.stripe.com/v1'),
+    frontendUrl: leerTextoEnv('FRONTEND_URL', 'http://localhost:5173'),
+  });
+}
+
 function construirMapaPasarelas(): Map<string, PasarelaPago> {
   const pasarelas = new Map<string, PasarelaPago>();
   const epayco = crearAdaptadorEpaycoDesdeEnv();
   const wompi = crearAdaptadorWompiDesdeEnv();
+  const stripe = crearAdaptadorStripeDesdeEnv();
   pasarelas.set(epayco.nombreProveedor, epayco);
   pasarelas.set(wompi.nombreProveedor, wompi);
+  pasarelas.set(stripe.nombreProveedor, stripe);
   return pasarelas;
 }
 
