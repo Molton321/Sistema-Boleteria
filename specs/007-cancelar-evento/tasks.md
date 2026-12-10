@@ -27,7 +27,7 @@
   - **Escenarios:** Reembolso por mismo medio original (`EAC-01`, `EAC-03`), exclusión de pagos `RECHAZADO`, persistencia de `Reembolso` `COMPLETADO` y `FALLIDO`
   - **Depende de:** `T-02`
 
-- [ ] **T-06:** Exponer `POST /api/organizador/eventos/:id/cancelar` protegido con JWT en `rutas-organizador-eventos.ts` y cablear `ServicioCancelarEvento` en `main.ts` (`0.5 h`)
+- [x] **T-06:** Exponer `POST /api/organizador/eventos/:id/cancelar` protegido con JWT en `rutas-organizador-eventos.ts` y cablear `ServicioCancelarEvento` en `main.ts` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/entrada/http/rutas-organizador-eventos.ts`, `src/backend/main.ts`
   - **Escenarios:** Todos los escenarios HTTP de `CU-07` y rechazo `401` sin JWT válido (`EAC-05`)
   - **Depende de:** `T-03`, `T-04`, `T-05`
