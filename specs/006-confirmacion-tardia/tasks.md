@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX (CU-06)`. Total estimado: `3.5 h` (`SUB-14`, `<= 4.0 h` en GitHub Projects).
 
-- [ ] **T-01:** Crear entidad `Reembolso` (`MotivoReembolso`, `EstadoReembolso`) y agregar `estaReembolsado()` en `Pago` (`0.5 h`)
+- [x] **T-01:** Crear entidad `Reembolso` (`MotivoReembolso`, `EstadoReembolso`) y agregar `estaReembolsado()` en `Pago` (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/reembolso.ts`, `src/backend/hexagono/dominio/pago.ts`
   - **Escenarios:** Registro de reembolso automático (`CONFIRMACION_TARDIA`), idempotencia en estado `REEMBOLSADO`
   - **Depende de:** `CU-05` (`T-01`)
