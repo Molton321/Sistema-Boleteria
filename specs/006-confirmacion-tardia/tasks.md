@@ -32,7 +32,7 @@
   - **Escenarios:** Visualización web de confirmación tardía y reembolso automático
   - **Depende de:** `T-05`
 
-- [ ] **T-07:** Validar escenario por escenario (PostgreSQL 16, `RelojControlable`, `EAC-03`, `dependency-cruiser` y `grep`) y generar `validacion.md` (`0.3 h`)
+- [x] **T-07:** Validar escenario por escenario (PostgreSQL 16, `RelojControlable`, `EAC-03`, `dependency-cruiser` y `grep`) y generar `validacion.md` (`0.3 h`)
   - **Archivos:** `specs/006-confirmacion-tardia/validacion.md`
   - **Escenarios:** Todos los escenarios de `CU-06` + `0` violaciones en `src/backend/hexagono/`
   - **Depende de:** `T-06`
