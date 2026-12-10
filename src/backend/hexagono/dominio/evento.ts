@@ -1,4 +1,8 @@
-import { ErrorReglaNegocio, ErrorValidacionDominio } from './errores-dominio';
+import {
+  ErrorConflictoDominio,
+  ErrorReglaNegocio,
+  ErrorValidacionDominio,
+} from './errores-dominio';
 import { Localidad } from './localidad';
 
 export type EstadoEvento = 'BORRADOR' | 'PUBLICADO' | 'CANCELADO';
@@ -100,6 +104,17 @@ export class Evento {
       throw new ErrorReglaNegocio('La hora de inicio del evento ya pasó; no se puede publicar.');
     }
     this._estado = 'PUBLICADO';
+  }
+
+  /** CU-07: pasa a CANCELADO solo desde PUBLICADO y antes de la hora de inicio según el Reloj. */
+  cancelar(ahora: Date): void {
+    if (this._estado !== 'PUBLICADO') {
+      throw new ErrorConflictoDominio('Solo se pueden cancelar eventos en estado PUBLICADO.');
+    }
+    if (this._fechaHoraInicio.getTime() <= ahora.getTime()) {
+      throw new ErrorReglaNegocio('No se puede cancelar un evento que ya inició.');
+    }
+    this._estado = 'CANCELADO';
   }
 
   actualizarBorrador(datos: DatosEditablesEvento): void {

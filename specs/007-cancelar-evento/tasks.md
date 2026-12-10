@@ -2,7 +2,7 @@
 
 > **Orden:** de adentro hacia afuera. 1 sesión = 1 tarea = 1 commit con ID `T-XX`. Total estimado: `4.5 h` (agrupable en 2 sub-issues `<= 4 h` en GitHub Projects: núcleo `T-01`–`T-03` = `2.0 h` y adaptadores/UI/validación `T-04`–`T-08` = `2.5 h`).
 
-- [ ] **T-01:** Agregar `Evento.cancelar(ahora)` y crear entidad `Reembolso` en el dominio (`0.5 h`)
+- [x] **T-01:** Agregar `Evento.cancelar(ahora)` y crear entidad `Reembolso` en el dominio (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/dominio/evento.ts`, `src/backend/hexagono/dominio/reembolso.ts`
   - **Escenarios:** Cancelación exitosa de evento publicado, rechazo por estado `BORRADOR`/`CANCELADO`, rechazo por hora de inicio pasada (`Reloj`), registro de `Reembolso` exitoso y fallido
   - **Depende de:** `CU-02`, `CU-05`
