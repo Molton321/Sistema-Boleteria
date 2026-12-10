@@ -1,11 +1,16 @@
 import { crearMiddlewareAutenticacion } from './adaptadores/entrada/http/middleware-autenticacion';
 import { crearRutasAutenticacion } from './adaptadores/entrada/http/rutas-autenticacion';
 import { crearRutasOrganizadorEventos } from './adaptadores/entrada/http/rutas-organizador-eventos';
+import {
+  crearRutasPasarelaSimulada,
+  DecidirPagoSimulado,
+} from './adaptadores/entrada/http/rutas-pasarela-simulada';
 import { crearRutasPublicasCartelera } from './adaptadores/entrada/http/rutas-publicas-cartelera';
 import { crearRutasPublicasPagos } from './adaptadores/entrada/http/rutas-publicas-pagos';
 import { crearRutasPublicasReservas } from './adaptadores/entrada/http/rutas-publicas-reservas';
 import { crearRutasWebhooksPagos } from './adaptadores/entrada/http/rutas-webhooks-pagos';
 import { crearServidorHttp } from './adaptadores/entrada/http/servidor-http';
+import { AdaptadorPasarelaSimulada } from './adaptadores/salida/pasarelas/adaptador-pasarela-simulada';
 import { crearPoolPostgreSQL } from './adaptadores/salida/persistencia/pool-pg';
 import { RepositorioBoletasPG } from './adaptadores/salida/persistencia/repositorio-boletas-pg';
 import { RepositorioEventosPG } from './adaptadores/salida/persistencia/repositorio-eventos-pg';
@@ -55,6 +60,14 @@ function iniciarAplicacion(): void {
   });
 
   const registroPasarelas = crearRegistroPasarelas(config.paymentGateway);
+
+  // SUB-20: la pantalla de checkout de la Pasarela Simulada registra aquí la decisión del comprador.
+  const decidirPagoSimulado: DecidirPagoSimulado = (referenciaExterna, estado) => {
+    const pasarela = registroPasarelas.obtenerPorProveedor('simulada');
+    if (pasarela instanceof AdaptadorPasarelaSimulada) {
+      pasarela.actualizarEstadoTransaccion(referenciaExterna, estado);
+    }
+  };
   const repositorioPagos = new RepositorioPagosPG(pool);
   const repositorioBoletas = new RepositorioBoletasPG(pool);
   const servicioMensajeria = crearServicioMensajeria(config.messagingProvider);
@@ -127,6 +140,7 @@ function iniciarAplicacion(): void {
         prefijo: '/api/webhooks/pagos',
         router: crearRutasWebhooksPagos(servicioProcesarConfirmacionPago, registroPasarelas),
       },
+      { prefijo: '/api/pasarela-simulada', router: crearRutasPasarelaSimulada(decidirPagoSimulado) },
     ],
   });
 

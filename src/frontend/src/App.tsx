@@ -4,6 +4,7 @@ import { BarraReloj } from './componentes/BarraReloj';
 import { CarteleraEventos } from './paginas/comprador/CarteleraEventos';
 import { FormularioReserva } from './paginas/comprador/FormularioReserva';
 import { PagoYBoletas } from './paginas/comprador/PagoYBoletas';
+import { PasarelaSimulada } from './paginas/comprador/PasarelaSimulada';
 import { LoginOrganizador } from './paginas/organizador/LoginOrganizador';
 import { consultarSaludApi, EstadoSaludApi } from './servicios/api';
 
@@ -49,6 +50,7 @@ export function App() {
             <Route path="/reservar" element={<FormularioReserva />} />
             <Route path="/pago" element={<PagoYBoletas />} />
             <Route path="/reservas/:reservaId/pago" element={<PagoYBoletas />} />
+            <Route path="/pasarela-simulada" element={<PasarelaSimulada />} />
             <Route path="/organizador" element={<LoginOrganizador />} />
           </Routes>
         </main>
