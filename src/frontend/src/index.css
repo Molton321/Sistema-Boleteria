@@ -213,7 +213,7 @@ button:disabled {
   color: var(--dorado-claro);
 }
 
-.btn--secundario:hover {
+.btn--secundario:hover:not(:disabled) {
   background: var(--dorado-tenue);
   color: var(--dorado-claro);
 }
@@ -224,7 +224,7 @@ button:disabled {
   color: var(--error);
 }
 
-.btn--peligro:hover {
+.btn--peligro:hover:not(:disabled) {
   background: var(--error-fondo);
   color: var(--error);
 }
@@ -420,6 +420,8 @@ tbody tr:hover td {
 
 .etiqueta {
   display: inline-block;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -527,5 +529,118 @@ tbody tr:hover td {
 
   table {
     font-size: 0.88rem;
+  }
+}
+
+/* --------------------------------------------- Cartelera (CU-03, SUB-19) */
+
+.cartelera {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 1.25rem;
+}
+
+.evento {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.evento::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--dorado), transparent);
+}
+
+.evento__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.evento__nombre {
+  margin: 0;
+}
+
+.evento__detalle {
+  margin: 0.4rem 0 1rem;
+  font-size: 0.92rem;
+}
+
+.localidades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.localidad {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'info boton'
+    'cupo boton'
+    'texto boton';
+  column-gap: 1rem;
+  row-gap: 0.3rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio-chico);
+  background: rgba(244, 238, 228, 0.02);
+}
+
+.localidad__info {
+  grid-area: info;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.localidad__nombre {
+  font-weight: 600;
+}
+
+.localidad__precio {
+  color: var(--dorado-claro);
+  font-weight: 600;
+}
+
+.localidad__cupo {
+  grid-area: cupo;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(244, 238, 228, 0.08);
+  overflow: hidden;
+}
+
+.localidad__barra {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--dorado-oscuro), var(--dorado-claro));
+}
+
+.localidad__texto-cupo {
+  grid-area: texto;
+  font-size: 0.8rem;
+  color: var(--texto-tenue);
+}
+
+.localidad .btn {
+  grid-area: boton;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .cartelera {
+    grid-template-columns: 1fr;
   }
 }
