@@ -7,7 +7,7 @@
   - **Escenarios:** Cancelación exitosa de evento publicado, rechazo por estado `BORRADOR`/`CANCELADO`, rechazo por hora de inicio pasada (`Reloj`), registro de `Reembolso` exitoso y fallido
   - **Depende de:** `CU-02`, `CU-05`
 
-- [ ] **T-02:** Definir puerto de entrada `CancelarEvento` y extender puertos de salida `RepositorioEventos` y `RepositorioPagos` (`0.5 h`)
+- [x] **T-02:** Definir puerto de entrada `CancelarEvento` y extender puertos de salida `RepositorioEventos` y `RepositorioPagos` (`0.5 h`)
   - **Archivos:** `src/backend/hexagono/puertos/entrada/cancelar-evento.ts`, `src/backend/hexagono/puertos/salida/repositorio-eventos.ts`, `src/backend/hexagono/puertos/salida/repositorio-pagos.ts`
   - **Escenarios:** Todos los escenarios de `CU-07`, incluyendo `EAC-01` y `EAC-03`
   - **Depende de:** `T-01`

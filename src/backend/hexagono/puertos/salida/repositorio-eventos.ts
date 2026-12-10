@@ -11,9 +11,19 @@ export interface EventoEnCartelera {
   readonly cupos: readonly CupoLocalidad[];
 }
 
+export interface ReservaAnuladaResumen {
+  readonly reservaId: string;
+  readonly compradorDocumento: string;
+  readonly compradorCorreo: string;
+}
+
 export interface RepositorioEventos {
   guardar(evento: Evento): Promise<void>;
   buscarPorId(eventoId: string): Promise<Evento | null>;
   listarPorOrganizador(organizadorId: string): Promise<Evento[]>;
   listarCarteleraPublicada(ahora: Date): Promise<EventoEnCartelera[]>;
+  cancelarEventoYAnularReservasVigentes(
+    eventoId: string,
+    ahora: Date
+  ): Promise<ReservaAnuladaResumen[]>;
 }
