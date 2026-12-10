@@ -50,7 +50,7 @@ jobs:
 
       - name: Verificar núcleo sin imports prohibidos ni reloj directo
         run: |
-          if grep -rn -E "adaptadores|express|pg|epayco|resend|new Date\([[:space:]]*\)|Date\.now" src/backend/hexagono/; then
+          if grep -rn -E "adaptadores|express|pg|epayco|wompi|stripe|resend|nodemailer|jsonwebtoken|bcrypt|qrcode|new Date\([[:space:]]*\)|Date\.now" src/backend/hexagono/; then
             echo "ERROR: Se detectaron referencias prohibidas dentro de hexagono/"
             exit 1
           fi

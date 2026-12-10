@@ -13,9 +13,9 @@ Este documento identifica el subconjunto de requerimientos que moldean la arquit
 | **CU-03** | Consultar cartelera y cupo disponible | Comprador | No | Lectura de eventos publicados y cálculo de cupo disponible sobre datos ya estructurados; cubre el rendimiento base (`EAC-04`). | [specs/003-consultar-cartelera](../specs/003-consultar-cartelera/spec.md) |
 | **CU-04** | Reservar boletas con cálculo de tarifa SIA | Comprador | **Sí** | **Razón de ser + Complejidad técnica + Atributo crítico:** ejercita concurrencia de cupos (`EAC-02`), consulta al SIA (50 %/30 % en 1 boleta/evento), límite de 4 boletas, puerto `Reloj` (10 min y cierre de venta) y desempeño (`EAC-04`). | [specs/004-reservar-boletas](../specs/004-reservar-boletas/spec.md) |
 | **CU-05** | Pagar reserva y emitir boletas con código QR | Comprador | **Sí** | **Razón de ser + Riesgo técnico + Atributo crítico:** integra pasarela de pago intercambiable (`EAC-01`, `RT-02`), maneja estados `aprobado`/`rechazado`/`pendiente` sin doble pago, emite boletas con código aleatorio no consecutivo + QR (`EAC-05`) y notifica por mensajería intercambiable. | [specs/005-pagar-reserva-boletas](../specs/005-pagar-reserva-boletas/spec.md) |
-| **CU-06** | Procesar confirmación tardía de pago | Pasarela de pago / Sistema | **Sí** | **Riesgo técnico + Atributo crítico:** gestiona confirmaciones que llegan tras el vencimiento de 10 min verificando cupo y hora de inicio con `Reloj`, o disparando reembolso automático y notificación (`EAC-03`). | *(pendiente — Iteración 2)* |
-| **CU-07** | Cancelar evento publicado con reembolsos | Organizador | **Sí** | **Complejidad técnica + Integración multi-adaptador:** retira evento de cartelera, anula reservas vigentes, ejecuta reembolsos **por el mismo medio de pago** original de cada compra y notifica a todos los compradores. | *(pendiente — Iteración 2)* |
-| **CU-08** | Consultar mis reservas y boletas con QR | Comprador | No | Consulta de información ya persistida identificada por documento/correo sin contraseña; no impone nueva estructura. | *(pendiente — Iteración 2)* |
+| **CU-06** | Procesar confirmación tardía de pago | Pasarela de pago / Sistema | **Sí** | **Riesgo técnico + Atributo crítico:** gestiona confirmaciones que llegan tras el vencimiento de 10 min verificando cupo y hora de inicio con `Reloj`, o disparando reembolso automático y notificación (`EAC-03`). | [specs/006-confirmacion-tardia](../specs/006-confirmacion-tardia/spec.md) |
+| **CU-07** | Cancelar evento publicado con reembolsos | Organizador | **Sí** | **Complejidad técnica + Integración multi-adaptador:** retira evento de cartelera, anula reservas vigentes, ejecuta reembolsos **por el mismo medio de pago** original de cada compra y notifica a todos los compradores. | [specs/007-cancelar-evento](../specs/007-cancelar-evento/spec.md) |
+| **CU-08** | Consultar mis reservas y boletas con QR | Comprador | No | Consulta de información ya persistida identificada por documento/correo sin contraseña; no impone nueva estructura. | *(no construido en `v1.0` — diferido por priorización/capacidad, Issue `#12`)* |
 | **CU-09** | Autenticar organizador | Organizador | No | Mecanismo estándar de inicio de sesión JWT (`PA-02`, `EAC-05`) para proteger la parte de administración; bajo riesgo estructural. | [specs/009-autenticar-organizador](../specs/009-autenticar-organizador/spec.md) |
 
 ---
@@ -154,7 +154,7 @@ Conservan exactamente los IDs definidos en [vision.md](vision.md#5-restricciones
 - `RT-03`, `RT-05`, `RN-01`, `RN-02`, `RN-03`, `RN-04`, `PA-02`, `PA-03`, `PA-06`
 
 ### Baja importancia, baja dificultad: hacer si sobra tiempo
-- `CU-08` (Consultar mis reservas y boletas con QR — planeado para Iteración 2 como cierre de experiencia comprador)
+- `CU-08` (Consultar mis reservas y boletas con QR — registrado en el backlog como Issue `#12`; **no construido en `v1.0`** por capacidad del equipo de 3 personas en 2 semanas, priorizando los 4 casos de uso primarios, `IT-04`/`IT-05`/`IT-06` y la entrega directa de boletas con QR en pantalla con descarga PNG y correo en `CU-05`)
 
 ### Baja importancia, alta dificultad: cuestionar
 - *(Ningún ítem dentro del alcance MVP; funcionalidades como mapa gráfico de sillas numeradas o reportería BI fueron descartadas explícitamente en [vision.md](vision.md#3-alcance).)*
