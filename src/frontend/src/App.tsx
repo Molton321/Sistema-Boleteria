@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
 import { BarraReloj } from './componentes/BarraReloj';
 import { CarteleraEventos } from './paginas/comprador/CarteleraEventos';
 import { FormularioReserva } from './paginas/comprador/FormularioReserva';
@@ -24,12 +24,22 @@ export function App() {
       <BarraReloj />
       <div className="contenedor">
         <header className="encabezado">
-          <h1>Boletería Cultural Universitaria</h1>
-          <nav className="navegacion">
-            <Link to="/">Cartelera (Comprador)</Link>
-            <Link to="/reservar">Reservar Boletas</Link>
-            <Link to="/pago">Pagar reserva</Link>
-            <Link to="/organizador">Administración (Organizador)</Link>
+          <Link to="/" className="marca">
+            <span className="marca__emblema" aria-hidden="true">
+              ✦
+            </span>
+            <span className="marca__texto">
+              <span className="marca__lema">Eventos culturales</span>
+              <h1 className="marca__titulo">Boletería Cultural Universitaria</h1>
+            </span>
+          </Link>
+          <nav className="navegacion" aria-label="Navegación principal">
+            <NavLink to="/" end>
+              Cartelera (Comprador)
+            </NavLink>
+            <NavLink to="/reservar">Reservar Boletas</NavLink>
+            <NavLink to="/pago">Pagar reserva</NavLink>
+            <NavLink to="/organizador">Administración (Organizador)</NavLink>
           </nav>
         </header>
 
@@ -45,12 +55,23 @@ export function App() {
 
         <footer className="pie">
           {salud ? (
-            <span>
-              API: <strong>{salud.estado}</strong> · BD: <strong>{salud.baseDatos}</strong> ·
-              Reloj: <strong>{salud.clockMode}</strong> · Pasarela:{' '}
-              <strong>{salud.paymentGateway}</strong> · Mensajería:{' '}
-              <strong>{salud.messagingProvider}</strong>
-            </span>
+            <>
+              <span className="pie__chip">
+                API: <strong>{salud.estado}</strong>
+              </span>
+              <span className="pie__chip">
+                BD: <strong>{salud.baseDatos}</strong>
+              </span>
+              <span className="pie__chip">
+                Reloj: <strong>{salud.clockMode}</strong>
+              </span>
+              <span className="pie__chip">
+                Pasarela: <strong>{salud.paymentGateway}</strong>
+              </span>
+              <span className="pie__chip">
+                Mensajería: <strong>{salud.messagingProvider}</strong>
+              </span>
+            </>
           ) : (
             <span>Estado API: {errorSalud ?? 'Verificando conexión...'}</span>
           )}
