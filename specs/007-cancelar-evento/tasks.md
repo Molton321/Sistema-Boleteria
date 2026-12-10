@@ -22,7 +22,7 @@
   - **Escenarios:** Cancelación exitosa, evento sin reservas, anulación atómica de reservas `VIGENTE` a `ANULADA`
   - **Depende de:** `T-02`
 
-- [ ] **T-05:** Implementar `listarAprobadosPorEvento` y `registrarReembolsoYActualizarPago` en `RepositorioPagosPG` (`0.5 h`)
+- [x] **T-05:** Implementar `listarAprobadosPorEvento` y `registrarReembolsoYActualizarPago` en `RepositorioPagosPG` (`0.5 h`)
   - **Archivos:** `src/backend/adaptadores/salida/persistencia/repositorio-pagos-pg.ts`
   - **Escenarios:** Reembolso por mismo medio original (`EAC-01`, `EAC-03`), exclusión de pagos `RECHAZADO`, persistencia de `Reembolso` `COMPLETADO` y `FALLIDO`
   - **Depende de:** `T-02`
